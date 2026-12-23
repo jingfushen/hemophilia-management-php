@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-patient-theme="anthropic" data-patient-page="marstacimab">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>马塔西单抗保护期监测</title>
+    <script src="../common/auth-interceptor.js"></script>
+    <script src="../common/data-sync.js?v=20260726sync2"></script>
+    <style>
+        :root {
+            --primary: #ad5034;
+            --primary-soft: #c96442;
+            --primary-bg: rgba(201,100,66,0.08);
+            --success: #3d745b;
+            --success-bg: rgba(61,116,91,0.08);
+            --danger: #b54a40;
+            --danger-bg: rgba(239,68,68,0.08);
+            --warning: #a56524;
+            --warning-bg: rgba(245,158,11,0.08);
+            --text: #2d2a26;
+            --text-secondary: #5a5550;
+            --bg: #f5f0eb;
+            --card: #ffffff;
+            --radius: 14px;
+            --radius-sm: 10px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, 'SF Pro Text', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.5;
+            -webkit-tap-highlight-color: transparent;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        .header {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            background: #fff; border-bottom: 1px solid rgba(77,76,72,.14);
+            padding: 12px 16px;
+            display: flex; align-items: center; gap: 10px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        }
+        .header-title { font-size: 1rem; font-weight: 700; flex: 1; display: flex; align-items: center; gap: 8px; }
+        .header-btn {
+            width: 34px; height: 34px; border-radius: 50%;
+            border: 1px solid rgba(77,76,72,.14); background: #fff; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-secondary); transition: all 0.15s;
+        }
+        .header-btn:hover { background: var(--primary-bg); color: var(--primary); border-color: var(--primary); }
+        .main { padding: 64px 16px 24px; max-width: 480px; margin: 0 auto; }
+        .status-card {
+            background: linear-gradient(135deg, #ad5034 0%, #c96442 60%, #d98a6f 100%);
+            border-radius: var(--radius); padding: 20px; color: #fff; margin-bottom: 18px;
+            position: relative; overflow: hidden;
+        }
+        .status-card::before {
+            content: ''; position: absolute; top: -40%; right: -30%;
+            width: 180px; height: 180px; border-radius: 50%; background: rgba(255,255,255,0.07);
+        }
+        .status-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        .status-label { font-size: 0.82rem; opacity: 0.85; }
+        .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; background: rgba(255,255,255,0.2); backdrop-filter: blur(4px); }
+        .status-badge.protected { background: rgba(61,116,91,0.3); color: rgba(61,116,91,.14); }
+        .status-badge.warning { background: rgba(245,158,11,0.3); color: rgba(165,101,36,.13); }
+        .status-badge.expired { background: rgba(239,68,68,0.3); color: rgba(181,74,64,.12); }
+        .progress-wrap { margin: 14px 0 10px; }
+        .progress-info { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.78rem; opacity: 0.95; }
+        .progress-bar { height: 14px; background: rgba(255,255,255,0.22); border-radius: 7px; overflow: visible; position: relative; }
+        .progress-fill { height: 100%; border-radius: 7px; transition: width 0.6s ease, background 0.4s ease; background: linear-gradient(90deg, #86efac, #6fa088); position: relative; overflow: hidden; }
+        .progress-fill::after { content: ''; position: absolute; right: 0; top: 50%; transform: translate(50%, -50%); width: 12px; height: 12px; background: #fff; border-radius: 50%; box-shadow: 0 1px 4px rgba(0,0,0,0.25), 0 0 0 3px rgba(201,100,66,0.2); z-index: 2; }
+        .progress-fill.warning { background: linear-gradient(90deg, #fcd34d, #a56524); }
+        .progress-fill.warning::after { box-shadow: 0 1px 4px rgba(0,0,0,0.25), 0 0 0 3px rgba(245,158,11,0.25); }
+        .progress-fill.expired { background: linear-gradient(90deg, #e0a09a, #b54a40); }
+        .progress-fill.expired::after { display: none; }
+        .time-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 14px; }
+        .time-item { text-align: center; background: rgba(255,255,255,0.13); border-radius: 8px; padding: 10px 6px; }
+        .time-value { font-size: 1.05rem; font-weight: 700; letter-spacing: 0.3px; }
+        .time-label { font-size: 0.7rem; opacity: 0.72; margin-top: 2px; }
+        .card { background: var(--card); border-radius: var(--radius); box-shadow: 0 1px 4px rgba(0,0,0,0.04); padding: 16px; margin-bottom: 14px; }
+        .card-title { font-size: 0.88rem; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+        .ico { width: 16px; height: 16px; vertical-align: -2px; color: var(--primary); }
+        .form-group { margin-bottom: 12px; }
+        .form-label { display: block; font-size: 0.78rem; font-weight: 500; color: var(--text-secondary); margin-bottom: 5px; }
+        .form-input { width: 100%; min-width: 0; padding: 11px 13px; border: 1.5px solid rgba(0,0,0,0.08); border-radius: var(--radius-sm); font-size: 0.87rem; background: #fff; outline: none; transition: border-color 0.15s; }
+        .form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3.5px rgba(201,100,66,0.08); }
+        .btn-primary { width: 100%; padding: 14px; background: linear-gradient(135deg, #ad5034, #c96442); color: #fff; border: none; border-radius: var(--radius-sm); font-size: 0.92rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; box-shadow: 0 2px 10px rgba(201,100,66,0.25); position: relative; overflow: hidden; }
+        .btn-primary::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%); transform: translateX(-100%); transition: transform 0.5s; }
+        .btn-primary:hover::after { transform: translateX(100%); }
+        .btn-primary:active { transform: scale(0.97); box-shadow: 0 1px 4px rgba(201,100,66,0.2); }
+        .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+        .spec-options { display: flex; gap: 8px; margin-bottom: 12px; }
+        .spec-pill { flex: 1; padding: 10px 6px; border-radius: var(--radius-sm); border: 2px solid rgba(77,76,72,.14); background: #fff; text-align: center; font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+        .spec-pill.active { border-color: var(--primary); background: var(--primary-bg); color: var(--primary); }
+        .history-list { margin-top: 8px; }
+        .history-empty { text-align: center; color: #87867f; padding: 28px 0; font-size: 0.85rem; }
+        .history-item { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: var(--radius-sm); margin-bottom: 8px; background: var(--bg); border: 1px solid rgba(0,0,0,0.06); transition: background 0.15s; }
+        .history-item:hover { background: #fafbff; }
+        .history-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+        .history-dot.active { background: var(--success); box-shadow: 0 0 6px rgba(61,116,91,0.35); }
+        .history-dot.expired { background: #cbd5e1; }
+        .history-dot.warning { background: var(--warning); box-shadow: 0 0 6px rgba(245,158,11,0.35); }
+        .history-info { flex: 1; min-width: 0; }
+        .history-spec { font-size: 0.74rem; color: var(--primary); font-weight: 600; }
+        .history-time { font-size: 0.77rem; color: var(--text); margin-top: 1px; }
+        .history-remain { font-size: 0.71rem; color: var(--text-secondary); margin-top: 1px; }
+        .history-status { font-size: 0.71rem; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+        .history-status.active { color: var(--success); background: var(--success-bg); }
+        .history-status.warning { color: #8c541d; background: var(--warning-bg); }
+        .history-status.expired { color: #87867f; background: #ece6db; }
+        .history-actions { display: flex; gap: 4px; flex-shrink: 0; }
+        .history-action-btn { width: 28px; height: 28px; border-radius: 6px; border: none; background: transparent; color: #87867f; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+        .history-action-btn:hover { background: var(--primary-bg); color: var(--primary); }
+        .history-action-btn.del:hover { background: var(--danger-bg); color: var(--danger); }
+        .info-card { background: linear-gradient(135deg, rgba(93,111,126,.08), rgba(93,111,126,.08)); border: 1px solid rgba(93,111,126,.2); border-radius: var(--radius); padding: 14px; margin-bottom: 14px; }
+        .info-card p { font-size: 0.82rem; color: #5d6f7e; line-height: 1.6; }
+        .info-card strong { color: var(--primary); }
+        .toast { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; padding: 10px 20px; border-radius: 8px; font-size: 0.82rem; z-index: 9999; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+        .toast.show { opacity: 1; }
+        .warning-card {
+            background: linear-gradient(135deg, rgba(165,101,36,.08), rgba(165,101,36,.13));
+            border: 1.5px solid #a56524;
+            position: relative; overflow: hidden;
+        }
+        .warning-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+            background: linear-gradient(180deg, #a56524, #b54a40);
+            border-radius: 4px 0 0 4px;
+        }
+        .warning-card .card-title { gap: 8px; }
+        .warning-card .card-title svg { width: 20px; height: 20px; }
+        .warning-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 4px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 700;
+            background: rgba(165,101,36,.13); color: #8c541d; border: 1px solid #a56524;
+            margin-bottom: 10px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        /* 模式切换条 */
+        /* 模式切换浮动按钮 */
+        .mode-fab {
+            position: fixed; bottom: 24px; right: 20px; z-index: 200;
+            width: 52px; height: 52px; border-radius: 50%;
+            background: linear-gradient(135deg, #ad5034, #c96442);
+            color: #fff; border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 16px rgba(201,100,66,0.35);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .mode-fab:hover { transform: scale(1.06); box-shadow: 0 6px 22px rgba(201,100,66,0.45); }
+        .mode-fab:active { transform: scale(0.94); }
+        .mode-fab svg { width: 22px; height: 22px; }
+        /* 弹出遮罩 */
+        .mode-overlay {
+            position: fixed; inset: 0; z-index: 300;
+            background: rgba(0,0,0,0.35); backdrop-filter: blur(3px);
+            display: flex; align-items: flex-end; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.25s;
+        }
+        .mode-overlay.open { opacity: 1; pointer-events: auto; }
+        /* 弹出卡片 */
+        .mode-popup {
+            background: #fff; border-radius: 20px 20px 0 0;
+            width: 100%; max-width: 480px; padding: 24px 20px 36px;
+            transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+            box-shadow: 0 -8px 32px rgba(0,0,0,0.12);
+        }
+        .mode-overlay.open .mode-popup { transform: translateY(0); }
+        .mode-popup-handle {
+            width: 36px; height: 4px; border-radius: 2px;
+            background: #d1d5db; margin: 0 auto 20px;
+        }
+        .mode-popup-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 16px; text-align: center; }
+        .mode-card {
+            display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+            border-radius: 14px; border: 2px solid rgba(77,76,72,.14); margin-bottom: 10px;
+            cursor: pointer; transition: all 0.2s; background: #fff;
+        }
+        .mode-card:hover { border-color: #ad5034; background: rgba(201,100,66,0.03); }
+        .mode-card.current { border-color: #ad5034; background: rgba(201,100,66,0.06); }
+        .mode-card-icon {
+            width: 44px; height: 44px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .mode-card-icon.injection { background: rgba(93,111,126,.08); color: #ad5034; }
+        .mode-card-icon.marstacimab { background: rgba(201,100,66,0.1); color: #ad5034; }
+        .mode-card-info { flex: 1; min-width: 0; }
+        .mode-card-name { font-size: 0.88rem; font-weight: 600; }
+        .mode-card-desc { font-size: 0.75rem; color: #87867f; margin-top: 2px; }
+        .mode-card-check { color: #ad5034; font-size: 0.8rem; font-weight: 600; }
+        .mode-popup-close {
+            display: block; width: 100%; margin-top: 8px; padding: 12px;
+            border: none; border-radius: 12px; background: #ece6db;
+            color: #87867f; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+            transition: background 0.15s;
+        }
+        .mode-popup-close:hover { background: rgba(77,76,72,.14); }
+        /* 嵌入模式适配 */
+        html.embed-mode, html.embed-mode body { height: 100%; overflow: hidden; }
+        html.embed-mode body { padding-top: 0 !important; }
+        html.embed-mode .header { display: none; }
+        html.embed-mode .main { padding: 8px 12px 24px; height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+        html.embed-mode .mode-fab { display: none; }
+        html.embed-mode .status-card { margin-bottom: 12px; }
+        html.embed-mode .card { padding: 14px; margin-bottom: 10px; }
+        html.embed-mode .info-card { padding: 12px; margin-bottom: 10px; }
+    </style>
+
+    <link rel="stylesheet" href="../common/editorial-theme.css">
+    <link rel="stylesheet" href="../common/patient-anthropic-overrides.css?v=20260810bookframe4">
+    <style id="editorial-marstacimab">
+        /* 马塔西单抗监测 · 与全站编辑风 / 古典医书设计语言统一 */
+        .header {
+            background: rgba(250, 249, 245, 0.92) !important;
+            border-bottom: 1px solid var(--ed-line, rgba(77,76,72,.14)) !important;
+            box-shadow: none !important;
+            backdrop-filter: blur(16px) saturate(1.05);
+            -webkit-backdrop-filter: blur(16px) saturate(1.05);
+        }
+        .header-title {
+            font-family: var(--ed-serif, "Iowan Old Style", "Palatino Linotype", "Songti SC", Georgia, serif);
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            color: var(--ed-text, #141413);
+        }
+        .header-title svg { color: var(--ed-accent-strong, #ad5034); }
+        .header-btn {
+            border: 1px solid var(--ed-line, rgba(77,76,72,.14));
+            background: rgba(255, 253, 248, 0.82);
+            color: var(--ed-text-2, #5e5d59);
+        }
+        .header-btn:hover { background: var(--ed-accent-soft, rgba(201,100,66,.12)); color: var(--ed-accent-strong, #ad5034); border-color: var(--ed-accent-line, rgba(201,100,66,.28)); }
+
+        .status-card {
+            background: var(--ed-charcoal, #30302e) !important;
+            color: #faf9f5 !important;
+            border: 1px solid #3d3d3a !important;
+            border-image-source: url("../assets/images/patient-classical-book-frame-dark-v1.svg") !important;
+            border-image-slice: 60 !important;
+            border-image-width: 18px !important;
+            border-image-repeat: stretch !important;
+            border-radius: 16px !important;
+            box-shadow: 0 18px 46px rgba(48, 48, 46, 0.16) !important;
+        }
+        .status-card::before { background: rgba(255, 253, 248, 0.05) !important; }
+        #statusText { font-family: var(--ed-serif, "Iowan Old Style", "Songti SC", Georgia, serif); letter-spacing: -0.015em; }
+        .status-label { color: rgba(250, 249, 245, 0.76); }
+        .status-badge { background: rgba(255, 253, 248, 0.12); color: #faf9f5; border: 1px solid rgba(255, 253, 248, 0.16); }
+        .status-badge.protected { background: rgba(111, 160, 136, 0.26); color: #d7eadf; border-color: rgba(111, 160, 136, 0.36); }
+        .status-badge.warning { background: rgba(210, 154, 94, 0.22); color: #f6e3c8; border-color: rgba(210, 154, 94, 0.34); }
+        .status-badge.expired { background: rgba(215, 135, 127, 0.2); color: #f4d6d2; border-color: rgba(215, 135, 127, 0.32); }
+        .progress-bar { background: rgba(250, 249, 245, 0.14); }
+        .progress-fill { background: linear-gradient(90deg, #8fb7a0, #6fa088); }
+        .progress-fill.warning { background: linear-gradient(90deg, #e0b680, #c98a4a); }
+        .progress-fill.expired { background: rgba(250, 249, 245, 0.22); }
+        .progress-fill::after { background: #faf9f5; box-shadow: 0 1px 4px rgba(0,0,0,0.28), 0 0 0 3px rgba(250, 249, 245, 0.12); }
+        .time-item { background: rgba(250, 249, 245, 0.07); border: 1px solid rgba(250, 249, 245, 0.08); border-radius: 10px; }
+        .time-label { color: rgba(250, 249, 245, 0.68); }
+
+        .main .card,
+        .main .info-card {
+            border-radius: 16px !important;
+        }
+        .main .card {
+            background-color: rgba(250, 249, 245, 0.94) !important;
+            border: 1px solid var(--ed-line, rgba(77,76,72,.14)) !important;
+            border-image-source: url("../assets/images/patient-classical-book-frame-light-v1.svg") !important;
+            border-image-slice: 60 !important;
+            border-image-width: 18px !important;
+            border-image-repeat: stretch !important;
+            box-shadow: 0 0 0 1px rgba(77,76,72,.035), 0 8px 26px rgba(48,48,46,.055) !important;
+        }
+        .card-title {
+            font-family: var(--ed-serif, "Iowan Old Style", "Songti SC", Georgia, serif) !important;
+            font-weight: 600;
+            color: var(--ed-text, #141413);
+            letter-spacing: -0.012em;
+        }
+        .ico { color: var(--ed-accent-strong, #ad5034) !important; }
+        .info-card {
+            background: rgba(236, 230, 219, 0.58) !important;
+            border: 1px solid var(--ed-line, rgba(77,76,72,.14)) !important;
+            box-shadow: none !important;
+        }
+        .info-card p { color: var(--ed-text-2, #5e5d59) !important; }
+        .info-card strong { color: var(--ed-accent-strong, #ad5034) !important; }
+
+        .spec-pill {
+            border: 1.5px solid var(--ed-line, rgba(77,76,72,.14)) !important;
+            background: rgba(255, 253, 248, 0.86) !important;
+            color: var(--ed-text-2, #5e5d59) !important;
+            border-radius: 11px !important;
+        }
+        .spec-pill.active {
+            border-color: var(--ed-accent, #c96442) !important;
+            background: var(--ed-accent-soft, rgba(201,100,66,.12)) !important;
+            color: var(--ed-accent-strong, #ad5034) !important;
+        }
+        .btn-primary {
+            background: var(--ed-charcoal, #30302e) !important;
+            color: #fffaf2 !important;
+            box-shadow: 0 8px 20px rgba(45,42,38,.16) !important;
+            border-radius: 11px !important;
+        }
+        .btn-primary:hover { background: var(--ed-charcoal-hover, #3d3d3a) !important; }
+        .btn-primary::after { display: none; }
+
+        .history-item {
+            background: rgba(241, 236, 226, 0.72) !important;
+            border: 1px solid var(--ed-line-soft, rgba(77,76,72,.09)) !important;
+            border-radius: 11px !important;
+        }
+        .history-item:hover { background: var(--ed-surface-hover, #f1ece2) !important; }
+        .history-spec { color: var(--ed-accent-strong, #ad5034) !important; }
+        .history-time { color: var(--ed-text, #141413) !important; }
+        .history-remain { color: var(--ed-text-2, #5e5d59) !important; }
+        .history-status.active { color: var(--ed-success, #3d745b) !important; background: var(--ed-success-soft, rgba(61,116,91,.12)) !important; }
+        .history-status.warning { color: var(--ed-warning, #a56524) !important; background: var(--ed-warning-soft, rgba(165,101,36,.13)) !important; }
+        .history-status.expired { color: var(--ed-text-3, #87867f) !important; background: var(--ed-surface-muted, #ece6db) !important; }
+        .history-empty { color: var(--ed-text-3, #87867f) !important; }
+        .history-dot.active { background: var(--ed-success, #3d745b) !important; box-shadow: 0 0 0 3px rgba(61,116,91,.14) !important; }
+        .history-dot.warning { background: var(--ed-warning, #a56524) !important; box-shadow: 0 0 0 3px rgba(165,101,36,.14) !important; }
+        .history-dot.expired { background: #c4bdb2 !important; }
+        .history-action-btn { color: var(--ed-text-3, #87867f) !important; }
+        .history-action-btn:hover { background: var(--ed-accent-soft, rgba(201,100,66,.12)) !important; color: var(--ed-accent-strong, #ad5034) !important; }
+        .history-action-btn.del:hover { background: var(--ed-danger-soft, rgba(181,74,64,.12)) !important; color: var(--ed-danger, #b54a40) !important; }
+
+        .warning-card {
+            background: rgba(250, 244, 232, 0.96) !important;
+            border-image: none !important;
+            border: 1px solid rgba(165, 101, 36, 0.24) !important;
+        }
+        .warning-card::before { background: var(--ed-warning, #a56524) !important; }
+        .warning-badge { background: var(--ed-warning-soft, rgba(165,101,36,.13)) !important; color: var(--ed-warning, #a56524) !important; border-color: rgba(165,101,36,.24) !important; }
+
+        .mode-fab {
+            background: var(--ed-charcoal, #30302e) !important;
+            color: #fffaf2 !important;
+            border: 1px solid #3d3d3a;
+            box-shadow: 0 10px 26px rgba(45,42,38,.22) !important;
+        }
+        .mode-fab:hover { background: var(--ed-accent-strong, #ad5034) !important; }
+        .mode-popup { background: var(--ed-surface-strong, #fffdf8) !important; border-radius: 22px 22px 0 0 !important; }
+        .mode-popup-handle { background: #cfc8bc !important; }
+        .mode-popup-title { font-family: var(--ed-serif, "Iowan Old Style", "Songti SC", Georgia, serif); color: var(--ed-text, #141413); }
+        .mode-card { background: rgba(255,253,248,.9) !important; border-color: var(--ed-line, rgba(77,76,72,.14)) !important; }
+        .mode-card:hover { border-color: var(--ed-accent-line, rgba(201,100,66,.28)) !important; background: var(--ed-accent-soft, rgba(201,100,66,.12)) !important; }
+        .mode-card.current { border-color: var(--ed-accent, #c96442) !important; background: var(--ed-accent-soft, rgba(201,100,66,.12)) !important; }
+        .mode-card-desc { color: var(--ed-text-3, #87867f) !important; }
+        .mode-card-check { color: var(--ed-accent-strong, #ad5034) !important; }
+        .mode-card-icon.injection { background: var(--ed-surface-muted, #ece6db) !important; color: var(--ed-text-2, #5e5d59) !important; }
+        .mode-card-icon.marstacimab { background: var(--ed-accent-soft, rgba(201,100,66,.12)) !important; color: var(--ed-accent-strong, #ad5034) !important; }
+        .mode-popup-close { background: var(--ed-surface-muted, #ece6db) !important; color: var(--ed-text-2, #5e5d59) !important; }
+        .toast { background: var(--ed-charcoal, #30302e) !important; color: #faf9f5 !important; border-radius: 10px !important; }
+        html[data-patient-theme="anthropic"] .main { padding-top: 72px; }
+        html.embed-mode .main { padding-top: 10px; }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <button class="header-btn" onclick="isEmbedMarstacimab?parent.postMessage({type:'switchTab',tab:'ai'},'*'):location.href='/hemophilia-ai/index.html'" title="AI助手">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    </button>
+    <div class="header-title">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 12l-3-9H2"/><circle cx="12" cy="12" r="10"/></svg>
+        马塔西单抗监测
+    </div>
+    <button class="header-btn" onclick="doLogout()" title="退出登录">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </button>
+</header>
+
+<div class="main">
+    <div class="status-card" id="statusCard">
+        <div class="status-header">
+            <span class="status-label">当前保护状态</span>
+            <span class="status-badge expired" id="statusBadge">未保护</span>
+        </div>
+        <div style="font-size:1.6rem;font-weight:700;margin-bottom:4px" id="statusText">暂无保护</div>
+        <div style="font-size:0.78rem;opacity:0.8" id="statusSubtext">记录注射后系统将自动追踪168小时保护期</div>
+        <div class="progress-wrap">
+            <div class="progress-info"><span id="progressPercent">0%</span><span id="progressLabel">剩余时间</span></div>
+            <div class="progress-bar"><div class="progress-fill expired" id="progressFill" style="width:0%"></div></div>
+        </div>
+        <div class="time-grid">
+            <div class="time-item"><div class="time-value" id="elapsedTime">0h</div><div class="time-label">已过</div></div>
+            <div class="time-item"><div class="time-value" id="remainingTime">0h</div><div class="time-label">剩余</div></div>
+            <div class="time-item"><div class="time-value" id="expireTime">--</div><div class="time-label">到期</div></div>
+        </div>
+    </div>
+
+    <div class="card warning-card" id="warningCard" style="display:none">
+        <span class="warning-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> 安全警示</span>
+        <div class="card-title" style="color:var(--ed-warning,#a56524);font-size:0.9rem;margin-bottom:8px;">重复注射风险</div>
+        <p id="warningText" style="color:var(--ed-warning,#a56524);font-size:0.83rem;line-height:1.65;margin-bottom:14px"></p>
+        <div style="display:flex;gap:10px">
+            <button onclick="dismissWarning(false)" style="flex:1;padding:10px;border:1.5px solid var(--ed-line,#d8d2c7);border-radius:10px;background:var(--ed-surface,#fffdf8);color:var(--ed-text-2,#5e5d59);font-size:0.84rem;font-weight:600;cursor:pointer">取消</button>
+            <button onclick="dismissWarning(true)" style="flex:1;padding:10px;border:none;border-radius:10px;background:var(--ed-accent-strong,#ad5034);color:#fffaf2;font-size:0.84rem;font-weight:600;cursor:pointer">仍然注射</button>
+        </div>
+    </div>
+
+    <div class="info-card" id="infoCard">
+        <p><strong>关于马塔西单抗（Marstacimab）</strong></p>
+        <p>每剂药效持续约 <strong>168小时（7天）</strong>。常规方案为首剂300mg负荷剂量，之后每周150mg皮下注射维持。</p>
+        <p>适用于≥12岁不伴抑制物的血友病A和B患者。</p>
+    </div>
+
+    <div class="card" id="formCard">
+        <div class="card-title" id="formTitle"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2l4 4-8.5 8.5-4 1 1-4L18 2z"/><path d="M9 15v6H3v-6"/></svg> 记录注射</div>
+        <div id="editInfo" style="display:none;background:var(--ed-warning-soft,rgba(165,101,36,.13));border-radius:8px;padding:10px;margin-bottom:12px;font-size:0.78rem;color:var(--ed-warning,#a56524)">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+                <span>修改模式 — 原始记录：<strong id="editOriginalSpec"></strong> / <strong id="editOriginalTime"></strong></span>
+                <button onclick="cancelEditMode()" style="background:none;border:1px solid var(--ed-warning,#a56524);color:var(--ed-warning,#a56524);padding:2px 10px;border-radius:6px;font-size:0.75rem;cursor:pointer">取消</button>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label">药物规格</label>
+            <div class="spec-options">
+                <div class="spec-pill active" data-spec="150" onclick="selectSpec(this)">150mg</div>
+                <div class="spec-pill" data-spec="300" onclick="selectSpec(this)">300mg</div>
+            </div>
+            <input type="hidden" id="inputSpec" value="150">
+        </div>
+        <div class="form-group">
+            <label class="form-label">注射时间</label>
+            <input type="datetime-local" class="form-input" id="inputTime">
+        </div>
+        <button class="btn-primary" onclick="handleSave()" id="saveBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="M12 5v14"/></svg> 记录注射
+        </button>
+    </div>
+
+    <div class="card">
+        <div class="card-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg> 注射历史</div>
+        <div class="history-list" id="historyList"><div class="history-empty">加载中...</div></div>
+    </div>
+</div>
+
+<!-- 模式切换浮动按钮 -->
+<button class="mode-fab" id="modeFab" onclick="openModePopup()" title="切换模块">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+</button>
+
+<!-- 模式切换弹出卡片 -->
+<div class="mode-overlay" id="modeOverlay" onclick="closeModePopup(event)">
+    <div class="mode-popup" onclick="event.stopPropagation()">
+        <div class="mode-popup-handle"></div>
+        <div class="mode-popup-title">切换模块</div>
+        <div class="mode-card" onclick="switchToInjection()">
+            <div class="mode-card-icon injection">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="mode-card-info">
+                <div class="mode-card-name">因子注射</div>
+                <div class="mode-card-desc">凝血因子记录与活性追踪</div>
+            </div>
+        </div>
+        <div class="mode-card current">
+            <div class="mode-card-icon marstacimab">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div class="mode-card-info">
+                <div class="mode-card-name">马塔西单抗</div>
+                <div class="mode-card-desc">168小时保护期监测</div>
+            </div>
+            <span class="mode-card-check">当前</span>
+        </div>
+        <button class="mode-popup-close" onclick="document.getElementById('modeOverlay').classList.remove('open')">取消</button>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var isEmbedMarstacimab = window.location.search.indexOf('embed=1') > -1;
+// 嵌入模式（iframe 内）：转发到注射页面的马塔西单抗模式；独立访问保留本页
+if (isEmbedMarstacimab) {
+    window.location.replace('../injection-activity/activity_mobile.html?mode=marstacimab&embed=1');
+}
+
+var editingRecordId = null;
+var PROTECTION_HOURS = 168;
+var countdownTimer = null;
+var tickTimer = null;
+var currentUser = null;
+
+// ==================== 初始化 ====================
+function initApp() {
+    var savedUser = localStorage.getItem('currentUser');
+    if (!savedUser || (window.PatientAuth && !window.PatientAuth.hasUsableSession())) {
+        redirectToLogin();
+        return;
+    }
+
+    try { currentUser = JSON.parse(savedUser) || {}; } catch(e) { currentUser = null; }
+    if (currentUser && !currentUser.id) {
+        currentUser.id = currentUser.patient_id || currentUser.patientId || '';
+    }
+    if (!currentUser || !(currentUser.id || currentUser.phone)) {
+        redirectToLogin();
+        return;
+    }
+    document.getElementById('inputTime').value = fmtDTLocal(new Date());
+    document.getElementById('inputTime').max = fmtDTLocal(new Date(Date.now() + 5 * 60 * 1000));
+    startTimer();
+}
+
+function getPatientId() {
+    return currentUser ? String(currentUser.id || currentUser.patient_id || currentUser.patientId || currentUser.phone || '').trim() : '';
+}
+
+function redirectToLogin() {
+    if (window.PatientAuth) window.PatientAuth.clearSession();
+    else ['currentUser', 'loginType', 'loginTime', 'sessionExpire', 'authToken'].forEach(function(key) { localStorage.removeItem(key); });
+    location.href = '../patient-messages/patient_login.html?redirect=' + encodeURIComponent(location.href);
+}
+
+function doLogout() {
+    if (!confirm('确定退出登录吗？')) return;
+    localStorage.removeItem('currentUser');
+    localStorage.removeItem('loginType');
+    localStorage.removeItem('loginTime');
+    localStorage.removeItem('sessionExpire');
+    localStorage.removeItem('authToken');
+    if (isEmbedMarstacimab) { parent.postMessage({ type: 'logout' }, '*'); return; }
+    location.href = '../patient-messages/patient_login.html';
+}
+
+function showToast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(function() { el.classList.remove('show'); }, 2200);
+}
+
+function selectSpec(el) {
+    document.querySelectorAll('.spec-pill').forEach(function(p) { p.classList.remove('active'); });
+    el.classList.add('active');
+    document.getElementById('inputSpec').value = el.dataset.spec;
+}
+
+// ==================== 模式切换弹出卡片 ====================
+function openModePopup() {
+    document.getElementById('modeOverlay').classList.add('open');
+}
+
+function closeModePopup(e) {
+    if (e && e.target !== document.getElementById('modeOverlay')) return;
+    document.getElementById('modeOverlay').classList.remove('open');
+}
+
+function switchToInjection() {
+    document.getElementById('modeOverlay').classList.remove('open');
+    if (isEmbedMarstacimab) {
+        parent.postMessage({ type: 'switchTab', tab: 'injection' }, '*');
+    } else {
+        window.location.href = '../injection-activity/activity_mobile.html';
+    }
+}
+
+// ==================== 数据加载 ====================
+async function loadData() {
+    try {
+        var url = 'api/get_marstacimab_records.php?patient_id=' + encodeURIComponent(getPatientId()) + '&_t=' + Date.now();
+        var resp = await fetch(url, { cache: 'no-store' });
+        if (resp.status === 401) { redirectToLogin(); return; }
+        if (!resp.ok) {
+            document.getElementById('historyList').innerHTML = '<div class="history-empty">加载失败(HTTP ' + resp.status + ')</div>';
+            return;
+        }
+        var text = await resp.text();
+        var data;
+        try { data = JSON.parse(text); } catch(e) {
+            console.error('API返回非JSON:', text.substring(0, 200));
+            document.getElementById('historyList').innerHTML = '<div class="history-empty">数据解析失败</div>';
+            return;
+        }
+        if (!data.success) {
+            document.getElementById('historyList').innerHTML = '<div class="history-empty">' + esc(data.message || '加载失败') + '</div>';
+            return;
+        }
+        if (!data.records || data.records.length === 0) {
+            renderEmptyStatus();
+            document.getElementById('historyList').innerHTML = '<div class="history-empty">暂无记录</div>';
+            lastRecords = [];
+            return;
+        }
+        renderStatus(data.records);
+        renderHistory(data.records);
+        lastRecords = data.records;
+    } catch(e) {
+        console.error('loadData error:', e);
+        document.getElementById('historyList').innerHTML = '<div class="history-empty">加载失败</div>';
+    }
+}
+
+// ==================== 保护状态卡片 ====================
+function renderEmptyStatus() {
+    var badge = document.getElementById('statusBadge');
+    var fill = document.getElementById('progressFill');
+    badge.className = 'status-badge expired'; badge.textContent = '未保护';
+    fill.className = 'progress-fill expired'; fill.style.width = '0%';
+    document.getElementById('statusText').textContent = '暂无保护';
+    document.getElementById('statusSubtext').textContent = '记录注射后系统将自动追踪168小时保护期';
+    document.getElementById('progressPercent').textContent = '0%';
+    document.getElementById('progressLabel').textContent = '剩余时间';
+    document.getElementById('elapsedTime').textContent = '0h';
+    document.getElementById('remainingTime').textContent = '0h';
+    document.getElementById('expireTime').textContent = '--';
+}
+
+function renderStatus(records) {
+    if (!records || records.length === 0) { renderEmptyStatus(); return; }
+    var r = records[0];
+    var injTime = parseDT(r.injection_time);
+    var now = Date.now();
+    var elapsedH = (now - injTime) / 3600000;
+    var remainH = Math.max(0, PROTECTION_HOURS - elapsedH);
+    var pctRaw = remainH / PROTECTION_HOURS * 100;
+    var pct = Math.max(0, Math.min(100, pctRaw));
+    var pctDisplay = pct.toFixed(1);
+    var isProtected = remainH > 0;
+    var isWarning = isProtected && remainH <= 24;
+
+    document.getElementById('statusCard').style.display = '';
+
+    var badge = document.getElementById('statusBadge');
+    var fill = document.getElementById('progressFill');
+    badge.className = 'status-badge';
+    fill.className = 'progress-fill';
+
+    if (isProtected) {
+        if (isWarning) {
+            badge.classList.add('warning'); badge.textContent = '即将过期';
+            document.getElementById('statusText').textContent = '注意：保护期快结束了';
+            document.getElementById('statusSubtext').textContent = '剩余 ' + fmtDur(Math.ceil(remainH * 3600)) + '，请准备下次注射';
+            fill.classList.add('warning');
+            document.getElementById('progressLabel').textContent = '即将到期';
+        } else {
+            badge.classList.add('protected'); badge.textContent = '受保护中';
+            document.getElementById('statusText').textContent = '正在保护中';
+            document.getElementById('statusSubtext').textContent = '马塔西单抗正在发挥止血保护作用';
+            document.getElementById('progressLabel').textContent = '剩余时间';
+        }
+        fill.style.width = pct + '%';
+    } else {
+        badge.classList.add('expired'); badge.textContent = '已过期';
+        document.getElementById('statusText').textContent = '已过保护期';
+        document.getElementById('statusSubtext').textContent = '已超过168小时保护窗口，请尽快补打';
+        fill.classList.add('expired'); fill.style.width = '0%';
+        document.getElementById('progressLabel').textContent = '已过期';
+    }
+    document.getElementById('progressPercent').textContent = pctDisplay + '%';
+    document.getElementById('elapsedTime').textContent = fmtDur(elapsedH * 3600);
+    document.getElementById('remainingTime').textContent = isProtected ? fmtDur(Math.ceil(remainH * 3600)) : '0h';
+    var expDate = new Date(injTime + PROTECTION_HOURS * 3600000);
+    document.getElementById('expireTime').textContent = fmtShort(expDate);
+}
+
+// ==================== 历史列表 ====================
+function renderHistory(records) {
+    var listEl = document.getElementById('historyList');
+    listEl.innerHTML = '';
+    records.forEach(function(r) {
+        var injTime = parseDT(r.injection_time);
+        var elapsedH = (Date.now() - injTime) / 3600000;
+        var remainH = Math.max(0, PROTECTION_HOURS - elapsedH);
+        var isProtected = remainH > 0;
+        var isWarning = isProtected && remainH <= 24;
+        var dotCls = 'expired', stCls = 'expired', stLbl = '已过期', remStr = '';
+        if (isProtected) {
+            remStr = '剩余 ' + fmtDur(Math.ceil(remainH * 3600));
+            if (isWarning) { dotCls = 'warning'; stCls = 'warning'; stLbl = '即将到期'; }
+            else { dotCls = 'active'; stCls = 'active'; stLbl = '保护中'; }
+        } else {
+            remStr = '已过期 ' + fmtDur(Math.abs(Math.round((PROTECTION_HOURS - elapsedH) * 3600)));
+        }
+
+        var div = document.createElement('div');
+        div.className = 'history-item';
+        div.innerHTML =
+            '<div class="history-dot ' + dotCls + '"></div>' +
+            '<div class="history-info">' +
+                '<div class="history-spec">' + esc(r.drug_spec_mg) + 'mg</div>' +
+                '<div class="history-time">' + esc(fmtDisplay(r.injection_time)) + '</div>' +
+                '<div class="history-remain">' + remStr + '</div>' +
+                '<div class="history-status ' + stCls + '">' + stLbl + '</div>' +
+            '</div>' +
+            '<div class="history-actions">' +
+                '<button class="history-action-btn" title="修改" data-action="edit">' +
+                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>' +
+                '</button>' +
+                '<button class="history-action-btn del" title="删除" data-action="delete">' +
+                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>' +
+                '</button>' +
+            '</div>';
+
+        // 用闭包绑定事件
+        (function(record) {
+            var editBtn = div.querySelector('[data-action="edit"]');
+            var delBtn = div.querySelector('[data-action="delete"]');
+            if (editBtn) editBtn.onclick = function() { handleOpenEdit(record.id, record.drug_spec_mg, record.injection_time); };
+            if (delBtn) delBtn.onclick = function() { handleDelete(record.id, delBtn); };
+        })(r);
+
+        listEl.appendChild(div);
+    });
+}
+if (!isEmbedMarstacimab && window.AppDataSync) {
+    window.AppDataSync.subscribe(['marstacimab', 'injection'], function() {
+        loadData();
+    });
+}
+
+// ==================== 编辑 ====================
+function handleOpenEdit(recordId, specMg, injectionTime) {
+    editingRecordId = recordId;
+    document.getElementById('inputSpec').value = specMg;
+    document.querySelectorAll('.spec-pill').forEach(function(p) { p.classList.toggle('active', p.dataset.spec === String(specMg)); });
+    var dt = parseDT(injectionTime);
+    if (dt) document.getElementById('inputTime').value = fmtDTLocal(new Date(dt));
+    document.getElementById('formTitle').innerHTML = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> 修改注射记录';
+    document.getElementById('saveBtn').innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> 保存修改';
+    document.getElementById('editInfo').style.display = '';
+    document.getElementById('editOriginalSpec').textContent = specMg + 'mg';
+    document.getElementById('editOriginalTime').textContent = fmtDisplay(injectionTime);
+    document.getElementById('warningCard').style.display = 'none';
+    document.getElementById('formCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function cancelEditMode() {
+    editingRecordId = null;
+    document.getElementById('formTitle').innerHTML = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2l4 4-8.5 8.5-4 1 1-4L18 2z"/><path d="M9 15v6H3v-6"/></svg> 记录注射';
+    document.getElementById('saveBtn').innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="M12 5v14"/></svg> 记录注射';
+    document.getElementById('editInfo').style.display = 'none';
+    document.getElementById('inputSpec').value = '150';
+    document.querySelectorAll('.spec-pill').forEach(function(p) { p.classList.toggle('active', p.dataset.spec === '150'); });
+    document.getElementById('inputTime').value = fmtDTLocal(new Date());
+}
+
+// ==================== 保存 ====================
+var _warningConfirmed = false;
+var _warningResolve = null;
+
+function dismissWarning(confirmed) {
+    document.getElementById('warningCard').style.display = 'none';
+    if (_warningResolve) { _warningResolve(confirmed); _warningResolve = null; }
+}
+
+async function handleSave() {
+    var btn = document.getElementById('saveBtn');
+    var spec = document.getElementById('inputSpec').value;
+    var timeStr = document.getElementById('inputTime').value;
+    if (!spec) { showToast('请选择药物规格'); return; }
+    if (!timeStr) { showToast('请选择注射时间'); return; }
+    var selectedTime = new Date(timeStr);
+    if (isNaN(selectedTime.getTime())) { showToast('注射时间格式无效'); return; }
+    if (selectedTime.getTime() > Date.now() + 5 * 60 * 1000) {
+        showToast('注射时间不能晚于当前时间');
+        return;
+    }
+
+    // 新增记录时：检查安全约束
+    if (!editingRecordId && !_warningConfirmed) {
+        var warning = await getActiveWarning();
+        if (warning) {
+            document.getElementById('warningCard').style.display = '';
+            document.getElementById('warningText').innerHTML = warning.html;
+            // 等待用户点击卡片上的按钮
+            var confirmed = await new Promise(function(resolve) { _warningResolve = resolve; });
+            if (!confirmed) { _warningConfirmed = false; return; }
+            _warningConfirmed = true;
+        }
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span style="width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin .6s linear infinite;display:inline-block"></span> 处理中...';
+
+    try {
+        var url, payload;
+        if (editingRecordId) {
+            url = 'api/update_marstacimab_record.php';
+            payload = { patient_id: getPatientId(), record_id: editingRecordId, drug_spec_mg: parseInt(spec), injection_time: timeStr };
+        } else {
+            url = 'api/save_marstacimab.php';
+            payload = { patient_id: getPatientId(), drug_spec_mg: parseInt(spec), injection_time: timeStr };
+        }
+        var resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        if (resp.status === 401) { redirectToLogin(); return; }
+        var rawText = await resp.text();
+        var data;
+        try { data = JSON.parse(rawText); } catch(e) {
+            console.error('保存API返回非JSON:', rawText.substring(0, 200));
+            showToast('服务器返回异常');
+            return;
+        }
+
+        if (data.success) {
+            showToast(data.message || '操作成功！');
+            _warningConfirmed = false;
+            if (editingRecordId) { editingRecordId = null; }
+            document.getElementById('inputTime').value = fmtDTLocal(new Date());
+            document.getElementById('warningCard').style.display = 'none';
+            btn.disabled = false;
+            btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="M12 5v14"/></svg> 记录注射';
+            document.getElementById('formTitle').innerHTML = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2l4 4-8.5 8.5-4 1 1-4L18 2z"/><path d="M9 15v6H3v-6"/></svg> 记录注射';
+            document.getElementById('editInfo').style.display = 'none';
+            document.getElementById('inputSpec').value = '150';
+            document.querySelectorAll('.spec-pill').forEach(function(p) { p.classList.toggle('active', p.dataset.spec === '150'); });
+            await loadData();
+        } else {
+            showToast(data.message || '操作失败');
+            btn.disabled = false;
+            btn.innerHTML = editingRecordId
+                ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> 保存修改'
+                : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="M12 5v14"/></svg> 记录注射';
+        }
+    } catch(e) {
+        showToast('网络错误：' + e.message);
+        btn.disabled = false;
+        btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="M12 5v14"/></svg> 记录注射';
+    }
+}
+
+// ==================== 删除 ====================
+async function handleDelete(recordId, btnEl) {
+    if (!confirm('确定删除这条记录吗？删除后不可恢复。')) return;
+    try {
+        var resp = await fetch('api/delete_marstacimab_record.php', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ patient_id: getPatientId(), record_id: parseInt(recordId) })
+        });
+        if (resp.status === 401) { redirectToLogin(); return; }
+        var rawText = await resp.text();
+        var result;
+        try { result = JSON.parse(rawText); } catch(e) {
+            console.error('删除API返回非JSON:', rawText.substring(0, 200));
+            showToast('服务器返回异常');
+            return;
+        }
+        if (result.success) {
+            var item = btnEl.closest('.history-item');
+            if (item) { item.style.opacity = '0.3'; item.style.transform = 'translateX(20px)'; }
+            setTimeout(async function() { await loadData(); }, 350);
+        } else {
+            showToast(result.message || '删除失败');
+        }
+    } catch(e) { showToast('网络错误'); }
+}
+
+// ==================== 安全约束 ====================
+async function getActiveWarning() {
+    var pid = getPatientId();
+    if (!pid) return null;
+    try {
+        var url = 'api/get_marstacimab_records.php?patient_id=' + encodeURIComponent(pid) + '&_t=' + Date.now();
+        var resp = await fetch(url, { cache: 'no-store' });
+        if (resp.status === 401) { redirectToLogin(); return null; }
+        var text = await resp.text();
+        var data;
+        try { data = JSON.parse(text); } catch(e) { return null; }
+        if (data.success && data.records && data.records.length > 0) {
+            var last = data.records[0];
+            var injTime = parseDT(last.injection_time);
+            var remainH = PROTECTION_HOURS - (Date.now() - injTime) / 3600000;
+            if (remainH > 0 && remainH < PROTECTION_HOURS) {
+                var remainStr = fmtDur(Math.max(0, Math.ceil(remainH * 3600)));
+                return {
+                    html: '上一条注射记录（<strong>' + esc(fmtDisplay(last.injection_time)) + '</strong>）的保护期<strong>尚未完结</strong>，剩余约 <strong>' + remainStr + '</strong>。请核实是否需要重复注射。'
+                };
+            }
+        }
+    } catch(e) {}
+    return null;
+}
+
+// ==================== 定时器（页面可见时运行，隐藏时暂停）====================
+var lastRecords = []; // 缓存最近一次数据用于前端倒计时刷新
+
+function startTimer() {
+    stopTimer();
+    // 立即加载一次
+    loadData();
+    // 每30秒从API实时获取
+    countdownTimer = setInterval(loadData, 30000);
+    // 前端倒计时每秒刷新显示（不请求API，用缓存数据算时间差）
+    tickTimer = setInterval(function() {
+        if (lastRecords.length > 0) renderStatus(lastRecords);
+    }, 1000);
+}
+
+function stopTimer() {
+    if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+    if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+}
+
+// 页面可见性控制：切走暂停，切回恢复
+document.addEventListener('visibilitychange', function() {
+    if (document.hidden) {
+        stopTimer();
+    } else {
+        startTimer();
+    }
+});
+
+// ==================== 工具函数 ====================
+function parseDT(s) { if (!s) return 0; var d = new Date(String(s).replace(' ', 'T')); return isNaN(d.getTime()) ? 0 : d.getTime(); }
+function fmtDTLocal(d) { var p = function(n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+function fmtDisplay(s) { var d = new Date(String(s).replace(' ', 'T')); if (isNaN(d.getTime())) return s; var p = function(n) { return String(n).padStart(2, '0'); }; return (d.getMonth()+1)+'/'+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+function fmtShort(d) { var p = function(n) { return String(n).padStart(2, '0'); }; return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+function fmtDur(sec) { sec = Math.max(0, Math.round(sec)); var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60; if (h > 0) return h + 'h ' + String(m).padStart(2,'0') + 'm'; if (m > 0) return m + 'm ' + String(s).padStart(2,'0') + 's'; return s + 's'; }
+function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+initApp();
+
+// ==================== 嵌入模式适配 ====================
+if (isEmbedMarstacimab) {
+    document.documentElement.classList.add('embed-mode');
+    // 监听父页面刷新通知
+    window.addEventListener('message', function(e) {
+        if (e.data && e.data.type === 'refreshData') {
+            loadData();
+        }
+    });
+}
+</script>
+</body>
+</html>

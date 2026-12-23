@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-patient-theme="anthropic" data-patient-page="profile">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>个人信息管理 - 移动端</title>
+    <link rel="stylesheet" href="../common/theme.css">
+    <script src="../common/auth-interceptor.js"></script>
+    <script src="../common/data-sync.js?v=20260726sync2"></script>
+    <script src="../common/wx-h5-adapter.js?v=20260405"></script>
+    <script src="/assets/vendor/lucide/lucide.min.js"></script>
+    <link rel="stylesheet" id="profile-css">
+    <!-- 底部导航栏样式 v3 (优化排版与图标) -->
+    <style>.module-nav{position:fixed!important;bottom:0!important;left:0!important;right:0!important;background:#fff!important;border-top:1px solid rgba(0,0,0,.06)!important;z-index:50!important;box-shadow:0 -2px 16px rgba(0,0,0,.05)!important;padding-bottom:env(safe-area-inset-bottom)!important}.module-scroll{display:flex;justify-content:space-around;align-items:center;gap:2px;padding:4px 6px calc(6px+env(safe-area-inset-bottom))!important;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch}.module-scroll::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}.nav-item{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px!important;padding:4px 8px!important;min-height:44px!important;min-width:52px!important;background:transparent!important;border:none!important;border-radius:12px!important;cursor:pointer!important;color:#a8a29e!important;transition:all .22s cubic-bezier(.25,.46,.45,.94)!important;font-family:-apple-system,'SF Pro Text',sans-serif!important;font-size:10px!important;font-weight:500!important;white-space:nowrap!important;line-height:1!important;text-decoration:none!important;box-shadow:none!important;flex-shrink:0!important;opacity:1!important;visibility:visible!important;-webkit-tap-highlight-color:transparent!important;user-select:none!important;position:relative!important}.nav-item i{font-size:20px!important;display:block!important;margin-right:0!important;color:inherit!important;transition:transform .25s ease, color .2s ease!important}.nav-item span{display:block!important;font-size:11px!important;letter-spacing:.02em!important;text-align:center!important;transition:color .2s ease!important}.nav-item:hover{color:#ad5034!important;background:rgba(201,100,66,.04)!important}.nav-item:hover i{transform:scale(1.08) translateY(-1px)!important}.nav-item:active{transform:scale(.9)!important}.nav-item.active{color:#ad5034!important;background:rgba(201,100,66,.07)!important;font-weight:600!important}.nav-item.active i{color:#ad5034!important;transform:scale(1.15) translateY(-1px)!important}.nav-item.active::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:14px;height:2.5px;border-radius:2px;background:linear-gradient(90deg,#ad5034,#c96442);animation:dotIn .3s ease-out}@keyframes dotIn{from{width:0;opacity:0}to{width:14px;opacity:1}}</style>
+    <link rel="stylesheet" href="../common/patient-mobile-ui.css">
+    <script>(function(){var c=document.getElementById('profile-css'),p=window.location.pathname;c.href=p.substring(0,p.lastIndexOf('/')+1)+'css/profile_mobile.css?v=20260626patient';})();</script>
+    <link rel="stylesheet" href="../common/patient-anthropic-overrides.css?v=20260810bookframe4">
+    <script defer src="../common/patient-anthropic-ui.js?v=20260726a"></script>
+</head>
+<body>
+    <!-- 未登录时跳转到统一登录页 -->
+    <div id="loginPage" style="display: none;"></div>
+
+    <!-- 主页面 -->
+    <div class="main-container" id="mainPage">
+        <div class="mobile-container">
+
+            <!-- 用户头像卡片 -->
+            <div class="profile-card">
+                <div class="avatar">
+                    <i data-lucide="user"></i>
+                </div>
+                <div class="profile-name" id="displayName">--</div>
+                <div class="profile-phone" id="displayPhone">--</div>
+                <div class="profile-tag" id="displayType">--</div>
+            </div>
+
+            <!-- 基本信息 -->
+            <div class="info-section view-mode" id="basicInfoSection">
+                <div class="section-title">
+                    <i data-lucide="id-card"></i> 基本资料
+                </div>
+                <div class="info-item">
+                    <div class="info-label">
+                        <i data-lucide="user"></i> 姓名
+                    </div>
+                    <div class="info-value view-field" id="viewName">--</div>
+                    <input type="text" class="edit-input edit-field" id="editName" value="">
+                </div>
+                <div class="info-item">
+                    <div class="info-label">
+                        <i data-lucide="user"></i> 性别
+                    </div>
+                    <div class="info-value view-field" id="viewGender">--</div>
+                    <select class="edit-input edit-field" id="editGender">
+                        <option value="男">男</option>
+                        <option value="女">女</option>
+                    </select>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">
+                        <i data-lucide="cake"></i> 年龄
+                    </div>
+                    <div class="info-value view-field"><span id="viewAge">--</span> 岁</div>
+                    <input type="number" class="edit-input edit-field" id="editAge" value="">
+                </div>
+                <div class="info-item">
+                    <div class="info-label">
+                        <i data-lucide="map-pin"></i> 地区
+                    </div>
+                    <div class="info-value view-field" id="viewLocation">--</div>
+                    <div class="edit-field" id="editLocationWrap">
+                        <select class="edit-input" id="editProvince" style="margin-bottom:6px;width:100%;">
+                            <option value="">请选择省份</option>
+                        </select>
+                        <select class="edit-input" id="editCity" style="width:100%;">
+                            <option value="">请先选择省份</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">
+                        <i data-lucide="weight"></i> 体重
+                    </div>
+                    <div class="info-value view-field"><span id="viewWeight">--</span> kg</div>
+                    <input type="number" class="edit-input edit-field" id="editWeight" value="" step="0.1">
+                </div>
+            </div>
+
+            <!-- 健康档案 -->
+            <div class="info-section">
+                <div class="section-title">
+                    <i data-lucide="heart-pulse"></i> 健康档案
+                </div>
+                <div class="health-grid view-mode" id="healthSection">
+                    <div class="health-item">
+                        <div class="health-icon icon-blue">
+                            <i data-lucide="percent"></i>
+                        </div>
+                        <div class="health-label">基础活性</div>
+                        <div class="health-value view-field" id="viewBaseline">--</div>
+                        <input type="number" class="edit-input edit-field" id="editBaseline" value="" step="0.01">
+                        <div class="health-unit">%</div>
+                    </div>
+                    <div class="health-item">
+                        <div class="health-icon icon-green">
+                            <i data-lucide="clock"></i>
+                        </div>
+                        <div class="health-label">半衰期</div>
+                        <div class="health-value view-field" id="viewHalfLife">--</div>
+                        <input type="number" class="edit-input edit-field" id="editHalfLife" value="" step="0.1">
+                        <div class="health-unit">小时</div>
+                    </div>
+                    <div class="health-item">
+                        <div class="health-icon icon-amber">
+                            <i data-lucide="refresh-cw"></i>
+                        </div>
+                        <div class="health-label">回收率</div>
+                        <div class="health-value view-field" id="viewRecovery">--</div>
+                        <input type="number" class="edit-input edit-field" id="editRecovery" value="" step="0.01">
+                        <div class="health-unit"></div>
+                    </div>
+                    <div class="health-item">
+                        <div class="health-icon icon-orange">
+                            <i data-lucide="shield"></i>
+                        </div>
+                        <div class="health-label">抑制物</div>
+                        <div class="health-value view-field" id="viewInhibitor">阴性</div>
+                        <select class="edit-input edit-field" id="editInhibitor">
+                            <option value="阴性">阴性</option>
+                            <option value="阳性">阳性</option>
+                        </select>
+                        <div class="health-unit"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="profile-actions" style="padding: 0 18px 16px; display: flex; gap: 10px;">
+                <button class="btn btn-primary" id="editBtn" onclick="toggleEdit()" style="flex:1; display:flex; align-items:center; justify-content:center; gap:6px; padding:12px 0; border:none; border-radius:12px; background:#30302e; color:#fffaf2; font-size:0.88rem; font-weight:600; cursor:pointer; box-shadow:0 8px 20px rgba(45,42,38,0.16);">
+                    <i data-lucide="pencil"></i> 修改资料
+                </button>
+                <button class="btn btn-primary" id="saveBtn" onclick="saveProfile()" style="flex:1; display:none; align-items:center; justify-content:center; gap:6px; padding:12px 0; border:none; border-radius:12px; background:#30302e; color:#fffaf2; font-size:0.88rem; font-weight:600; cursor:pointer; box-shadow:0 8px 20px rgba(45,42,38,0.16);">
+                    <i data-lucide="check"></i> 保存
+                </button>
+                <button class="btn btn-secondary" id="cancelBtn" onclick="cancelEdit()" style="flex:1; display:none; align-items:center; justify-content:center; gap:6px; padding:12px 0; border:1px solid rgba(77,76,72,0.14); border-radius:12px; background:rgba(255,253,248,0.94); color:#5e5d59; font-size:0.88rem; font-weight:600; cursor:pointer;">
+                    <i data-lucide="x"></i> 取消
+                </button>
+            </div>
+
+            <!-- 账号安全 -->
+            <div class="info-section">
+                <div class="section-title">
+                    <i data-lucide="lock"></i> 账号安全
+                </div>
+                <div class="info-item" onclick="togglePasswordForm()" style="cursor: pointer;">
+                    <div class="info-label">
+                        <i data-lucide="key"></i> 修改密码
+                    </div>
+                    <div class="info-value">
+                        <i data-lucide="chevron-right"></i>
+                    </div>
+                </div>
+                <div id="passwordForm" style="display: none; margin-top: 15px; padding-top: 15px; border-top: 1px solid #f0f0f0;">
+                    <div class="form-group">
+                        <label>当前密码</label>
+                        <input type="password" id="currentPassword" placeholder="请输入当前密码">
+                    </div>
+                    <div class="form-group">
+                        <label>新密码</label>
+                        <input type="password" id="newPassword" placeholder="请输入新密码">
+                    </div>
+                    <div class="form-group">
+                        <label>确认新密码</label>
+                        <input type="password" id="confirmPassword" placeholder="请再次输入新密码">
+                    </div>
+                    <button class="btn btn-primary" onclick="savePassword()" style="width: 100%;">
+                        <i data-lucide="save"></i> 保存密码
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部导航栏 -->
+        <nav class="module-nav">
+            <div class="module-scroll">
+                <button class="nav-item" onclick="goToModule(this,'ai')"><i data-lucide="bot"></i><span>AI</span></button>
+                <button class="nav-item" onclick="goToModule(this,'message')"><i data-lucide="stethoscope"></i><span>留言</span></button>
+                <button class="nav-item" onclick="goToModule(this,'injection')"><i data-lucide="syringe"></i><span>注射</span></button>
+                <button class="nav-item" onclick="goToModule(this,'mymessage')"><i data-lucide="message-square"></i><span>消息</span></button>
+                <button class="nav-item" onclick="goToModule(this,'surgery')"><i data-lucide="hospital"></i><span>手术</span></button>
+                <button class="nav-item" onclick="goToModule(this,'joint')"><i data-lucide="bone"></i><span>关节</span></button>
+                <button class="nav-item active" onclick="goToModule(this,'profile')"><i data-lucide="user-circle"></i><span>我的</span></button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- 提示消息 -->
+    <div class="toast" id="toast">
+        <i data-lucide="check-circle"></i> <span id="toastMessage"></span>
+    </div>
+
+    <script>
+        // ========== 嵌入模式检测 ==========
+        var isEmbed = window.location.search.indexOf('embed=1') > -1;
+        if (isEmbed) {
+            var _navEl = document.querySelector('.module-nav');
+            if (_navEl) _navEl.style.display = 'none';
+            var _mc = document.querySelector('.main-container') || document.querySelector('.mobile-container');
+            if (_mc) {
+                _mc.style.minHeight = '100%';
+                _mc.style.height = '100%';
+                _mc.style.paddingBottom = '0';
+                _mc.style.overflowY = 'auto';
+                _mc.style.webkitOverflowScrolling = 'touch';
+            }
+            var _fixStyle = document.createElement('style');
+            _fixStyle.textContent = 'html,body{height:100%!important;overflow:hidden!important;}';
+            document.head.appendChild(_fixStyle);
+
+            // 监听父页面切换 tab 时的刷新通知
+            window.addEventListener('message', function(e) {
+                if (e.data && e.data.type === 'refreshData') {
+                    if (typeof loadPatientData === 'function') loadPatientData();
+                }
+            });
+        }
+
+        if (!isEmbed && window.AppDataSync) {
+            window.AppDataSync.subscribe(['profile', 'patient'], function() {
+                if (typeof loadPatientData === 'function') loadPatientData();
+            });
+        }
+
+        // API 基础地址配置
+        const PATIENT_API_URL = './api';
+        
+        // 省市区数据
+        const PROVINCE_CITY_DATA = {
+            "北京市": ["东城区","西城区","朝阳区","丰台区","石景山区","海淀区","门头沟区","房山区","通州区","顺义区","昌平区","大兴区","怀柔区","平谷区","密云区","延庆区"],
+            "天津市": ["和平区","河东区","河西区","南开区","河北区","红桥区","东丽区","西青区","津南区","北辰区","武清区","宝坻区","滨海新区","宁河区","静海区","蓟州区"],
+            "河北省": ["石家庄市","唐山市","秦皇岛市","邯郸市","邢台市","保定市","张家口市","承德市","沧州市","廊坊市","衡水市"],
+            "山西省": ["太原市","大同市","阳泉市","长治市","晋城市","朔州市","晋中市","运城市","忻州市","临汾市","吕梁市"],
+            "内蒙古自治区": ["呼和浩特市","包头市","乌海市","赤峰市","通辽市","鄂尔多斯市","呼伦贝尔市","巴彦淖尔市","乌兰察布市"],
+            "辽宁省": ["沈阳市","大连市","鞍山市","抚顺市","本溪市","丹东市","锦州市","营口市","阜新市","辽阳市","盘锦市","铁岭市","朝阳市","葫芦岛市"],
+            "吉林省": ["长春市","吉林市","四平市","辽源市","通化市","白山市","松原市","白城市","延边州"],
+            "黑龙江省": ["哈尔滨市","齐齐哈尔市","鸡西市","鹤岗市","双鸭山市","大庆市","伊春市","佳木斯市","七台河市","牡丹江市","黑河市","绥化市","大兴安岭地区"],
+            "上海市": ["黄浦区","徐汇区","长宁区","静安区","普陀区","虹口区","杨浦区","闵行区","宝山区","嘉定区","浦东新区","金山区","松江区","青浦区","奉贤区","崇明区"],
+            "江苏省": ["南京市","无锡市","徐州市","常州市","苏州市","南通市","连云港市","淮安市","盐城市","扬州市","镇江市","泰州市","宿迁市"],
+            "浙江省": ["杭州市","宁波市","温州市","嘉兴市","湖州市","绍兴市","金华市","衢州市","舟山市","台州市","丽水市"],
+            "安徽省": ["合肥市","芜湖市","蚌埠市","淮南市","马鞍山市","淮北市","铜陵市","安庆市","黄山市","滁州市","阜阳市","宿州市","六安市","亳州市","池州市","宣城市"],
+            "福建省": ["福州市","厦门市","莆田市","三明市","泉州市","漳州市","南平市","龙岩市","宁德市"],
+            "江西省": ["南昌市","景德镇市","萍乡市","九江市","新余市","鹰潭市","赣州市","吉安市","宜春市","抚州市","上饶市"],
+            "山东省": ["济南市","青岛市","淄博市","枣庄市","东营市","烟台市","潍坊市","济宁市","泰安市","威海市","日照市","临沂市","德州市","聊城市","滨州市","菏泽市"],
+            "河南省": ["郑州市","开封市","洛阳市","平顶山市","安阳市","鹤壁市","新乡市","焦作市","濮阳市","许昌市","漯河市","三门峡市","南阳市","商丘市","信阳市","周口市","驻马店市"],
+            "湖北省": ["武汉市","黄石市","十堰市","宜昌市","襄阳市","鄂州市","荆门市","孝感市","荆州市","黄冈市","咸宁市","随州市","恩施州"],
+            "湖南省": ["长沙市","株洲市","湘潭市","衡阳市","邵阳市","岳阳市","常德市","张家界市","益阳市","郴州市","永州市","怀化市","娄底市","湘西州"],
+            "广东省": ["广州市","深圳市","珠海市","汕头市","佛山市","韶关市","湛江市","肇庆市","江门市","茂名市","惠州市","梅州市","汕尾市","河源市","阳江市","清远市","东莞市","中山市","潮州市","揭阳市","云浮市"],
+            "广西壮族自治区": ["南宁市","柳州市","桂林市","梧州市","北海市","防城港市","钦州市","贵港市","玉林市","百色市","贺州市","河池市","来宾市","崇左市"],
+            "海南省": ["海口市","三亚市","三沙市","儋州市"],
+            "重庆市": ["万州区","涪陵区","渝中区","大渡口区","江北区","沙坪坝区","九龙坡区","南岸区","北碚区","綦江区","大足区","渝北区","巴南区","黔江区","长寿区","江津区","合川区","永川区","南川区","璧山区","铜梁区","潼南区","荣昌区","开州区","梁平区","武隆区"],
+            "四川省": ["成都市","自贡市","攀枝花市","泸州市","德阳市","绵阳市","广元市","遂宁市","内江市","乐山市","南充市","眉山市","宜宾市","广安市","达州市","雅安市","巴中市","资阳市","阿坝州","甘孜州","凉山州"],
+            "贵州省": ["贵阳市","六盘水市","遵义市","安顺市","毕节市","铜仁市","黔西南州","黔东南州","黔南州"],
+            "云南省": ["昆明市","曲靖市","玉溪市","保山市","昭通市","丽江市","普洱市","临沧市","楚雄州","红河州","文山州","西双版纳州","大理州","德宏州","怒江州","迪庆州"],
+            "西藏自治区": ["拉萨市","日喀则市","昌都市","林芝市","山南市","那曲市","阿里地区"],
+            "陕西省": ["西安市","铜川市","宝鸡市","咸阳市","渭南市","延安市","汉中市","榆林市","安康市","商洛市"],
+            "甘肃省": ["兰州市","嘉峪关市","金昌市","白银市","天水市","武威市","张掖市","平凉市","酒泉市","庆阳市","定西市","陇南市","临夏州","甘南州"],
+            "青海省": ["西宁市","海东市","海北州","黄南州","海南州","果洛州","玉树州","海西州"],
+            "宁夏回族自治区": ["银川市","石嘴山市","吴忠市","固原市","中卫市"],
+            "新疆维吾尔自治区": ["乌鲁木齐市","克拉玛依市","吐鲁番市","哈密市","昌吉州","博尔塔拉州","巴音郭楞州","阿克苏地区","克孜勒苏州","喀什地区","和田地区","伊犁州","塔城地区","阿勒泰地区"],
+            "香港特别行政区": ["中西区","湾仔区","东区","南区","油尖旺区","深水埗区","九龙城区","黄大仙区","观塘区","北区","大埔区","沙田区","西贡区","荃湾区","屯门区","元朗区","葵青区","离岛区"],
+            "澳门特别行政区": ["花地玛堂区","花王堂区","望德堂区","大堂区","风顺堂区","嘉模堂区","路氹填海区","圣方济各堂区"],
+            "台湾省": ["台北市","新北市","桃园市","台中市","台南市","高雄市","基隆市","新竹市","嘉义市","新竹县","苗栗县","彰化县","南投县","云林县","嘉义县","屏东县","宜兰县","花莲县","台东县","澎湖县"]
+        };
+
+        // 初始化省份下拉框
+        function initProvinceSelect() {
+            const provinceSelect = document.getElementById('editProvince');
+            const citySelect = document.getElementById('editCity');
+            
+            // 清空并填充省份
+            provinceSelect.innerHTML = '<option value="">请选择省份</option>';
+            Object.keys(PROVINCE_CITY_DATA).forEach(province => {
+                const opt = document.createElement('option');
+                opt.value = province;
+                opt.textContent = province;
+                if (province === patientData.province) opt.selected = true;
+                provinceSelect.appendChild(opt);
+            });
+            
+            // 如果已有省份，填充对应城市
+            if (patientData.province && PROVINCE_CITY_DATA[patientData.province]) {
+                fillCityOptions(patientData.province, patientData.city);
+            }
+            
+            // 省份变化时联动城市
+            provinceSelect.onchange = function() {
+                const prov = this.value;
+                fillCityOptions(prov, '');
+            };
+        }
+        
+        // 填充城市下拉框
+        function fillCityOptions(province, selectedCity) {
+            const citySelect = document.getElementById('editCity');
+            citySelect.innerHTML = '<option value="">请选择城市</option>';
+            
+            if (province && PROVINCE_CITY_DATA[province]) {
+                PROVINCE_CITY_DATA[province].forEach(city => {
+                    const opt = document.createElement('option');
+                    opt.value = city;
+                    opt.textContent = city;
+                    if (city === selectedCity) opt.selected = true;
+                    citySelect.appendChild(opt);
+                });
+            }
+        }
+
+        // 患者数据
+        let patientData = {
+            id: null,
+            name: '',
+            phone: '',
+            gender: '男',
+            age: 0,
+            province: '',
+            city: '',
+            weight: 0,
+            hemophilia_type: 'A',
+            baseline_activity: 0,
+            half_life: 0,
+            recovery_rate: 0,
+            inhibitor: 0
+        };
+
+        let isEditing = false;
+
+        // 页面加载时检查登录状态，未登录则跳转到统一登录页（带防循环保护）
+        window.onload = function() {
+            // 防止无限重定向循环
+            var _redirectCount = parseInt(sessionStorage.getItem('_loginRedirectCount') || '0');
+            if (_redirectCount > 3) {
+                sessionStorage.removeItem('_loginRedirectCount');
+                console.error('[profile] 重定向次数过多，停止跳转');
+                alert('登录状态异常，请重新登录');
+                if (window.PatientAuth) window.PatientAuth.clearSession();
+                else ['currentUser', 'loginType', 'loginTime', 'sessionExpire', 'authToken'].forEach(function(key) { localStorage.removeItem(key); });
+                if (isEmbed) { parent.postMessage({ type: 'logout' }, '*'); return; }
+                location.href = '../patient-messages/patient_login.html';
+                return;
+            }
+
+            var savedUser = localStorage.getItem('currentUser');
+            if (!savedUser || !(window.PatientAuth && window.PatientAuth.hasUsableSession())) {
+                if (window.PatientAuth) window.PatientAuth.clearSession();
+                sessionStorage.setItem('_loginRedirectCount', String(_redirectCount + 1));
+                if (isEmbed) { parent.postMessage({ type: 'logout' }, '*'); return; }
+                window.location.replace('../patient-messages/patient_login.html?redirect=' + encodeURIComponent(window.location.href));
+                return;
+            }
+            try {
+                var user = JSON.parse(savedUser);
+                if (!user || !user.id) throw new Error('无效用户数据');
+                patientData = Object.assign({}, patientData, user);
+                sessionStorage.removeItem('_loginRedirectCount');
+                showMainPage();
+            } catch(e) {
+                console.error('[profile] 用户解析失败:', e);
+                if (window.PatientAuth) window.PatientAuth.clearSession();
+                else ['currentUser', 'loginType', 'loginTime', 'sessionExpire', 'authToken'].forEach(function(key) { localStorage.removeItem(key); });
+                sessionStorage.setItem('_loginRedirectCount', String(_redirectCount + 1));
+                if (isEmbed) { parent.postMessage({ type: 'logout' }, '*'); return; }
+                window.location.replace('../patient-messages/patient_login.html?redirect=' + encodeURIComponent(window.location.href));
+            }
+        };
+        
+        // 从 API 获取最新患者信息
+        async function fetchPatientInfo() {
+            if (!patientData.id) return;
+            
+            try {
+                const response = await fetch(`${PATIENT_API_URL}/get_patient_info.php?patient_id=${patientData.id}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    patientData = { ...patientData, ...result.data };
+                    localStorage.setItem('currentUser', JSON.stringify(patientData));
+                    loadPatientData();
+                }
+            } catch (error) {
+                console.error('获取患者信息错误:', error);
+            }
+        }
+
+        // 显示主页面
+        async function showMainPage() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('mainPage').style.display = 'block';
+            
+            // 从 API 获取最新信息
+            await fetchPatientInfo();
+            
+            loadPatientData();
+        }
+
+        // 加载患者数据
+        function loadPatientData() {
+            document.getElementById('displayName').textContent = patientData.name;
+            document.getElementById('displayPhone').textContent = patientData.phone;
+            document.getElementById('displayType').textContent = '血友病' + patientData.hemophilia_type + '型';
+
+            // 基本信息
+            document.getElementById('viewName').textContent = patientData.name;
+            document.getElementById('editName').value = patientData.name;
+            
+            document.getElementById('viewGender').textContent = patientData.gender;
+            document.getElementById('editGender').value = patientData.gender;
+            
+            document.getElementById('viewAge').textContent = patientData.age;
+            document.getElementById('editAge').value = patientData.age;
+            
+            document.getElementById('viewLocation').textContent = (patientData.province || '') + ' ' + (patientData.city || '');
+            
+            // 初始化省份下拉框
+            initProvinceSelect();
+            
+            document.getElementById('viewWeight').textContent = patientData.weight;
+            document.getElementById('editWeight').value = patientData.weight;
+
+            // 健康档案
+            document.getElementById('viewBaseline').textContent = patientData.baseline_activity;
+            document.getElementById('editBaseline').value = patientData.baseline_activity;
+            
+            document.getElementById('viewHalfLife').textContent = patientData.half_life;
+            document.getElementById('editHalfLife').value = patientData.half_life;
+            
+            document.getElementById('viewRecovery').textContent = patientData.recovery_rate;
+            document.getElementById('editRecovery').value = patientData.recovery_rate;
+            
+            document.getElementById('viewInhibitor').textContent = patientData.inhibitor ? '阳性' : '阴性';
+            document.getElementById('editInhibitor').value = patientData.inhibitor ? '阳性' : '阴性';
+        }
+
+        // 切换编辑模式
+        function toggleEdit() {
+            isEditing = true;
+            document.getElementById('basicInfoSection').classList.remove('view-mode');
+            document.getElementById('basicInfoSection').classList.add('edit-mode');
+            document.getElementById('healthSection').classList.remove('view-mode');
+            document.getElementById('healthSection').classList.add('edit-mode');
+            
+            document.getElementById('editBtn').style.display = 'none';
+            document.getElementById('saveBtn').style.display = 'flex';
+            document.getElementById('cancelBtn').style.display = 'flex';
+        }
+
+        // 取消编辑
+        function cancelEdit() {
+            isEditing = false;
+            document.getElementById('basicInfoSection').classList.remove('edit-mode');
+            document.getElementById('basicInfoSection').classList.add('view-mode');
+            document.getElementById('healthSection').classList.remove('edit-mode');
+            document.getElementById('healthSection').classList.add('view-mode');
+            
+            document.getElementById('editBtn').style.display = 'flex';
+            document.getElementById('saveBtn').style.display = 'none';
+            document.getElementById('cancelBtn').style.display = 'none';
+            
+            // 恢复原始数据
+            loadPatientData();
+        }
+
+        // 保存资料
+        async function saveProfile() {
+            // 获取编辑后的值
+            const updatedData = {
+                patient_id: patientData.id,
+                name: document.getElementById('editName').value,
+                gender: document.getElementById('editGender').value,
+                age: parseInt(document.getElementById('editAge').value),
+                weight: parseFloat(document.getElementById('editWeight').value),
+                baseline_activity: parseFloat(document.getElementById('editBaseline').value),
+                half_life: parseFloat(document.getElementById('editHalfLife').value),
+                recovery_rate: parseFloat(document.getElementById('editRecovery').value),
+                inhibitor: document.getElementById('editInhibitor').value === '阳性' ? 1 : 0
+            };
+            
+            updatedData.province = document.getElementById('editProvince').value;
+            updatedData.city = document.getElementById('editCity').value;
+            
+            try {
+                // 调用 API 更新患者信息
+                const response = await fetch(`${PATIENT_API_URL}/update_patient_info.php`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(updatedData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // 更新本地数据
+                    patientData = { ...patientData, ...result.data };
+                    localStorage.setItem('currentUser', JSON.stringify(patientData));
+                    
+                    // 退出编辑模式
+                    cancelEdit();
+                    
+                    // 显示提示
+                    showToast('个人信息保存成功！');
+                } else {
+                    showToast(result.message || '保存失败');
+                }
+            } catch (error) {
+                console.error('保存患者信息错误:', error);
+                showToast('网络错误，请稍后重试');
+            }
+        }
+
+        // 切换密码表单
+        function togglePasswordForm() {
+            const form = document.getElementById('passwordForm');
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // 保存密码
+        function savePassword() {
+            const currentPwd = document.getElementById('currentPassword').value;
+            const newPwd = document.getElementById('newPassword').value;
+            const confirmPwd = document.getElementById('confirmPassword').value;
+            
+            if (!currentPwd || !newPwd || !confirmPwd) {
+                showToast('请填写所有密码字段');
+                return;
+            }
+            
+            if (newPwd !== confirmPwd) {
+                showToast('两次输入的新密码不一致');
+                return;
+            }
+            
+            if (newPwd.length < 6) {
+                showToast('新密码长度至少6位');
+                return;
+            }
+            
+            // 清空表单
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+            document.getElementById('passwordForm').style.display = 'none';
+            
+            showToast('密码修改成功！');
+        }
+
+        // 显示提示
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // 退出登录
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                if (window.PatientAuth) {
+                    window.PatientAuth.clearSession();
+                } else {
+                    ['currentUser', 'loginType', 'loginTime', 'sessionExpire', 'authToken'].forEach(function(key) { localStorage.removeItem(key); });
+                }
+                if (isEmbed) {
+                    parent.postMessage({ type: 'logout' }, '*');
+                } else {
+                    window.location.href = '../patient-messages/patient_login.html?redirect=' + encodeURIComponent(window.location.href);
+                }
+            }
+        }
+
+        // 返回主页
+        function goToHome() {
+            if (isEmbed) {
+                parent.postMessage({ type: 'switchTab', tab: 'ai' }, '*');
+            } else {
+                window.location.href = '../index.html';
+            }
+        }
+
+
+        // 模块导航跳转（与AI助手统一）
+        function goToModule(el, module) {
+            document.querySelectorAll('.nav-item').forEach(function(item) { item.classList.remove('active'); });
+            if (el) el.classList.add('active');
+
+            // 嵌入模式下通过 postMessage 通知父页面切换
+            if (isEmbed && module !== 'profile') {
+                parent.postMessage({ type: 'switchTab', tab: module }, '*');
+                return;
+            }
+
+            switch(module) {
+                case 'ai': window.location.href = '../hemophilia-ai/index.html'; break;
+                case 'message': window.location.href = '../patient-messages/patient_dashboard.html'; break;
+                case 'injection': window.location.href = '../injection-activity/activity_mobile.html'; break;
+                case 'mymessage': window.location.href = '../patient-messages/my_messages.html'; break;
+                case 'surgery': window.location.href = '../injection-activity/surgery_monitor_v2.html?v=20260406_9'; break;
+                case 'joint': window.location.href = '../injection-activity/target_joint_management.html'; break;
+                case 'profile': break; /* 当前页 */
+            }
+        }
+
+    </script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

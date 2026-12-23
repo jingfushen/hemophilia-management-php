@@ -1,0 +1,114 @@
+/* 患者端共享移动 UI 覆盖 */
+.module-nav {
+    background: rgba(255, 255, 255, 0.94) !important;
+    border-top: 1px solid rgba(77, 76, 72, 0.08) !important;
+    box-shadow: 0 -8px 28px rgba(48, 48, 46, 0.08) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+}
+
+.module-scroll {
+    padding: 5px 8px calc(7px + env(safe-area-inset-bottom, 0px)) !important;
+    gap: 4px !important;
+}
+
+.nav-item {
+    min-width: 50px !important;
+    min-height: 46px !important;
+    padding: 5px 7px !important;
+    border-radius: 13px !important;
+    color: var(--text3, #839693) !important;
+}
+
+.nav-item i,
+.nav-item svg {
+    width: 20px !important;
+    height: 20px !important;
+    display: block !important;
+    margin-right: 0 !important;
+    color: inherit !important;
+    stroke-width: 2.15 !important;
+    transition: transform 0.24s ease, color 0.2s ease !important;
+}
+
+.nav-item span {
+    font-size: 11px !important;
+    line-height: 1 !important;
+    letter-spacing: 0 !important;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    color: var(--primary, #ad5034) !important;
+    background: var(--primary-light, rgba(201, 100, 66, 0.08)) !important;
+}
+
+.nav-item.active i,
+.nav-item.active svg {
+    transform: translateY(-1px) scale(1.12) !important;
+}
+
+.nav-item.active::after {
+    background: var(--primary-gradient, linear-gradient(90deg, #ad5034, #d98a6f)) !important;
+}
+
+.nav-item:focus-visible {
+    outline: 2px solid rgba(201, 100, 66, 0.38) !important;
+    outline-offset: 2px !important;
+}
+
+/* 2026 底部导航材质升级 */
+.module-nav {
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(250, 253, 252, 0.96)) !important;
+    border-top: 1px solid rgba(77, 76, 72, 0.1) !important;
+    box-shadow:
+        0 -18px 40px rgba(48, 48, 46, 0.09),
+        inset 0 1px 0 rgba(255, 255, 255, 0.88) !important;
+}
+
+.module-scroll {
+    max-width: 620px !important;
+    margin: 0 auto !important;
+}
+
+.nav-item {
+    position: relative !important;
+    overflow: hidden !important;
+    border: 1px solid transparent !important;
+}
+
+.nav-item::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: 4px 6px !important;
+    border-radius: 11px !important;
+    background: rgba(255, 255, 255, 0.66) !important;
+    opacity: 0 !important;
+    transform: scale(0.86) !important;
+    transition: opacity 0.22s ease, transform 0.22s ease !important;
+}
+
+.nav-item i,
+.nav-item svg,
+.nav-item span {
+    position: relative !important;
+    z-index: 1 !important;
+}
+
+.nav-item.active {
+    border-color: rgba(201, 100, 66, 0.18) !important;
+    box-shadow: 0 8px 18px rgba(48, 48, 46, 0.08) !important;
+}
+
+.nav-item.active::before {
+    opacity: 1 !important;
+    transform: scale(1) !important;
+}
+
+.nav-item.active::after {
+    bottom: 2px !important;
+    width: 16px !important;
+    height: 2px !important;
+    border-radius: 999px !important;
+}

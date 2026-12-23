@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理后台登录 - 血友病管理系统</title>
+    <script src="/assets/vendor/lucide/lucide.min.js"></script>
+    <link rel="stylesheet" href="../common/editorial-theme.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            font-family: var(--ed-sans, "Aptos", "Segoe UI Variable", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif);
+            color: var(--ed-text, #141413);
+            background-color: var(--ed-bg, #f5f4ed);
+            background-image:
+                linear-gradient(180deg, rgba(245, 244, 237, 0.68), rgba(250, 249, 245, 0.88)),
+                url("../assets/images/patient-classical-care-atlas-wide-v2.webp");
+            background-repeat: no-repeat, no-repeat;
+            background-position: center, center;
+            background-size: cover, cover;
+            background-attachment: fixed, fixed;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        @media (max-width: 767px) {
+            body {
+                background-image:
+                    linear-gradient(180deg, rgba(245, 244, 237, 0.62), rgba(250, 249, 245, 0.85)),
+                    url("../assets/images/patient-classical-care-atlas-portrait-v2.webp");
+                background-position: center, center;
+                background-size: cover, cover;
+                background-attachment: scroll, scroll;
+            }
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 440px;
+            padding: 42px 36px 30px;
+            background: rgba(250, 249, 245, 0.95);
+            border: 1px solid var(--ed-line, rgba(77, 76, 72, 0.14));
+            border-image-source: url("../assets/images/patient-classical-book-frame-light-v1.svg");
+            border-image-slice: 60;
+            border-image-width: 18px;
+            border-image-outset: 0;
+            border-image-repeat: stretch;
+            border-radius: 18px;
+            box-shadow:
+                0 0 0 1px rgba(77, 76, 72, 0.035),
+                0 24px 58px rgba(48, 48, 46, 0.13);
+            animation: slideUp 0.45s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-header { text-align: center; margin-bottom: 28px; }
+
+        .login-header .logo {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #fffaf2;
+            background: var(--ed-accent-strong, #ad5034);
+            border: 1px solid rgba(255, 250, 242, 0.28);
+            border-radius: 18px;
+            box-shadow: 0 14px 30px rgba(173, 80, 52, 0.24);
+        }
+
+        .login-header .logo svg { width: 30px; height: 30px; stroke-width: 1.75; }
+
+        .login-header h1 {
+            color: var(--ed-text, #141413);
+            font-family: var(--ed-serif, "Iowan Old Style", "Palatino Linotype", "Songti SC", Georgia, serif);
+            font-size: 1.85rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+        }
+
+        .login-header p { color: var(--ed-text-2, #5e5d59); font-size: 0.92rem; }
+
+        .form-group { margin-bottom: 18px; }
+
+        .form-group label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+            color: var(--ed-text-2, #5e5d59);
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .form-group label svg { width: 17px; height: 17px; color: var(--ed-accent-strong, #ad5034); stroke-width: 1.85; }
+
+        .form-input {
+            width: 100%;
+            min-height: 50px;
+            padding: 13px 15px;
+            color: var(--ed-text, #141413);
+            background: rgba(255, 253, 248, 0.94);
+            border: 1px solid var(--ed-line-strong, rgba(77, 76, 72, 0.24));
+            border-radius: 11px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+        }
+
+        .form-input::placeholder { color: var(--ed-text-3, #87867f); }
+
+        .form-input:focus {
+            border-color: var(--ed-accent, #c96442);
+            background: var(--ed-surface-strong, #fffdf8);
+            box-shadow: 0 0 0 3px rgba(201, 100, 66, 0.12);
+        }
+
+        .password-wrapper { position: relative; }
+        .password-wrapper .form-input { padding-right: 52px; }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--ed-text-3, #87867f);
+            background: transparent;
+            border: none;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: color 160ms ease, background-color 160ms ease;
+        }
+
+        .toggle-password svg { width: 18px; height: 18px; }
+        .toggle-password:hover { color: var(--ed-accent-strong, #ad5034); background: var(--ed-accent-soft, rgba(201, 100, 66, 0.12)); }
+
+        .form-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 4px 0 20px;
+        }
+
+        .remember {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--ed-text-2, #5e5d59);
+            font-size: 0.86rem;
+            cursor: pointer;
+        }
+
+        .remember input {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--ed-accent-strong, #ad5034);
+        }
+
+        .forgot-link { color: var(--ed-accent-strong, #ad5034); font-size: 0.86rem; text-decoration: none; }
+        .forgot-link:hover { text-decoration: underline; }
+
+        .login-btn {
+            width: 100%;
+            min-height: 50px;
+            padding: 15px 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #fffaf2;
+            background: var(--ed-charcoal, #30302e);
+            border: 1px solid var(--ed-charcoal, #30302e);
+            border-radius: 11px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(45, 42, 38, 0.16);
+            transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+        }
+
+        .login-btn svg { width: 19px; height: 19px; stroke-width: 1.9; }
+        .login-btn:hover { background: var(--ed-charcoal-hover, #3d3d3a); border-color: var(--ed-charcoal-hover, #3d3d3a); }
+        .login-btn:active { transform: translateY(1px); }
+
+        .login-footer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid var(--ed-line, rgba(77, 76, 72, 0.14));
+        }
+
+        .login-footer a {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--ed-text-2, #5e5d59);
+            font-size: 0.88rem;
+            text-decoration: none;
+            transition: color 160ms ease;
+        }
+
+        .login-footer a svg { width: 16px; height: 16px; stroke-width: 1.8; }
+        .login-footer a:hover { color: var(--ed-accent-strong, #ad5034); }
+        .login-footer .divider { color: var(--ed-text-4, #aaa39a); font-size: 0.78rem; }
+
+        @media (max-width: 480px) {
+            .login-box { padding: 34px 24px 26px; border-radius: 16px; }
+            .login-header .logo { width: 58px; height: 58px; }
+            .login-header h1 { font-size: 1.55rem; }
+            .form-input { min-height: 46px; font-size: 0.95rem; }
+            .login-btn { min-height: 46px; font-size: 0.96rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <div class="login-header">
+            <div class="logo"><i data-lucide="shield-check"></i></div>
+            <h1>超级管理员登录</h1>
+            <p>血友病管理系统 - 最高权限</p>
+        </div>
+
+        <form id="admin-login-form">
+            <div class="form-group">
+                <label for="username"><i data-lucide="user-round"></i> 管理员账号</label>
+                <input type="text" id="username" name="username" class="form-input" placeholder="请输入管理员账号" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password"><i data-lucide="lock"></i> 密码</label>
+                <div class="password-wrapper">
+                    <input type="password" id="password" name="password" class="form-input" placeholder="请输入密码" required>
+                    <button type="button" id="toggle-password" class="toggle-password" aria-label="显示或隐藏密码">
+                        <i data-lucide="eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <label class="remember">
+                    <input type="checkbox" id="remember-me">
+                    <span>记住我</span>
+                </label>
+                <a href="#" class="forgot-link">忘记密码？</a>
+            </div>
+
+            <button type="submit" class="login-btn">
+                <i data-lucide="log-in"></i> 登录管理后台
+            </button>
+        </form>
+
+        <div class="login-footer">
+            <a href="../patient-messages/patient_login.html"><i data-lucide="user"></i> 患者入口</a>
+            <span class="divider">|</span>
+            <a href="../doctor-messages/doctor_login.html"><i data-lucide="stethoscope"></i> 医生入口</a>
+        </div>
+    </div>
+
+    <script>
+        if (window.lucide) lucide.createIcons();
+        const API_BASE_URL = window.location.origin + '/admin-panel/api';
+
+        window.onload = function() {
+            const savedAdmin = localStorage.getItem('savedAdmin');
+            if (savedAdmin) {
+                const admin = JSON.parse(savedAdmin);
+                document.getElementById('username').value = admin.username;
+                document.getElementById('remember-me').checked = true;
+            }
+        };
+
+        document.getElementById('toggle-password').addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            const icon = this.querySelector('i');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                passwordInput.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            if (window.lucide) lucide.createIcons();
+        });
+
+        document.getElementById('admin-login-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const rememberMe = document.getElementById('remember-me').checked;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin.php?action=login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    const adminInfo = {
+                        ...result.data,
+                        loginTime: new Date().toLocaleString('zh-CN')
+                    };
+                    sessionStorage.setItem('adminInfo', JSON.stringify(adminInfo));
+
+                    if (result.data.token) {
+                        localStorage.setItem('authToken', result.data.token);
+                    }
+
+                    if (rememberMe) {
+                        localStorage.setItem('savedAdmin', JSON.stringify({ username }));
+                    } else {
+                        localStorage.removeItem('savedAdmin');
+                    }
+
+                    alert('登录成功！欢迎进入管理后台');
+                    window.location.href = 'admin_dashboard.html';
+                } else {
+                    alert(result.message || '账号或密码错误！');
+                }
+            } catch (error) {
+                console.error('登录失败:', error);
+                alert('网络错误，请稍后重试');
+            }
+        });
+    </script>
+</body>
+</html>

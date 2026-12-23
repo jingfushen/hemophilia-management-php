@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-patient-theme="anthropic" data-patient-page="joint-legacy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>靶关节/假瘤管理 - 血友病管理</title>
+    <script src="../common/auth-interceptor.js"></script>
+    <script src="../common/wx-h5-adapter.js?v=20260403"></script>
+    <script src="/assets/vendor/lucide/lucide.min.js"></script>
+    
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Microsoft YaHei','Segoe UI',sans-serif;-webkit-tap-highlight-color:transparent}
+        body{background:#0f1219;min-height:100vh;color:#e8ecf4;overflow-x:hidden}
+        .mobile-container{max-width:480px;margin:0 auto;background:#0f1219;min-height:100vh;position:relative}
+        .mobile-header{background:linear-gradient(135deg,#ad5034 0%,#5d6f7e 100%);color:#fff;padding:20px;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+        .header-top{display:flex;justify-content:space-between;align-items:center}
+        .header-title{font-size:1.2rem;font-weight:600;display:flex;align-items:center;gap:8px}
+        .header-title a{color:#fff;text-decoration:none}
+        .header-user{font-size:.9rem;display:flex;align-items:center;gap:6px}
+        .monitor-card { background: #1a2030; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+        .monitor-card h4 { font-size: 15px; margin: 0 0 12px; color: #e8ecf4; display: flex; align-items: center; gap: 8px; }
+        .monitor-card h4 i { font-size: 14px; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 13px; color: #87867f; margin-bottom: 4px; font-weight: 500; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 10px 12px; border: 1px solid rgba(100,120,170,0.25); border-radius: 8px; font-size: 14px;
+            background: #13171f; transition: border-color .2s;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none; border-color: #ad5034; background: #1a2030;
+        }
+        .form-group .checkbox-label { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #e8ecf4; cursor: pointer; }
+        .form-group .checkbox-label input { width: 18px; height: 18px; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 20px;
+            border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all .2s; }
+        .btn-primary { background: linear-gradient(135deg,#ad5034,#5d6f7e); color: #fff; width: 100%; }
+        .btn-primary:active { transform: scale(.97); }
+        .info-banner { padding: 12px 14px; border-radius: 10px; font-size: 13px; margin-bottom: 14px; line-height: 1.6; }
+        .info-banner.warning { background: rgba(251,191,36,0.1); color: #d29a5e; border-left: 4px solid #d29a5e; }
+        .info-banner.info { background: rgba(201,100,66,0.1); color: #c96442; border-left: 4px solid #ad5034; }
+        .joint-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgba(100,120,170,0.15); }
+        .joint-item:last-child { border-bottom: none; }
+        .joint-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; font-size: 18px; flex-shrink: 0; }
+        .joint-icon.high { background: rgba(248,113,113,0.1); color: #d7877f; }
+        .joint-icon.medium { background: rgba(251,191,36,0.1); color: #d29a5e; }
+        .joint-icon.low { background: rgba(52,211,153,0.1); color: #6fa088; }
+        .joint-info { flex: 1; }
+        .joint-info .name { font-size: 15px; font-weight: 600; color: #e8ecf4; }
+        .joint-info .meta { font-size: 12px; color: #5a6578; margin-top: 4px; line-height: 1.6; }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 500; }
+        .badge-red { background: rgba(248,113,113,0.1); color: #d7877f; }
+        .badge-orange { background: rgba(251,191,36,0.1); color: #d29a5e; }
+        .badge-green { background: rgba(52,211,153,0.1); color: #6fa088; }
+        .badge-purple { background: rgba(94,234,219,0.1); color: #d98a6f; }
+        .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+        .stat-box { background: #1a2030; border-radius: 10px; padding: 14px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+        .stat-box .num { font-size: 28px; font-weight: 700; }
+        .stat-box .label { font-size: 12px; color: #5a6578; margin-top: 2px; }
+        .empty-state { text-align: center; padding: 40px 20px; color: #5a6578; font-size: 14px; }
+        .empty-state i { font-size: 40px; margin-bottom: 10px; display: block; color: rgba(100,120,170,0.25); }
+        .section-title { font-size: 14px; font-weight: 600; color: #87867f; margin: 18px 0 10px; display: flex; align-items: center; gap: 6px; }
+    </style>
+    <link rel="stylesheet" href="../common/patient-anthropic-overrides.css?v=20260810bookframe4">
+    <script defer src="../common/patient-anthropic-ui.js?v=20260726a"></script>
+</head>
+<body>
+    <div class="mobile-container">
+        <!-- 诊断横幅 -->
+        <div id="debugBanner" style="display:none;"></div>
+        <div class="main-container" id="mainPage">
+            <!-- 顶部导航 -->
+            <div class="mobile-header">
+                <div class="header-top">
+                    <div class="header-title">
+                        <a href="activity_mobile.html" style="color:#fff;text-decoration:none;margin-right:8px;"><i data-lucide="arrow-left" style="display:inline-block"></i></a>
+                        <i data-lucide="bone" style="display:inline-block"></i> 靶关节/假瘤管理
+                    </div>
+                    <div class="header-user">
+                        <i data-lucide="user-circle" style="display:inline-block"></i>
+                        <span id="userName">患者</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 说明 -->
+            <div class="info-banner info">
+                <strong><i data-lucide="info" style="display:inline-block"></i> 什么是靶关节？</strong><br>
+                靶关节是指过去半年内发生过<strong>3次及以上出血</strong>的关节或部位。记录靶关节有助于医生评估您的关节健康风险并制定干预方案。
+            </div>
+
+            <!-- 统计概览 -->
+            <div class="stat-grid">
+                <div class="stat-box">
+                    <div class="num" id="totalJoints" style="color:#d7877f;">0</div>
+                    <div class="label">靶关节数量</div>
+                </div>
+                <div class="stat-box">
+                    <div class="num" id="totalPseudo" style="color:#d98a6f;">0</div>
+                    <div class="label">伴假瘤数量</div>
+                </div>
+            </div>
+
+            <!-- 提交靶关节记录 -->
+            <div class="monitor-card">
+                <h4><i data-lucide="plus-circle" style="display:inline-block"></i> 提交靶关节/假瘤记录</h4>
+                <div class="form-group">
+                    <label>出血侧 *</label>
+                    <select id="bleedingSide" onchange="updateSitePreview()">
+                        <option value="">请选择出血侧</option>
+                        <option value="左">左</option>
+                        <option value="右">右</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>关节/部位 *</label>
+                    <select id="bleedingSite" onchange="updateSitePreview()">
+                        <option value="">请选择关节/部位</option>
+                        <option value="肩">肩</option>
+                        <option value="肘">肘</option>
+                        <option value="腕">腕</option>
+                        <option value="髋">髋</option>
+                        <option value="膝">膝</option>
+                        <option value="踝">踝</option>
+                        <option value="髂腰肌">髂腰肌</option>
+                        <option value="其他肌肉">其他肌肉</option>
+                    </select>
+                </div>
+                <div id="sitePreview" style="margin:-8px 0 10px;padding:8px 12px;background:var(--primary-soft,rgba(201,100,66,.12));border-radius:8px;font-size:13px;color:var(--primary-hover,#ad5034);display:none;"></div>
+                <div class="form-group">
+                    <label>过去半年内出血次数 *</label>
+                    <input type="number" id="bleedingCount" min="0" value="3" placeholder="输入次数">
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="isPseudotumor"> 是否伴有假瘤
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label>备注（可选）</label>
+                    <textarea id="notes" rows="2" placeholder="补充说明，如疼痛程度、影响活动情况等"></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="submitRecord()">
+                    <i data-lucide="save" style="display:inline-block"></i> 提交记录
+                </button>
+            </div>
+
+            <!-- 已记录的靶关节列表 -->
+            <div class="section-title"><i data-lucide="list" style="display:inline-block"></i> 我的靶关节/假瘤</div>
+            <div id="jointList">
+                <div class="empty-state">
+                    <i data-lucide="bone" style="display:inline-block"></i>
+                    <p>暂无靶关节记录</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+
+        function esc(str) { return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+        const API_BASE_URL = (() => {
+            const p = window.location.pathname;
+            return p.includes('/injection-activity/') ? '../api' : '/api';
+        })();
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const saved = localStorage.getItem('currentUser');
+            if (saved && window.PatientAuth && window.PatientAuth.hasUsableSession()) {
+                try {
+                    currentUser = JSON.parse(saved);
+                } catch (e) {
+                    currentUser = null;
+                }
+                if (!currentUser || !(currentUser.id || currentUser.patient_id || currentUser.patientId)) {
+                    if (window.PatientAuth) window.PatientAuth.clearSession();
+                    window.location.href = '../patient-messages/patient_login.html?redirect=' + encodeURIComponent(window.location.href);
+                    return;
+                }
+                currentUser.id = currentUser.id || currentUser.patient_id || currentUser.patientId;
+                init();
+            } else {
+                if (window.PatientAuth) window.PatientAuth.clearSession();
+                window.location.href = '../patient-messages/patient_login.html?redirect=' + encodeURIComponent(window.location.href);
+            }
+        });
+
+        async function init() {
+            document.getElementById('userName').textContent = currentUser.name;
+            const diag = document.getElementById('debugBanner');
+            if (diag && new URLSearchParams(location.search).get('debug') === '1') {
+                diag.style.cssText = 'background:rgba(201,100,66,.10);color:#ad5034;padding:6px 12px;font-size:12px;text-align:center;border-bottom:1px solid rgba(201,100,66,.2);z-index:999;';
+                diag.textContent = `调试信息 · 用户ID: ${currentUser.id} | API: ${API_BASE_URL}`;
+            }
+            try {
+                await loadRecords();
+            } catch (e) {
+                if (diag) { diag.textContent = '初始化出错: ' + e.message; diag.style.background = 'rgba(248,113,113,0.1)'; }
+            }
+            setTimeout(() => { if (diag) diag.style.display = 'none'; }, 5000);
+        }
+
+        async function loadRecords() {
+            const el = document.getElementById('jointList');
+            try {
+                const res = await fetch(`${API_BASE_URL}/risk_monitoring.php?action=list_target_joint&patient_id=${currentUser.id}`);
+                const result = await res.json();
+                if (!result.success || !result.data || result.data.length === 0) {
+                    el.innerHTML = '<div class="empty-state"><i data-lucide="bone" style="display:inline-block"></i><p>暂无靶关节记录</p></div>';
+                    document.getElementById('totalJoints').textContent = '0';
+                    document.getElementById('totalPseudo').textContent = '0';
+                    return;
+                }
+                const list = result.data;
+                const jointCount = list.filter(i => i.bleeding_count_6m >= 3).length;
+                const pseudoCount = list.filter(i => i.is_pseudotumor == 1).length;
+                document.getElementById('totalJoints').textContent = jointCount;
+                document.getElementById('totalPseudo').textContent = pseudoCount;
+
+                // 标签颜色
+                const tagColors = [
+                    'background:rgba(248,113,113,0.1);color:#d7877f;',
+                    'background:rgba(201,100,66,0.1);color:#c96442;',
+                    'background:rgba(52,211,153,0.1);color:#6fa088;',
+                    'background:rgba(251,191,36,0.1);color:#d29a5e;',
+                    'background:rgba(94,234,219,0.1);color:#d98a6f;',
+                    'background:rgba(52,211,153,0.1);color:#6fa088;',
+                ];
+
+                // 所有部位标签（含删除按钮）
+                const sitesHtml = list.map((item, i) => {
+                    const bg = tagColors[i % tagColors.length];
+                    const pseudo = item.is_pseudotumor == 1 ? ' <i data-lucide="virus" style="display:inline-block"></i>' : '';
+                    return `<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:14px;font-size:14px;margin:4px 6px 4px 0;font-weight:500;${bg}">${esc(item.site_name || '--')}${pseudo}<button onclick="deleteRecord(${item.id}, '${esc(item.site_name || '')}')" style="background:none;border:none;color:#d7877f;cursor:pointer;padding:0 2px;font-size:13px;line-height:1;" title="删除此记录"><i data-lucide="x-circle" style="display:inline-block"></i></button></span>`;
+                }).join('');
+
+                const hasPseudo = pseudoCount > 0;
+                const notesArr = list.map(i => i.notes).filter(n => n && n !== '--');
+                const notesText = notesArr.length > 0 ? notesArr.join('；') : '';
+
+                el.innerHTML = `
+                    <div class="monitor-card">
+                        <div style="margin-bottom:10px;">
+                            ${sitesHtml}
+                        </div>
+                        ${hasPseudo ? '<span class="badge badge-purple" style="font-size:12px;"><i data-lucide="alert-circle" style="display:inline-block"></i> 含假瘤部位</span>' : ''}
+                        ${notesText ? '<div style="margin-top:8px;font-size:12px;color:#5a6578;">备注：' + notesText + '</div>' : ''}
+                    </div>
+                `;
+            } catch (e) {
+                el.innerHTML = '<div class="empty-state"><i data-lucide="alert-circle" style="display:inline-block"></i><p>加载失败: ' + e.message + '</p><p style="font-size:12px;color:#5a6578;">API: ' + API_BASE_URL + '/risk_monitoring.php</p></div>';
+            }
+        }
+
+        async function submitRecord() {
+            const side = document.getElementById('bleedingSide').value;
+            const site = document.getElementById('bleedingSite').value;
+            const bleedingCount = parseInt(document.getElementById('bleedingCount').value) || 0;
+            const isPseudotumor = document.getElementById('isPseudotumor').checked ? 1 : 0;
+            const notes = document.getElementById('notes').value.trim();
+
+            if (!side) {
+                alert('请选择出血侧');
+                return;
+            }
+            if (!site) {
+                alert('请选择关节/部位');
+                return;
+            }
+            if (bleedingCount < 0) {
+                alert('出血次数不能为负数');
+                return;
+            }
+
+            const siteName = side + site;
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/risk_monitoring.php?action=submit_target_joint`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        patient_id: currentUser.id,
+                        site_name: siteName,
+                        bleeding_count_6m: bleedingCount,
+                        is_pseudotumor: isPseudotumor,
+                        notes: notes
+                    })
+                });
+                const result = await res.json();
+                if (result.success) {
+                    const verifiedCount = Number(result.data && result.data.bleeding_count_6m) || 0;
+                    const isTargetJoint = verifiedCount >= 3;
+                    alert(isTargetJoint
+                        ? '记录已提交！\n该部位已根据真实记录标记为靶关节（近180天出血≥3次）。'
+                        : '记录已提交！');
+                    document.getElementById('bleedingSide').value = '';
+                    document.getElementById('bleedingSite').value = '';
+                    document.getElementById('bleedingCount').value = '3';
+                    document.getElementById('isPseudotumor').checked = false;
+                    document.getElementById('notes').value = '';
+                    document.getElementById('sitePreview').style.display = 'none';
+                    loadRecords();
+                } else {
+                    alert('提交失败：' + (result.message || '未知错误'));
+                }
+            } catch (e) {
+                alert('提交失败，请检查网络后重试');
+            }
+        }
+
+        function updateSitePreview() {
+            const side = document.getElementById('bleedingSide').value;
+            const site = document.getElementById('bleedingSite').value;
+            const preview = document.getElementById('sitePreview');
+            if (site && side) {
+                preview.textContent = '部位：' + side + site;
+                preview.style.display = 'block';
+            } else {
+                preview.style.display = 'none';
+            }
+        }
+
+        async function deleteRecord(recordId, siteName) {
+            if (!confirm('确定要删除「' + siteName + '」的靶关节记录吗？')) return;
+            try {
+                const res = await fetch(`${API_BASE_URL}/risk_monitoring.php?action=delete_target_joint`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id: recordId,
+                        patient_id: currentUser.id
+                    })
+                });
+                const result = await res.json();
+                if (result.success) {
+                    loadRecords();
+                } else {
+                    alert('删除失败：' + (result.message || '未知错误'));
+                }
+            } catch (e) {
+                alert('删除失败，请检查网络后重试');
+            }
+        }
+    </script>
+    <style>.lucide-spin{display:inline-flex;vertical-align:middle}.lucide-spin svg{animation:spin 1s linear infinite}</style>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

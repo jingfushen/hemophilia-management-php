@@ -1,0 +1,830 @@
+@import url('../common/theme.css');
+
+/* ==================== 血友病药代动力学计算器 - 移动端优化样式 ==================== */
+/* 文件路径: half-life-calculator/half_life_mobile.css */
+
+/* ==================== 基础重置样式 ==================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: var(--font-stack, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif);
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background:
+        radial-gradient(circle at 18px 18px, rgba(201,100,66,0.045) 1px, transparent 1px),
+        var(--bg-base);
+    background-size: 26px 26px;
+    min-height: 100vh;
+    color: var(--text-primary);
+    overflow-x: hidden;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.lucide,
+svg.lucide {
+    width: 1em;
+    height: 1em;
+    stroke-width: 2.15;
+}
+
+/* ==================== 移动端容器 ==================== */
+.mobile-container {
+    max-width: 100%;
+    margin: 0 auto;
+    background: var(--bg-base);
+    min-height: 100vh;
+    position: relative;
+    padding-bottom: 80px;
+}
+
+/* 主内容区域 - 移动端优化 */
+.main-content {
+    padding: 12px;
+}
+
+/* 小屏幕优化 */
+@media (max-width: 375px) {
+    .main-content {
+        padding: 10px;
+    }
+}
+
+/* ==================== 顶部导航 - 移动端优化 ==================== */
+.mobile-header {
+    background:
+        radial-gradient(circle at 12% 18%, rgba(255,255,255,0.2), transparent 36%),
+        var(--gradient-primary);
+    color: white;
+    padding: 15px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-accent);
+}
+
+.header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+.header-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.back-btn {
+    background: rgba(255,255,255,0.08);
+    border: none;
+    color: white;
+    padding: 8px 16px;
+    border-radius: var(--radius-full);
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.3s ease;
+    white-space: nowrap;
+}
+
+.back-btn:hover {
+    background: rgba(255,255,255,0.15);
+}
+
+/* ==================== 提示信息 - 移动端优化 ==================== */
+.tip-box {
+    background: var(--primary-light);
+    border-left: 4px solid var(--primary);
+    padding: 10px 12px;
+    margin: 12px 12px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.8rem;
+    color: var(--primary-dark);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    line-height: 1.4;
+}
+
+.tip-box i {
+    margin-top: 2px;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+}
+
+/* ==================== 主内容区域 - 移动端优化 ==================== */
+.main-content {
+    padding: 15px;
+    display: block;
+}
+
+/* ==================== 公式说明卡片 - 移动端优化 ==================== */
+.formula-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    padding: 15px 12px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-card);
+    border: 1px solid rgba(255,255,255,0.78);
+}
+
+.formula-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.formula-title svg,
+.section-title svg,
+.reference-title svg,
+.steps-title svg {
+    width: 28px;
+    height: 28px;
+    padding: 7px;
+    border-radius: 10px;
+    background: var(--icon-bg);
+    border: 1px solid var(--icon-border);
+    color: var(--primary);
+    flex-shrink: 0;
+}
+
+.formula-content {
+    background: var(--bg-surface);
+    border-radius: var(--radius-sm);
+    padding: 15px 12px;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    line-height: 1.5;
+}
+
+.formula-math {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--primary);
+    margin: 12px 0;
+    padding: 12px;
+    background: var(--bg-input);
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.formula-note {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+/* ==================== 输入区域 - 移动端优化 ==================== */
+.input-section {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    padding: 15px 12px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-card);
+    border: 1px solid rgba(255,255,255,0.78);
+}
+
+.section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.form-group label .unit {
+    color: var(--text-dim);
+    font-weight: normal;
+    font-size: 0.75rem;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 16px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: 44px;
+    background: var(--bg-input);
+    color: var(--text-primary);
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--primary-light);
+    outline: none;
+}
+
+/* 防止iOS缩放 */
+@media screen and (max-width: 768px) {
+    .form-group input,
+    .form-group select {
+        font-size: 16px;
+    }
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+/* 移动端小屏幕下的单列布局 */
+@media (max-width: 375px) {
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+}
+
+/* ==================== 计算按钮 - 移动端优化 ==================== */
+.calc-btn {
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--gradient-primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 8px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+    min-height: 44px;
+    box-shadow: var(--shadow-accent);
+}
+
+.calc-btn:active {
+    transform: scale(0.98);
+    box-shadow: 0 2px 8px rgba(201, 100, 66, 0.22);
+}
+
+/* ==================== 结果展示 - 移动端优化 ==================== */
+.result-section {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    padding: 15px 12px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-card);
+    border: 1px solid rgba(255,255,255,0.78);
+    display: none;
+}
+
+.result-section.show {
+    display: block;
+    animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.result-main {
+    background:
+        radial-gradient(circle at 18% 18%, rgba(255,255,255,0.16), transparent 34%),
+        var(--gradient-primary);
+    border-radius: var(--radius-md);
+    padding: 20px 15px;
+    text-align: center;
+    color: white;
+    margin-bottom: 15px;
+}
+
+.result-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+    margin-bottom: 8px;
+}
+
+.result-value {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.result-unit {
+    font-size: 1rem;
+    opacity: 0.9;
+    margin-top: 6px;
+}
+
+/* ==================== 计算步骤展示 - 移动端优化 ==================== */
+.steps-section {
+    background: var(--bg-surface);
+    border-radius: 10px;
+    padding: 12px;
+}
+
+.steps-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.step-item:last-child {
+    border-bottom: none;
+}
+
+.step-number {
+    width: 24px;
+    height: 24px;
+    background: var(--primary);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.step-content {
+    flex: 1;
+}
+
+.step-name {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    margin-bottom: 3px;
+}
+
+.step-value {
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    font-weight: 500;
+    font-family: 'Consolas', 'Monaco', monospace;
+    word-break: break-all;
+}
+
+/* ==================== 标签页样式 - 移动端优化 ==================== */
+.tabs-container {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    margin-bottom: 15px;
+    box-shadow: var(--shadow-card);
+    border: 1px solid rgba(255,255,255,0.78);
+    overflow: hidden;
+}
+
+.tabs-header {
+    display: flex;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.tab-btn {
+    flex: 1;
+    min-width: 60px;
+    padding: 10px 8px;
+    border: none;
+    background: transparent;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    white-space: nowrap;
+}
+
+.tab-btn:hover,
+.tab-btn:active {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.tab-btn.active {
+    background: var(--bg-card);
+    color: var(--primary);
+    border-bottom: 3px solid var(--primary);
+}
+
+.tab-btn i,
+.tab-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.tab-content {
+    display: none;
+    padding: 20px 15px;
+}
+
+.tab-content.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+}
+
+/* ==================== 参考信息 - 移动端优化 ==================== */
+.reference-section {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    padding: 15px 12px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-card);
+    border: 1px solid rgba(255,255,255,0.78);
+}
+
+.reference-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.reference-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+}
+
+.reference-item:last-child {
+    border-bottom: none;
+}
+
+.reference-label {
+    color: var(--text-dim);
+}
+
+.reference-value {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+/* ==================== 底部操作栏 - 移动端优化 ==================== */
+.action-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--bg-card);
+    padding: 12px 15px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -2px 15px rgba(0,0,0,0.3);
+    display: flex;
+    gap: 10px;
+    z-index: 1000;
+}
+
+.btn {
+    flex: 1;
+    padding: 12px 16px;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+    min-height: 44px;
+    white-space: nowrap;
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+.btn-primary {
+    background: var(--gradient-primary);
+    color: white;
+    box-shadow: var(--shadow-accent);
+}
+
+.btn-primary:active {
+    box-shadow: 0 2px 8px rgba(201, 100, 66, 0.22);
+}
+
+.btn-secondary {
+    background: var(--bg-surface);
+    color: var(--primary);
+    border: 1px solid var(--border-light);
+}
+
+.btn-secondary:active {
+    background: var(--bg-hover);
+}
+
+/* ==================== 表格样式 - 移动端优化 ==================== */
+.prediction-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    font-size: 0.75rem;
+    display: table;
+}
+
+.prediction-table th,
+.prediction-table td {
+    padding: 8px 6px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    color: var(--text-primary);
+}
+
+.prediction-table th {
+    background: var(--bg-surface);
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.7rem;
+}
+
+.prediction-table tr:hover {
+    background: var(--bg-hover);
+}
+
+/* 表格容器 - 支持横向滚动 */
+.table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -15px;
+    padding: 0 15px;
+}
+
+/* 表格中的输入框 */
+.prediction-table input {
+    width: 60px;
+    padding: 6px 4px;
+    font-size: 0.75rem;
+    border: 1px solid var(--border-light);
+    border-radius: 4px;
+    text-align: center;
+    background: var(--bg-input);
+    color: var(--text-primary);
+}
+
+/* ==================== 利用率显示 - 移动端优化 ==================== */
+.utilization-display {
+    background: linear-gradient(135deg, var(--primary-light) 0%, rgba(255,255,255,0.78) 100%) !important;
+    border-radius: var(--radius-md);
+    padding: 15px;
+    text-align: center;
+    margin-top: 12px;
+    border: 1px solid var(--border-strong);
+}
+
+.utilization-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--primary) !important;
+}
+
+.utilization-label {
+    font-size: 0.85rem;
+    color: var(--text2) !important;
+    margin-top: 5px;
+}
+
+/* ==================== 剂量结果卡片 - 移动端优化 ==================== */
+.dose-result-card {
+    background: linear-gradient(135deg, var(--warning-soft) 0%, rgba(255,255,255,0.78) 100%) !important;
+    border-radius: var(--radius-md);
+    padding: 15px 10px;
+    text-align: center;
+    margin-top: 12px;
+    border: 1px solid rgba(217, 119, 6, 0.18);
+}
+
+.dose-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--warning) !important;
+}
+
+.dose-unit {
+    font-size: 0.9rem;
+    color: var(--text2) !important;
+}
+
+.prediction-table th {
+    background: var(--primary-gradient) !important;
+    color: #fff !important;
+}
+
+/* ==================== 多次注射特殊样式 - 移动端优化 ==================== */
+#multi_resultSection {
+    overflow-x: hidden;
+}
+
+#multi_injectionTable {
+    min-width: 600px;
+    font-size: 0.7rem;
+}
+
+#multi_injectionTable th,
+#multi_injectionTable td {
+    padding: 6px 4px;
+}
+
+#multi_injectionTable input {
+    padding: 4px 2px;
+    font-size: 0.7rem;
+    width: 50px;
+}
+
+/* ==================== 药物规格提示 - 移动端优化 ==================== */
+.drug-spec-hint {
+    background: rgba(251, 191, 36, 0.06);
+    border-left: 4px solid var(--accent-amber);
+    padding: 10px 12px;
+    margin: 12px 0;
+    border-radius: 0 8px 8px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.drug-spec-hint i {
+    color: var(--accent-amber);
+    font-size: 1rem;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.drug-spec-tags {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+
+.drug-spec-tag {
+    background: var(--bg-surface);
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    color: var(--accent-orange);
+    border: 1px solid rgba(251, 146, 60, 0.2);
+}
+
+/* ==================== 统计卡片 - 移动端优化 ==================== */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.stat-card {
+    background: var(--gradient-primary);
+    color: white;
+    padding: 12px 8px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 3px;
+}
+
+.stat-label {
+    font-size: 0.7rem;
+    opacity: 0.9;
+}
+
+/* ==================== 响应式断点 ==================== */
+/* 小屏幕手机 (iPhone SE, 5s等) */
+@media (max-width: 375px) {
+    .header-title {
+        font-size: 0.9rem;
+    }
+    
+    .back-btn {
+        padding: 6px 10px;
+        font-size: 0.75rem;
+    }
+    
+    .result-value {
+        font-size: 1.8rem;
+    }
+    
+    .dose-value {
+        font-size: 1.6rem;
+    }
+    
+    .tab-btn {
+        padding: 8px 6px;
+        font-size: 0.7rem;
+    }
+    
+    .tab-btn i {
+        font-size: 0.9rem;
+    }
+    
+    .stats-grid {
+        gap: 8px;
+    }
+    
+    .stat-value {
+        font-size: 1rem;
+    }
+}
+
+/* 平板横屏和小型平板 */
+@media (min-width: 768px) and (max-width: 1024px) {
+    .mobile-container {
+        max-width: 768px;
+    }
+    
+    .main-content {
+        padding: 20px 40px;
+    }
+    
+    .formula-math {
+        font-size: 1.4rem;
+    }
+}
+
+/* ==================== 打印样式 ==================== */
+@media print {
+    .action-bar,
+    .back-btn {
+        display: none;
+    }
+    
+    body {
+        background: white;
+        color: #333;
+    }
+    
+    .mobile-container {
+        max-width: 100%;
+    }
+}

@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>血友病管理系统 — 技术文档</title>
+<style>
+/* ============================================================
+   血友病管理系统 · 技术文档
+   设计语言: Anthropic / Claude — 暖羊皮纸、赤陶强调、编辑式排版
+   ============================================================ */
+:root {
+    /* 表面 — 温暖纸张系 */
+    --parchment: #f2ede4;
+    --ivory: #f8f4ed;
+    --card: #fffdf8;
+    --card-hover: #faf6ef;
+    --sand: #e8e6dc;
+    --sand-deep: #d1cfc5;
+
+    /* 品牌 — 赤陶 */
+    --terracotta: #ad5034;
+    --terracotta-hover: #9d472f;
+    --terracotta-soft: rgba(173, 80, 52, 0.12);
+    --coral: #c96a4a;
+
+    /* 文字 — 暖中性 */
+    --ink: #2d2a26;
+    --ink-2: #625c54;
+    --ink-3: #6f685f;
+    --ink-faint: #aaa197;
+
+    /* 边框 */
+    --border: rgba(64, 55, 47, 0.14);
+    --border-strong: rgba(64, 55, 47, 0.24);
+
+    /* 语义 — 暖调 */
+    --ok: #3d745b;
+    --ok-soft: rgba(61, 116, 91, 0.12);
+    --warn: #a56524;
+    --warn-soft: rgba(165, 101, 36, 0.12);
+    --danger: #b54a40;
+    --danger-soft: rgba(181, 74, 64, 0.12);
+
+    /* 代码 — 深炭暖色块 */
+    --code-bg: #302c27;
+    --code-ink: #e8e6dc;
+    --code-dim: #b0aea5;
+
+    /* 阴影 — ring 为主，柔和投影为辅 */
+    --shadow-soft: 0 1px 2px rgba(65, 52, 42, 0.05), 0 8px 24px rgba(65, 52, 42, 0.05);
+    --shadow-lift: 0 16px 42px rgba(65, 52, 42, 0.10);
+
+    /* 字体 */
+    --serif: Georgia, 'Noto Serif SC', 'Songti SC', SimSun, serif;
+    --sans: 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+    --mono: 'Cascadia Mono', 'SF Mono', Consolas, 'Courier New', monospace;
+
+    --radius: 16px;
+    --radius-sm: 10px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+html, body { scrollbar-gutter: stable; }
+
+body {
+    background:
+        linear-gradient(180deg, rgba(242, 237, 228, 0.92), rgba(248, 244, 237, 0.97)),
+        var(--parchment);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.75;
+    font-size: 15.5px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+/* ====== 顶部导航 ====== */
+.doc-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(242, 237, 228, 0.86);
+    backdrop-filter: blur(16px) saturate(1.3);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 54px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.doc-nav::-webkit-scrollbar { display: none; }
+.doc-nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--serif);
+    font-size: 1.02rem;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+    margin-right: 16px;
+    letter-spacing: 0.01em;
+}
+.doc-nav-brand::before {
+    content: '';
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--terracotta);
+    flex: none;
+}
+.doc-nav-brand:hover { color: var(--terracotta); }
+.doc-nav a:not(.doc-nav-brand) {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.18s ease, background 0.18s ease;
+}
+.doc-nav a:not(.doc-nav-brand):hover {
+    color: var(--ink);
+    background: var(--sand);
+}
+
+/* ====== 主容器 ====== */
+.doc-container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 32px 72px;
+}
+
+/* ====== 页首 ====== */
+.doc-hero {
+    text-align: center;
+    padding: 52px 0 40px;
+    margin-bottom: 8px;
+}
+.doc-hero h1 {
+    font-family: var(--serif);
+    font-size: 2.85rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin-bottom: 10px;
+}
+.doc-hero .subtitle {
+    font-size: 1.05rem;
+    color: var(--ink-2);
+    margin-bottom: 26px;
+    font-weight: 400;
+}
+.doc-meta {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.doc-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--ink-2);
+}
+.doc-badge {
+    display: inline-block;
+    padding: 2.5px 11px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    border: 1px solid var(--border);
+}
+.doc-badge.php  { background: var(--terracotta-soft);  color: var(--terracotta); border-color: rgba(173, 80, 52, 0.2); }
+.doc-badge.sql  { background: var(--ok-soft);          color: var(--ok);        border-color: rgba(61, 116, 91, 0.2); }
+.doc-badge.web  { background: rgba(94, 86, 72, 0.1);   color: #6b6152;          border-color: rgba(94, 86, 72, 0.18); }
+
+/* ====== 双栏布局 ====== */
+.doc-layout {
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+    gap: 44px;
+    align-items: start;
+}
+.doc-main {
+    min-width: 0;
+    max-width: 780px;
+}
+
+/* ====== 目录（桌面侧栏） ====== */
+.doc-sidebar {
+    position: sticky;
+    top: 76px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.doc-toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 22px 20px;
+    box-shadow: var(--shadow-soft);
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+}
+.doc-toc h2 {
+    font-family: var(--serif);
+    font-size: 0.98rem;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 0.01em;
+}
+.doc-toc ol { list-style: none; padding: 0; }
+.doc-toc > ol > li { margin: 2px 0; }
+.doc-toc ol ol { padding-left: 14px; }
+.doc-toc li { margin: 2px 0; font-size: 0.84rem; }
+.doc-toc li a {
+    display: block;
+    padding: 4px 8px;
+    border-radius: 7px;
+    color: var(--ink-2);
+    text-decoration: none;
+    transition: color 0.15s, background 0.15s;
+}
+.doc-toc li a:hover {
+    color: var(--terracotta);
+    background: var(--terracotta-soft);
+}
+
+/* ====== 标题层级 ====== */
+.doc-main h2 {
+    font-family: var(--serif);
+    font-size: 1.7rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--ink);
+    margin: 56px 0 20px;
+    padding-top: 8px;
+    letter-spacing: -0.01em;
+    scroll-margin-top: 76px;
+}
+.doc-main h2:first-child { margin-top: 24px; }
+.doc-main h2::before {
+    content: '';
+    display: block;
+    width: 34px;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--terracotta);
+    margin-bottom: 14px;
+}
+.doc-main h3 {
+    font-family: var(--serif);
+    font-size: 1.24rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--ink);
+    margin: 36px 0 14px;
+    scroll-margin-top: 76px;
+}
+.doc-main h4 {
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: var(--terracotta);
+    margin: 30px 0 12px;
+    scroll-margin-top: 76px;
+}
+.doc-main > p { color: var(--ink-2); margin: 10px 0; }
+.doc-main ul { padding-left: 22px; margin: 12px 0; color: var(--ink-2); }
+.doc-main ul li { margin: 6px 0; }
+.doc-main strong { color: var(--ink); font-weight: 600; }
+
+/* ====== 行内代码 / 代码块 ====== */
+code {
+    background: var(--sand);
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 0.86em;
+    font-family: var(--mono);
+    color: #4a3f35;
+}
+pre {
+    background: var(--code-bg);
+    border: 1px solid rgba(232, 230, 220, 0.1);
+    border-radius: 14px;
+    padding: 18px 22px;
+    overflow-x: auto;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 12px 32px rgba(65, 52, 42, 0.12);
+    margin: 14px 0;
+}
+pre code {
+    background: none;
+    padding: 0;
+    color: var(--code-ink);
+    font-size: inherit;
+}
+
+/* ====== 表格 ====== */
+.table-wrap { overflow-x: auto; margin: 16px 0; }
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.85rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+th, td {
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    padding: 10px 14px;
+    text-align: left;
+    vertical-align: top;
+}
+th:last-child, td:last-child { border-right: none; }
+tr:last-child th, tr:last-child td { border-bottom: none; }
+th {
+    background: var(--ivory);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.76rem;
+    letter-spacing: 0.03em;
+}
+td { color: var(--ink-2); }
+tr:nth-child(even) td { background: rgba(242, 237, 228, 0.35); }
+
+/* ====== API 卡片 ====== */
+.doc-api {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--terracotta);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin: 14px 0;
+    box-shadow: var(--shadow-soft);
+    transition: box-shadow 0.2s ease;
+}
+.doc-api:hover { box-shadow: var(--shadow-lift); }
+.doc-api .method {
+    display: inline-block;
+    padding: 2.5px 10px;
+    border-radius: 7px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    margin-right: 8px;
+    letter-spacing: 0.05em;
+    font-family: var(--mono);
+}
+.method-get  { background: var(--ok-soft);     color: var(--ok); }
+.method-post { background: var(--terracotta-soft); color: var(--terracotta); }
+.doc-api .path {
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-family: var(--mono);
+    color: var(--ink);
+}
+.doc-api .desc {
+    margin: 8px 0 4px;
+    color: var(--ink-2);
+    font-size: 0.84rem;
+}
+.doc-api p { font-size: 0.84rem; color: var(--ink-2); margin-top: 8px; }
+.doc-api p strong { color: var(--terracotta); }
+.doc-api pre { margin: 12px 0 4px; }
+
+/* ====== 数据库卡片 ====== */
+.doc-db {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin: 12px 0;
+    box-shadow: var(--shadow-soft);
+}
+.doc-db .tname {
+    font-family: var(--mono);
+    font-size: 0.98rem;
+    color: var(--terracotta);
+    font-weight: 600;
+}
+.doc-db .tdesc {
+    color: var(--ink-2);
+    font-size: 0.82rem;
+    margin: 4px 0 10px;
+}
+
+/* ====== 模块网格 ====== */
+.doc-modules {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+}
+.doc-module {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    transition: border-color 0.18s, box-shadow 0.18s, transform 0.18s;
+}
+.doc-module:hover {
+    border-color: var(--sand-deep);
+    box-shadow: var(--shadow-soft);
+    transform: translateY(-2px);
+}
+.doc-module .name {
+    font-family: var(--mono);
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 5px;
+}
+.doc-module .desc {
+    font-size: 0.8rem;
+    color: var(--ink-2);
+    line-height: 1.6;
+}
+.doc-module .files {
+    font-size: 0.74rem;
+    color: var(--ink-faint);
+    margin-top: 8px;
+    font-family: var(--mono);
+}
+
+/* ====== 流程图容器 ====== */
+.doc-flow {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin: 16px 0;
+    box-shadow: var(--shadow-soft);
+    overflow-x: auto;
+}
+.doc-flow pre {
+    display: inline-block;
+    min-width: 100%;
+    text-align: left;
+    border: none;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    margin: 0;
+}
+.doc-flow pre code { color: var(--ink-2); }
+.doc-flow svg { max-width: 100%; height: auto; }
+
+/* ====== 状态指示 ====== */
+.doc-status-ok   { color: var(--ok);     font-weight: 600; }
+.doc-status-warn { color: var(--warn);   font-weight: 600; }
+.doc-status-err  { color: var(--danger); font-weight: 600; }
+
+/* ====== 页脚 ====== */
+.doc-footer {
+    margin-top: 64px;
+    padding: 26px 0 0;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    color: var(--ink-faint);
+    font-size: 0.8rem;
+}
+
+/* ====== 平板（窄双栏 → 单栏） ====== */
+@media (max-width: 1023px) {
+    .doc-layout { grid-template-columns: 1fr; gap: 8px; }
+    .doc-sidebar { position: static; max-height: none; }
+    .doc-toc { max-height: none; overflow-y: visible; }
+}
+
+/* ====== 手机 ====== */
+@media (max-width: 767px) {
+    .doc-container { padding: 24px 16px 56px; }
+    .doc-nav { padding: 0 14px; gap: 0; height: 50px; }
+    .doc-nav-brand { font-size: 0.92rem; margin-right: 10px; }
+    .doc-nav a:not(.doc-nav-brand) { padding: 6px 9px; font-size: 0.78rem; }
+    .doc-hero { padding: 34px 0 26px; }
+    .doc-hero h1 { font-size: 1.85rem; }
+    .doc-hero .subtitle { font-size: 0.92rem; }
+    .doc-main h2 { font-size: 1.4rem; margin-top: 44px; }
+    .doc-main h3 { font-size: 1.1rem; }
+    .doc-modules { grid-template-columns: 1fr; }
+    .doc-api, .doc-db { padding: 16px 16px; }
+    .doc-api .path { font-size: 0.8rem; word-break: break-all; }
+    pre { font-size: 0.76rem; padding: 14px 16px; }
+    th, td { padding: 8px 10px; font-size: 0.78rem; }
+    .table-wrap { margin: 12px -4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<nav class="doc-nav">
+    <a class="doc-nav-brand" href="nav.html">血友病系统 文档</a>
+    <a href="#arch">架构</a>
+    <a href="#api">API</a>
+    <a href="#db">数据库</a>
+    <a href="#pages">前端页面</a>
+    <a href="#flow">业务流程</a>
+    <a href="#deploy">部署</a>
+</nav>
+
+<div class="doc-container">
+
+<!-- ====== HEADER ====== -->
+<div class="doc-hero">
+    <h1>血友病管理系统</h1>
+    <p class="subtitle">Hemophilia Management System — 技术文档 v2.0</p>
+    <div class="doc-meta">
+        <span><span class="doc-badge php">PHP 7.4+</span> 后端</span>
+        <span><span class="doc-badge sql">MySQL 8.0</span> 数据库</span>
+        <span><span class="doc-badge web">HTML/JS/CSS</span> 前端</span>
+        <span>2026-05-26 更新</span>
+    </div>
+</div>
+
+<!-- ====== 双栏：侧栏目录 + 正文 ====== -->
+<div class="doc-layout">
+
+<aside class="doc-sidebar">
+    <div class="doc-toc">
+        <h2>目录</h2>
+        <ol>
+            <li><a href="#arch">1. 系统架构概述</a></li>
+            <li><a href="#api">2. API 接口清单</a>
+                <ol>
+                    <li><a href="#api-auth">认证模块</a></li>
+                    <li><a href="#api-patient">患者信息模块</a></li>
+                    <li><a href="#api-injection">注射记录模块</a></li>
+                    <li><a href="#api-message">留言模块</a></li>
+                    <li><a href="#ai-api">AI 助手模块</a></li>
+                    <li><a href="#risk-api">风险监测模块（核心）</a></li>
+                    <li><a href="#dicom-api">DICOM 影像模块</a></li>
+                    <li><a href="#ocr-api">OCR 手术识别模块</a></li>
+                    <li><a href="#other-api">其他接口</a></li>
+                </ol>
+            </li>
+            <li><a href="#db">3. 数据库设计</a></li>
+            <li><a href="#pages">4. 前端页面清单</a></li>
+            <li><a href="#flow">5. 核心业务流程</a></li>
+            <li><a href="#deploy">6. 部署指南</a></li>
+        </ol>
+    </div>
+</aside>
+
+<main class="doc-main">
+
+<!-- ====================================================================== -->
+<!-- SECTION 1 -->
+<!-- ====================================================================== -->
+<h2 id="arch">1. 系统架构概述</h2>
+
+<h3>1.1 技术栈</h3>
+<div class="table-wrap"><table>
+<tr><th>层</th><th>技术</th><th>版本/说明</th></tr>
+<tr><td>前端</td><td>HTML5 + Vanilla JS + CSS3</td><td>多端适配（PC / 移动端 / 微信小程序）</td></tr>
+<tr><td>后端</td><td>PHP (原生)</td><td>7.4+，PDO 预处理，JSON API</td></tr>
+<tr><td>数据库</td><td>MySQL</td><td>8.0，utf8mb4，InnoDB</td></tr>
+<tr><td>Web 服务器</td><td>Nginx</td><td>反向代理 + PHP-FPM</td></tr>
+<tr><td>AI 能力</td><td>大语言模型 (流式)</td><td>SSE 流式输出，支持多模型切换</td></tr>
+</table></div>
+
+<h3>1.2 项目结构</h3>
+<pre><code>localhost/
+├── api/                              # 核心后端 API（统一入口层）
+│   ├── includes/
+│   │   ├── config.php                # 数据库连接、响应工具函数、安全函数
+│   │   ├── security.php              # 安全工具类（XSS、CSRF、IP 限制等）
+│   │   ├── cache-wrapper.php         # 查询缓存包装器
+│   │   └── performance.php           # 性能监控工具
+│   ├── risk_monitoring.php           # ★ 风险监测核心 API（~75KB，最大文件）
+│   ├── send_ai_message_stream.php    # AI 消息流式发送
+│   ├── ocr_surgery.php               # OCR 手术记录识别
+│   ├── dicom_optimized.php           # DICOM 影像上传
+│   ├── dicom_download.php            # DICOM 下载
+│   ├── dicom_preview.php             # DICOM 预览
+│   ├── init_dicom.php                # DICOM 初始化
+│   └── ... (30 个 PHP 文件)
+│
+├── patient-profile/                  # 患者个人资料管理
+│   ├── profile_mobile.html
+│   ├── api/
+│   │   ├── get_patient_info.php
+│   │   └── update_patient_info.php
+│   └── css/profile_mobile.css
+│
+├── injection-activity/               # 注射记录 & 活性监测
+│   ├── activity_mobile.html          # 活性动态页（移动端）
+│   ├── info.html                     # 信息展示页
+│   ├── surgery_monitor_v2.html       # 手术监测页
+│   ├── target_joint.html             # 靶关节管理（患者 PC 端）
+│   ├── target_joint_management.html  # 靶关节管理（小程序/H5 端）
+│   ├── surgery_record_template.html  # 手术记录模板
+│   ├── sw.js                         # Service Worker
+│   ├── manifest.json                 # PWA 配置
+│   └── api/
+│
+├── patient-messages/                 # 患者 → 医生留言系统
+│   ├── patient_login.html
+│   ├── patient_dashboard.html
+│   ├── my_messages.html
+│   └── api/
+│
+├── doctor-messages/                  # 医生查看 & 回复留言
+│   ├── doctor_login.html
+│   ├── doctor_dashboard.html
+│   └── api/
+│
+├── doctor-management/                # 医生后台
+│   ├── doctor.html
+│   └── api/
+│
+├── admin-panel/                      # 超级管理员后台
+│   ├── admin_login.html
+│   ├── admin_dashboard.html
+│   └── api/
+│
+├── hemophilia-ai/                    # AI 智能助手
+│   ├── index.html                    # AI 对话界面
+│   ├── style.css                     # AI 样式
+│   └── api/ai_chat.php               # AI 聊天后端
+│
+├── medical-imaging/                  # DICOM Web 查看器
+│   ├── index.html
+│   ├── mpr.html                      # MPR 重建视图
+│   └── viewer.css
+│
+├── marstacimab-monitor/              # 马塔西单抗监测
+│   ├── index.html
+│   └── api/
+│
+├── half-life-calculator/             # 半衰期计算器
+│   └── half_life_mobile.html
+│
+├── common/                           # 公共 JS 库
+│   ├── auth.js                       # 认证工具
+│   ├── network-optimizer.js          # 网络请求优化
+│   ├── wx-h5-adapter.js              # 小程序 H5 适配器
+│   └── resource-optimizer.js
+│
+├── assets/                           # 静态资源
+│   ├── editorial-theme.css           # 统一 Editorial 设计系统（暖纸 / 墨色 / 赤陶）
+│   ├── vue-site-dark.css
+│   └── fontawesome/                  # 图标库
+│
+├── nginx/                            # Nginx 配置
+│   └── nginx.conf
+│
+├── uploads/                          # 用户上传目录
+│   ├── dicom/                        # DICOM 影像
+│   ├── ocr_temp/                     # OCR 临时文件
+│   ├── reports/                      # 生成的报告 HTML
+│   └── messages/                     # 留言附件
+│
+├── site/                             # 公开站点页面
+│   ├── index.html
+│   ├── about.html
+│   └── disclosure.html
+│
+├── app.html                          # 移动端 App 壳（底部导航 + iframe）
+├── nav.html                          # 系统入口导航页
+├── docs.html                         # 本文档
+└── hemophilia_db.sql                 # 数据库完整 DDL
+</code></pre>
+
+<h3>1.3 设计原则</h3>
+<ul>
+<li><strong>手机号作为主键</strong>：所有业务表使用 <code>phone</code> 字段作为主键/唯一标识</li>
+<li><strong>统一响应格式</strong>：所有 API 返回 JSON：<code>{"success": bool, "message": string, "data": mixed}</code></li>
+<li><strong>Action 路由模式</strong>：复合 API 通过 <code>?action=xxx</code> GET 参数分发到对应处理函数</li>
+<li><strong>安全优先</strong>：PDO 预处理防注入、输入过滤、XSS 转义、登录频率限制</li>
+<li><strong>多端共享 API</strong>：患者 PC 端、移动端、微信小程序共用同一套后端 API</li>
+<li><strong>iframes 壳架构</strong>：<code>app.html</code> 用底部导航栏 + iframe 堆叠加载子页面，避免整页刷新</li>
+</ul>
+
+
+<!-- ====================================================================== -->
+<!-- SECTION 2: API -->
+<!-- ====================================================================== -->
+<h2 id="api">2. API 接口清单</h2>
+<p>基础路径：<code>/api/</code> &nbsp;|&nbsp; Content-Type: <code>application/json</code> &nbsp;|&nbsp; 编码: UTF-8</p>
+
+<h4 id="api-auth">2.1 认证模块</h4>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">patient_login.php</span>
+<p class="desc">患者登录</p>
+<pre><code>// Request  POST /api/patient_login.php
+{
+  "phone": "13800138000",
+  "password": "用户密码"
+}
+// Response → success 时返回 patient 数据 + token</code></pre>
+<div class="table-wrap"><table><tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+<tr><td>phone</td><td>string</td><td>是</td><td>手机号（11 位）</td></tr>
+<tr><td>password</td><td>string</td><td>是</td><td>登录密码</td></tr></table></div>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">patient_register.php</span>
+<p class="desc">患者注册</p>
+<div class="table-wrap"><table><tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+<tr><td>phone</td><td>string</td><td>是</td><td>手机号（作为主键）</td></tr>
+<tr><td>password</td><td>string</td><td>是</td><td>密码（需加密存储）</td></tr>
+<tr><td>name</td><td>string</td><td>是</td><td>患者姓名</td></tr>
+<tr><td>...</td><td>-</td><td>-</td><td>其他注册字段见 patients 表</td></tr></table></div>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">doctor_login.php</span>
+<p class="desc">医生登录</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">reset_passwords.php</span>
+<p class="desc">重置密码</p>
+</div>
+
+<h4 id="api-patient">2.2 患者信息模块</h4>
+
+<div class="doc-api">
+<span class="method method-get">GET</span><span class="path">get_patient_info.php</span>
+<p class="desc">获取患者详细信息（含活性数据、因子类型等）</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">update_patient_info.php</span>
+<p class="desc">更新患者个人资料</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-get">GET</span><span class="path">get_doctor_info.php</span>
+<p class="desc">获取医生信息</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-get">GET</span><span class="path">get_patient_ai_data.php</span>
+<p class="desc">获取患者 AI 相关数据（用于 AI 助手上下文构建）</p>
+</div>
+
+<h4 id="api-injection">2.3 注射记录模块</h4>
+
+<div class="doc-api">
+<span class="method method-get">GET</span><span class="path">get_injection_records.php</span>
+<p class="desc">查询患者的注射记录列表</p>
+<div class="table-wrap"><table><tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+<tr><td>phone</td><td>string</td><td>是</td><td>患者手机号</td></tr>
+<tr><td>limit / offset</td><td>int</td><td>否</td><td>分页参数</td></tr></table></div>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">add_injection_record.php</span>
+<p class="desc">新增一条注射记录</p>
+<div class="table-wrap"><table><tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+<tr><td>phone</td><td>string</td><td>是</td><td>患者手机号</td></tr>
+<tr><td>factor_type</td><td>enum</td><td>是</td><td>因子类型（FVIII/FIX/其他）</td></tr>
+<tr><td>dose</td><td>decimal</td><td>是</td><td>剂量 (IU)</td></tr>
+<tr><td>injection_time</td><td>datetime</td><td>是</td><td>注射时间</td></tr>
+<tr><td>indication</td><td>string</td><td>否</td><td>适应症（预防/按需等）</td></tr></table></div>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">update_injection_record.php</span>
+<p class="desc">更新已有注射记录</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">delete_injection_record.php</span>
+<p class="desc">删除注射记录</p>
+<div class="table-wrap"><table><tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+<tr><td>id</td><td>int</td><td>是</td><td>记录 ID</td></tr>
+<tr><td>phone</td><td>string</td><td>是</td><td>归属校验</td></tr></table></div>
+</div>
+
+<h4 id="api-message">2.4 留言模块</h4>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">submit_message.php</span>
+<p class="desc">患者提交留言给医生</p>
+<div class="table-wrap"><table><tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+<tr><td>patient_id</td><td>string</td><td>是</td><td>患者手机号</td></tr>
+<tr><td>content</td><td>string</td><td>是</td><td>留言内容</td></tr>
+<tr><td>type</td><td>string</td><td>否</td><td>留言类型</td></tr></table></div>
+</div>
+
+<div class="doc-api">
+<span class="method method-get">GET</span><span class="path">get_messages.php</span>
+<p class="desc">医生端 — 获取所有患者留言列表（含回复状态）</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-get">GET</span><span class="path">get_patient_messages.php</span>
+<p class="desc">患者端 — 获取自己的留言及医生回复</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">reply_message.php</span>
+<p class="desc">医生回复患者留言</p>
+<div class="table-wrap"><table><tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+<tr><td>message_id</td><td>int</td><td>是</td><td>留言 ID</td></tr>
+<tr><td>doctor_id</td><td>string</td><td>是</td><td>医生手机号</td></tr>
+<tr><td>content</td><td>string</td><td>是</td><td>回复内容</td></tr></table></div>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">retract_message.php</span>
+<p class="desc">撤回已发送的留言（患者端）</p>
+</div>
+
+<h4 id="ai-api">2.5 AI 助手模块</h4>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">send_ai_message_stream.php</span>
+<p class="desc"><strong>[SSE 流式]</strong> 发送消息给 AI 并接收流式回复</p>
+<pre><code>// Request  POST /api/send_ai_message_stream.php
+{ "phone": "13800138000", "message": "用户输入的消息", "conversation_id": "可选" }
+
+// Response → text/event-stream (SSE)
+data: {"type":"token","content":"思"}
+data: {"type":"token","content":"考"}
+...
+data: {"type":"done","conversation_id":"xxx"}</code></pre>
+<p>⚠️ 此接口为 SSE 流式接口，前端需使用 fetch + ReadableStream 接收。AI 后端在 <code>hemophilia-ai/api/ai_chat.php</code> 中实现。</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">send_ai_message.php</span>
+<p class="desc">非流式版本 AI 消息（兼容旧客户端）</p>
+</div>
+
+<h4 id="risk-api">2.6 风险监测模块（★ 核心）</h4>
+<p><strong>这是本系统最核心的模块，包含最多的业务逻辑。</strong> 所有接口通过 <code>risk_monitoring.php?action=xxx</code> 路由。</p>
+
+<div class="doc-api">
+<span class="method method-get">GET</span><span class="path">risk_monitoring.php?action=list_alerts</span>
+<p class="desc">获取风险预警列表</p>
+<div class="table-wrap"><table><tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+<tr><td>patient_id</td><td>string</td><td>条件</td><td>筛选特定患者</td></tr>
+<tr><td>status</td><td>string</td><td>否</td><td>open/closed/all</td></tr></table></div>
+</div>
+
+<div class="doc-api">
+<span class="method method-get">GET</span><span class="path">risk_monitoring.php?action=list_surgery</span>
+<p class="desc">获取手术监测记录列表</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-get">GET</span><span class="path">risk_monitoring.php?action=list_target_joint</span>
+<p class="desc">获取靶关节记录列表</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-get">GET</span><span class="path">risk_monitoring.php?action=dashboard_stats</span>
+<p class="desc">获取风险仪表盘统计数据</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">risk_monitoring.php?action=create_alert</span>
+<p class="desc">手动创建风险预警</p>
+<div class="table-wrap"><table><tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+<tr><td>patient_id</td><td>string</td><td>是</td><td>患者手机号</td></tr>
+<tr><td>risk_level</td><td>enum</td><td>是</td><td>low/medium/high/critical</td></tr>
+<tr><td>risk_type</td><td>enum</td><td>是</td><td>见下方枚举表</td></tr>
+<tr><td>description</td><td>string</td><td>是</td><td>预警描述</td></tr></table></div>
+<p>risk_type 枚举：<code>bleeding_event</code> | <code>bleeding_treatment</code> | <code>surgery_risk_monitor</code> | <code>adverse_event</code> | <code>emergency_event</code> | <code>target_joint_risk</code> | <code>suspected_inhibitor_risk</code> | <code>frequency_eval</code> | <code>manual</code></p>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">risk_monitoring.php?action=create_surgery_case</span>
+<p class="desc"><strong>[核心]</strong> 创建手术监测病例。返回 <code>surgery_case_id</code>、<code>high_risk_until</code>、<code>html_link</code>、<code>source_type</code>、<code>is_recent_surgery</code> 等。</p>
+<div class="table-wrap"><table><tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+<tr><td>patient_id</td><td>string</td><td>是</td><td>患者手机号</td></tr>
+<tr><td>surgery_type</td><td>string</td><td>是</td><td>手术类型</td></tr>
+<tr><td>surgery_date</td><td>date</td><td>是</td><td>手术日期</td></tr>
+<tr><td>hospital</td><td>string</td><td>是</td><td>医院名称</td></tr>
+<tr><td>surgeon</td><td>string</td><td>否</td><td>主刀医生</td></tr>
+<tr><td>pain_level</td><td>int</td><td>否</td><td>疼痛等级 (1-10)</td></tr>
+<tr><td>post_op_feeling</td><td>string</td><td>否</td><td>术后感受</td></tr>
+</table></div>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">risk_monitoring.php?action=update_surgery_case</span>
+<p class="desc">更新手术监测记录</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">risk_monitoring.php?action=close_surgery_monitoring</span>
+<p class="desc">关闭手术监测（提前结束高风险窗口）</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">risk_monitoring.php?action=delete_surgery_case</span>
+<p class="desc">删除手术监测记录</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">risk_monitoring.php?action=generate_bleeding_report</span>
+<p class="desc">生成出血风险评估报告 HTML</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">risk_monitoring.php?action=auto_detect_bleeding</span>
+<p class="desc">自动检测出血事件（基于注射记录分析）</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">risk_monitoring.php?action=report_adverse_event</span>
+<p class="desc">上报不良事件</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">risk_monitoring.php?action=evaluate_bleeding_frequency</span>
+<p class="desc">评估出血频率（用于 inhibitor 风险判断）</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">risk_monitoring.php?action=submit_target_joint</span>
+<p class="desc">提交靶关节评估记录</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">risk_monitoring.php?action=delete_target_joint</span>
+<p class="desc">删除靶关节记录</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">risk_monitoring.php?action=run_automation</span>
+<p class="desc">运行自动化规则引擎（自动创建预警、关闭过期记录等）</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">risk_monitoring.php?action=close_alert</span>
+<p class="desc">关闭单条风险预警</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">risk_monitoring.php?action=close_alerts_batch</span>
+<p class="desc">批量关闭风险预警</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">risk_monitoring.php?action=generate_message_link</span>
+<p class="desc">根据风险情况主动生成建议患者联系医生的链接</p>
+</div>
+
+<h4 id="dicom-api">2.7 DICOM 医学影像模块</h4>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">dicom_optimized.php</span>
+<p class="desc">上传 DICOM 影像文件（优化版，支持分片上传）</p>
+<div class="table-wrap"><table><tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+<tr><td>phone</td><td>string</td><td>是</td><td>患者手机号</td></tr>
+<tr><td>file</td><td>file</td><td>是</td><td>DICOM 文件 (multipart/form-data)</td></tr>
+<tr><td>batch_id</td><td>string</td><td>否</td><td>批次 ID（关联同一次检查的多张影像）</td></tr></table></div>
+</div>
+
+<div class="doc-api">
+<span class="method method-get">GET</span><span class="path">dicom_preview.php?id=xxx</span>
+<p class="desc">预览 DICOM 影像元数据信息</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-get">GET</span><span class="path">dicom_download.php?id=xxx</span>
+<p class="desc">下载原始 DICOM 文件</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">init_dicom.php</span>
+<p class="desc">初始化 DICOM 上传会话（获取批次 ID 和上传策略）</p>
+</div>
+
+<h4 id="ocr-api">2.8 OCR 手术识别模块</h4>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">ocr_surgery.php</span>
+<p class="desc">OCR 识别手术记录图片并结构化提取。返回结构化的手术信息（手术名称、日期、医院、医生等），可直接传入 <code>create_surgery_case</code> 完成入库。</p>
+<div class="table-wrap"><table><tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+<tr><td>image</td><td>file</td><td>是</td><td>手术记录图片</td></tr>
+<tr><td>patient_id</td><td>string</td><td>是</td><td>患者手机号</td></tr></table></div>
+</div>
+
+<h4 id="other-api">2.9 其他接口</h4>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">performance-monitor.php</span>
+<p class="desc">性能监控端点（记录慢查询、API 响应时间）</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">diagnostics.php</span>
+<p class="desc">系统诊断信息（PHP 版本、扩展、内存等）</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">clear_cache.php</span>
+<p class="desc">清除查询缓存</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">optimize_database.php</span>
+<p class="desc">执行数据库优化（ANALYZE/OPTIMIZE TABLE）</p>
+</div>
+
+<div class="doc-api">
+<span class="method method-post">POST</span><span class="path">cleanup_logs.php</span>
+<p class="desc">清理过期日志数据</p>
+</div>
+
+
+<!-- ====================================================================== -->
+<!-- SECTION 3: DATABASE -->
+<!-- ====================================================================== -->
+<h2 id="db">3. 数据库设计</h2>
+<p>数据库名：<code>hemophilia_db</code> &nbsp;|&nbsp; 字符集：<code>utf8mb4</code> &nbsp;|&nbsp; 引擎：<code>InnoDB</code></p>
+
+<h3>3.1 ER 关系概览</h3>
+<div class="doc-flow">
+<svg viewBox="0 0 900 500" xmlns="http://www.w3.org/2000/svg" style="max-width:900px">
+    <rect x="360" y="200" width="180" height="100" rx="8" fill="#302c27" stroke="#c96a4a" stroke-width="2"/>
+    <text x="450" y="235" fill="#e8e6dc" text-anchor="middle" font-size="14" font-weight="bold">patients</text>
+    <text x="450" y="258" fill="#b0aea5" text-anchor="middle" font-size="11">phone (PK)</text>
+    <text x="450" y="278" fill="#b0aea5" text-anchor="middle" font-size="11">name, factor_type, weight...</text>
+
+    <rect x="680" y="200" width="160" height="90" rx="8" fill="#302c27" stroke="#3d745b" stroke-width="2"/>
+    <text x="760" y="232" fill="#e8e6dc" text-anchor="middle" font-size="14" font-weight="bold">doctors</text>
+    <text x="760" y="255" fill="#b0aea5" text-anchor="middle" font-size="11">phone (PK)</text>
+    <text x="760" y="275" fill="#b0aea5" text-anchor="middle" font-size="11">name, hospital, dept</text>
+
+    <rect x="120" y="50" width="170" height="85" rx="8" fill="#302c27" stroke="#a56524" stroke-width="2"/>
+    <text x="205" y="80" fill="#e8e6dc" text-anchor="middle" font-size="13" font-weight="bold">injection_records</text>
+    <text x="205" y="102" fill="#b0aea5" text-anchor="middle" font-size="11">id, phone(FK)</text>
+    <text x="205" y="120" fill="#b0aea5" text-anchor="middle" font-size="11">factor_type, dose, time</text>
+
+    <rect x="120" y="165" width="170" height="85" rx="8" fill="#302c27" stroke="#c96a4a" stroke-width="2"/>
+    <text x="205" y="195" fill="#e8e6dc" text-anchor="middle" font-size="13" font-weight="bold">patient_messages</text>
+    <text x="205" y="217" fill="#b0aea5" text-anchor="middle" font-size="11">id, patient_id(FK)</text>
+    <text x="205" y="237" fill="#b0aea5" text-anchor="middle" font-size="11">content, status</text>
+
+    <rect x="120" y="280" width="170" height="85" rx="8" fill="#302c27" stroke="#a56524" stroke-width="2"/>
+    <text x="205" y="310" fill="#e8e6dc" text-anchor="middle" font-size="13" font-weight="bold">doctor_replies</text>
+    <text x="205" y="332" fill="#b0aea5" text-anchor="middle" font-size="11">id, message_id(FK)</text>
+    <text x="205" y="352" fill="#b0aea5" text-anchor="middle" font-size="11">doctor_id(FK), content</text>
+
+    <rect x="620" y="50" width="175" height="95" rx="8" fill="#302c27" stroke="#b54a40" stroke-width="2"/>
+    <text x="707" y="80" fill="#e8e6dc" text-anchor="middle" font-size="13" font-weight="bold">surgery_monitoring</text>
+    <text x="707" y="102" fill="#b0aea5" text-anchor="middle" font-size="11">id, patient_id(FK)</text>
+    <text x="707" y="122" fill="#b0aea5" text-anchor="middle" font-size="11">surgery_type, date</text>
+    <text x="707" y="138" fill="#b0aea5" text-anchor="middle" font-size="11">high_risk_until</text>
+
+    <rect x="620" y="340" width="175" height="95" rx="8" fill="#302c27" stroke="#ad5034" stroke-width="2"/>
+    <text x="707" y="370" fill="#e8e6dc" text-anchor="middle" font-size="13" font-weight="bold">risk_alerts</text>
+    <text x="707" y="392" fill="#b0aea5" text-anchor="middle" font-size="11">id, patient_id(FK)</text>
+    <text x="707" y="412" fill="#b0aea5" text-anchor="middle" font-size="11">risk_level, risk_type</text>
+
+    <rect x="370" y="380" width="175" height="85" rx="8" fill="#302c27" stroke="#a56524" stroke-width="2"/>
+    <text x="457" y="410" fill="#e8e6dc" text-anchor="middle" font-size="13" font-weight="bold">target_joint_records</text>
+    <text x="457" y="432" fill="#b0aea5" text-anchor="middle" font-size="11">id, patient_id(FK)</text>
+    <text x="457" y="452" fill="#b0aea5" text-anchor="middle" font-size="11">joint_site, status</text>
+
+    <rect x="370" y="50" width="175" height="85" rx="8" fill="#302c27" stroke="#3d745b" stroke-width="2"/>
+    <text x="457" y="80" fill="#e8e6dc" text-anchor="middle" font-size="13" font-weight="bold">patient_activity</text>
+    <text x="457" y="102" fill="#b0aea5" text-anchor="middle" font-size="11">id, phone(FK)</text>
+    <text x="457" y="122" fill="#b0aea5" text-anchor="middle" font-size="11">factor_level, time</text>
+
+    <rect x="620" y="170" width="175" height="85" rx="8" fill="#302c27" stroke="#c96a4a" stroke-width="2"/>
+    <text x="707" y="200" fill="#e8e6dc" text-anchor="middle" font-size="13" font-weight="bold">patient_dicom_images</text>
+    <text x="707" y="222" fill="#b0aea5" text-anchor="middle" font-size="11">id, patient_id(FK)</text>
+    <text x="707" y="242" fill="#b0aea5" text-anchor="middle" font-size="11">file_path, batch_id</text>
+
+    <line x1="290" y1="92" x2="360" y2="230" stroke="#87867f" stroke-width="1.5" stroke-dasharray="4"/>
+    <line x1="290" y1="207" x2="360" y2="240" stroke="#87867f" stroke-width="1.5" stroke-dasharray="4"/>
+    <line x1="290" y1="322" x2="360" y2="270" stroke="#87867f" stroke-width="1.5" stroke-dasharray="4"/>
+    <line x1="540" y1="230" x2="680" y2="245" stroke="#87867f" stroke-width="1.5" stroke-dasharray="4"/>
+    <line x1="545" y1="92" x2="620" y2="92" stroke="#87867f" stroke-width="1.5" stroke-dasharray="4"/>
+    <line x1="545" y1="420" x2="620" y2="388" stroke="#87867f" stroke-width="1.5" stroke-dasharray="4"/>
+    <line x1="620" y1="212" x2="545" y2="245" stroke="#87867f" stroke-width="1.5" stroke-dasharray="4"/>
+
+    <text x="450" y="480" fill="#87867f" text-anchor="middle" font-size="12">实体关系图 — phone 为全局主键</text>
+</svg>
+</div>
+
+<h3>3.2 表清单详情</h3>
+
+<div class="doc-db">
+<span class="tname">patients</span> <span class="tdesc">— 患者基本信息表（核心主表）</span>
+<div class="table-wrap"><table><tr><th>字段</th><th>类型</th><th>说明</th></tr>
+<tr><td>phone</td><td>VARCHAR(20) PK</td><td>手机号（主键）</td></tr>
+<tr><td>password_hash</td><td>VARCHAR(255)</td><td>密码哈希</td></tr>
+<tr><td>name</td><td>VARCHAR(100)</td><td>姓名</td></tr>
+<tr><td>factor_type</td><td>ENUM</td><td>凝血因子类型</td></tr>
+<tr><td>weight</td><td>DECIMAL(5,2)</td><td>体重 (kg)</td></tr>
+<tr><td>birth_date</td><td>DATE</td><td>出生日期</td></tr>
+<tr><td>assigned_doctor</td><td>VARCHAR(20)</td><td>主治医生 phone FK</td></tr>
+<tr><td>created_at / updated_at</td><td>DATETIME</td><td>时间戳</td></tr>
+</table></div>
+</div>
+
+<div class="doc-db">
+<span class="tname">doctors</span> <span class="tdesc">— 医生信息表</span>
+<div class="table-wrap"><table><tr><th>字段</th><th>类型</th><th>说明</th></tr>
+<tr><td>phone</td><td>VARCHAR(20) PK</td><td>手机号（主键）</td></tr>
+<tr><td>name</td><td>VARCHAR(100)</td><td>姓名</td></tr>
+<tr><td>hospital</td><td>VARCHAR(200)</td><td>所属医院</td></tr>
+<tr><td>department</td><td>VARCHAR(100)</td><td>科室</td></tr>
+<tr><td>password_hash</td><td>VARCHAR(255)</td><td>密码哈希</td></tr>
+</table></div>
+</div>
+
+<div class="doc-db">
+<span class="tname">injection_records</span> <span class="tdesc">— 注射记录表</span>
+<div class="table-wrap"><table><tr><th>字段</th><th>类型</th><th>说明</th></tr>
+<tr><td>id</td><td>INT AUTO_INCREMENT PK</td><td>自增 ID</td></tr>
+<tr><td>phone</td><td>VARCHAR(20)</td><td>患者手机号 FK</td></tr>
+<tr><td>factor_type</td><td>VARCHAR(20)</td><td>因子类型</td></tr>
+<tr><td>dose</td><td>DECIMAL(10,2)</td><td>剂量 (IU)</td></tr>
+<tr><td>injection_time</td><td>DATETIME</td><td>注射时间</td></tr>
+<tr><td>indication</td><td>VARCHAR(50)</td><td>适应症</td></tr>
+<tr><td>recovery_rate</td><td>DECIMAL(5,2)</td><td>恢复率 (%)</td></tr>
+</table></div>
+</div>
+
+<div class="doc-db">
+<span class="tname">patient_activity</span> <span class="tdesc">— 患者因子活性动态表</span>
+<div class="table-wrap"><table><tr><th>字段</th><th>类型</th><th>说明</th></tr>
+<tr><td>id</td><td>INT AUTO_INCREMENT PK</td><td>自增 ID</td></tr>
+<tr><td>phone</td><td>VARCHAR(20)</td><td>患者手机号</td></tr>
+<tr><td>factor_level</td><td>DECIMAL(8,2)</td><td>当前因子活性水平 (%)</td></tr>
+<tr><td>activity_time</td><td>DATETIME</td><td>测量时间</td></tr>
+<tr><td>predicted_half_life</td><td>DECIMAL(5,2)</td><td>预测半衰期 (h)</td></tr>
+</table></div>
+</div>
+
+<div class="doc-db">
+<span class="tname">patient_messages</span> <span class="tdesc">— 患者留言表</span>
+<div class="table-wrap"><table><tr><th>字段</th><th>类型</th><th>说明</th></tr>
+<tr><td>id</td><td>INT AUTO_INCREMENT PK</td><td>自增 ID</td></tr>
+<tr><td>patient_id</td><td>VARCHAR(20)</td><td>患者手机号 FK</td></tr>
+<tr><td>content</td><td>TEXT</td><td>留言内容</td></tr>
+<tr><td>status</td><td>ENUM</td><td>pending/replied/retracted</td></tr>
+<tr><td>created_at</td><td>DATETIME</td><td>创建时间</td></tr>
+</table></div>
+</div>
+
+<div class="doc-db">
+<span class="tname">doctor_replies</span> <span class="tdesc">— 医生回复表</span>
+<div class="table-wrap"><table><tr><th>字段</th><th>类型</th><th>说明</th></tr>
+<tr><td>id</td><td>INT AUTO_INCREMENT PK</td><td>自增 ID</td></tr>
+<tr><td>message_id</td><td>INT</td><td>关联留言 ID FK</td></tr>
+<tr><td>doctor_id</td><td>VARCHAR(20)</td><td>医生手机号 FK</td></tr>
+<tr><td>content</td><td>TEXT</td><td>回复内容</td></tr>
+<tr><td>created_at</td><td>DATETIME</td><td>回复时间</td></tr>
+</table></div>
+</div>
+
+<div class="doc-db">
+<span class="tname">surgery_monitoring</span> <span class="tdesc">— 手术监测表（核心业务表）</span>
+<div class="table-wrap"><table><tr><th>字段</th><th>类型</th><th>说明</th></tr>
+<tr><td>id</td><td>INT AUTO_INCREMENT PK</td><td>自增 ID</td></tr>
+<tr><td>patient_id</td><td>VARCHAR(20)</td><td>患者手机号</td></tr>
+<tr><td>surgery_type</td><td>VARCHAR(200)</td><td>手术类型/名称</td></tr>
+<tr><td>surgery_date</td><td>DATE</td><td>手术日期</td></tr>
+<tr><td>hospital</td><td>VARCHAR(200)</td><td>医院</td></tr>
+<tr><td>surgeon</td><td>VARCHAR(100)</td><td>主刀医生</td></tr>
+<tr><td>pain_level</td><td>TINYINT</td><td>疼痛等级 (1-10)</td></tr>
+<tr><td>post_op_feeling</td><td>VARCHAR(200)</td><td>术后感受</td></tr>
+<tr><td>high_risk_until</td><td>DATE</td><td>高风险窗口截止日</td></tr>
+<tr><td>source_type</td><td>VARCHAR(20)</td><td>来源 (manual/ocr)</td></tr>
+<tr><td>status</td><td>VARCHAR(20)</td><td>monitoring/closed</td></tr>
+<tr><td>html_report_path</td><td>VARCHAR(500)</td><td>报告 HTML 路径</td></tr>
+<tr><td>created_at / updated_at</td><td>DATETIME</td><td>时间戳</td></tr>
+</table></div>
+</div>
+
+<div class="doc-db">
+<span class="tname">target_joint_records</span> <span class="tdesc">— 靶关节评估记录表</span>
+<div class="table-wrap"><table><tr><th>字段</th><th>类型</th><th>说明</th></tr>
+<tr><td>id</td><td>INT AUTO_INCREMENT PK</td><td>自增 ID</td></tr>
+<tr><td>patient_id</td><td>VARCHAR(20)</td><td>患者手机号</td></tr>
+<tr><td>joint_site</td><td>VARCHAR(50)</td><td>关节部位</td></tr>
+<tr><td>joint_status</td><td>VARCHAR(50)</td><td>关节状态</td></tr>
+<tr><td>assessment_date</td><td>DATE</td><td>评估日期</td></tr>
+<tr><td>notes</td><td>TEXT</td><td>备注</td></tr>
+</table></div>
+</div>
+
+<div class="doc-db">
+<span class="tname">risk_alerts</span> <span class="tdesc">— 风险预警表</span>
+<div class="table-wrap"><table><tr><th>字段</th><th>类型</th><th>说明</th></tr>
+<tr><td>id</td><td>INT AUTO_INCREMENT PK</td><td>自增 ID</td></tr>
+<tr><td>patient_id</td><td>VARCHAR(20)</td><td>患者手机号</td></tr>
+<tr><td>risk_level</td><td>ENUM</td><td>风险等级</td></tr>
+<tr><td>risk_type</td><td>VARCHAR(50)</td><td>风险类型</td></tr>
+<tr><td>description</td><td>TEXT</td><td>描述</td></tr>
+<tr><td>status</td><td>open/closed</td><td>状态</td></tr>
+</table></div>
+</div>
+
+<div class="doc-db">
+<span class="tname">patient_dicom_images</span> <span class="tdesc">— DICOM 影像存储表</span>
+<div class="table-wrap"><table><tr><th>字段</th><th>类型</th><th>说明</th></tr>
+<tr><td>id</td><td>INT AUTO_INCREMENT PK</td><td>自增 ID</td></tr>
+<tr><td>patient_id</td><td>VARCHAR(20)</td><td>患者手机号</td></tr>
+<tr><td>file_name</td><td>VARCHAR(255)</td><td>原始文件名</td></tr>
+<tr><td>file_path</td><td>VARCHAR(500)</td><td>存储路径</td></tr>
+<tr><td>batch_id</td><td>VARCHAR(64)</td><td>上传批次 ID</td></tr>
+<tr><td>file_size</td><td>BIGINT</td><td>文件大小 (bytes)</td></tr>
+<tr><td>upload_time</td><td>DATETIME</td><td>上传时间</td></tr>
+</table></div>
+</div>
+
+<div class="doc-db">
+<span class="tname">bleeding_event_reports</span> <span class="tdesc">— 出血事件报告表</span>
+</div>
+<div class="doc-db">
+<span class="tname">adverse_event_reports</span> <span class="tdesc">— 不良事件报告表</span>
+</div>
+<div class="doc-db">
+<span class="tname">admins</span> <span class="tdesc">— 管理员账户表</span>
+</div>
+<div class="doc-db">
+<span class="tname">doctor_invites</span> <span class="tdesc">— 医生邀请码表</span>
+</div>
+<div class="doc-db">
+<span class="tname">login_attempts / login_logs</span> <span class="tdesc">— 登录安全审计表</span>
+</div>
+<div class="doc-db">
+<span class="tname">query_cache</span> <span class="tdesc">— 查询缓存表</span>
+</div>
+<div class="doc-db">
+<span class="tname">api_request_logs / slow_query_logs</span> <span class="tdesc">— 性能监控日志表</span>
+</div>
+
+<h3>3.3 视图</h3>
+<div class="table-wrap"><table>
+<tr><th>视图名</th><th>用途</th></tr>
+<tr><td><code>v_messages_with_replies</code></td><td>留言 + 回复联合视图（含患者姓名、医生姓名）</td></tr>
+<tr><td><code>v_patient_dicom_batches</code></td><td>DICOM 影像按批次聚合视图</td></tr>
+<tr><td><code>v_patient_full_info</code></td><td>患者完整信息视图（关联活性、注射等）</td></tr>
+</table></div>
+
+
+<!-- ====================================================================== -->
+<!-- SECTION 4: 前端页面 -->
+<!-- ====================================================================== -->
+<h2 id="pages">4. 前端页面清单</h2>
+
+<h3>4.1 患者端（PC/移动端自适应）</h3>
+<div class="doc-modules">
+<div class="doc-module"><div class="name">app.html</div><div class="desc">移动端 App 壳 — 底部导航栏 + 7 个 tab（AI、留言、注射、消息、手术、关节、我的）通过 iframe 堆叠加载子页面</div></div>
+<div class="doc-module"><div class="name">nav.html</div><div class="desc">系统入口导航页 — 展示医生管理、医学影像、药代计算器三大功能入口卡片</div></div>
+<div class="doc-module"><div class="name">patient-profile/</div><div class="desc">个人资料编辑（姓名、体重、因子类型、生日、地区等）</div><div class="files">profile_mobile.html, css/, api/</div></div>
+<div class="doc-module"><div class="name">injection-activity/activity_mobile.html</div><div class="desc">因子注射记录 + 马塔西单抗保护期监测双模式 — 活性动态计算、保护期倒计时、注射历史 CRUD</div></div>
+<div class="doc-module"><div class="name">injection-activity/target_joint_management.html</div><div class="desc">靶关节/假瘤管理 — 提交、查看、删除靶关节评估记录</div></div>
+<div class="doc-module"><div class="name">injection-activity/surgery_monitor_v2.html</div><div class="desc">手术监测中心 — 手动录入/OCR 识别/查看/编辑/删除手术记录</div></div>
+<div class="doc-module"><div class="name">patient-messages/patient_dashboard.html</div><div class="desc">患者留言 — 新建留言（含图片/DICOM 上传）、查看医生回复、我的留言列表</div></div>
+<div class="doc-module"><div class="name">patient-messages/my_messages.html</div><div class="desc">我的留言 — 查看历史留言及医生回复状态</div></div>
+<div class="doc-module"><div class="name">hemophilia-ai/index.html</div><div class="desc">AI 智能助手对话界面 — 流式对话、快捷提示词气泡、图片识别、工具调用</div></div>
+<div class="doc-module"><div class="name">medical-imaging/index.html</div><div class="desc">DICOM 影像 Web 查看器 — 上传/预览/下载医学影像、MPR 多平面重建</div></div>
+<div class="doc-module"><div class="name">marstacimab-monitor/</div><div class="desc">马塔西单抗独立监测页面</div><div class="files">index.html, api/</div></div>
+<div class="doc-module"><div class="name">half-life-calculator/</div><div class="desc">因子半衰期在线计算器 — 半衰期计算、剂量滴定、多次注射计划表</div></div>
+</div>
+
+<h3>4.2 医生端</h3>
+<div class="doc-modules">
+<div class="doc-module"><div class="name">doctor-messages/doctor_dashboard.html</div><div class="desc">医生留言工作台 — 查看所有患者留言、回复、筛选、标记状态</div></div>
+<div class="doc-module"><div class="name">doctor-management/doctor.html</div><div class="desc">医生管理中心 — 患者列表、风险预警仪表盘、手术监测、靶关节管理</div></div>
+</div>
+
+<h3>4.3 管理员端</h3>
+<div class="doc-modules">
+<div class="doc-module"><div class="name">admin-panel/admin_dashboard.html</div><div class="desc">超级管理员后台 — 用户管理、系统配置、数据统计、医生邀请码</div></div>
+</div>
+
+<h3>4.4 微信小程序端</h3>
+<div class="doc-modules">
+<div class="doc-module"><div class="name">miniprogram/</div><div class="desc">微信小程序端（原生开发），复用相同后端 API</div><div class="files">app.js, app.json, app.wxss, pages/, utils/</div></div>
+</div>
+
+<h3>4.5 公开站点</h3>
+<div class="doc-modules">
+<div class="doc-module"><div class="name">site/index.html</div><div class="desc">项目公开首页</div></div>
+<div class="doc-module"><div class="name">site/indexdetail.html</div><div class="desc">项目详情介绍（含疾病科普、药物研发、利益披露）</div></div>
+</div>
+
+<h3>4.6 公共资源</h3>
+<div class="table-wrap"><table>
+<tr><th>文件</th><th>用途</th></tr>
+<tr><td><code>common/auth.js</code></td><td>认证工具 — Token 管理、登录状态检测、权限检查</td></tr>
+<tr><td><code>common/network-optimizer.js</code></td><td>网络优化 — 请求队列、重试机制、离线缓存</td></tr>
+<tr><td><code>common/wx-h5-adapter.js</code></td><td>小程序适配层 — wx.request ↔ fetch 桥接</td></tr>
+<tr><td><code>common/resource-optimizer.js</code></td><td>资源优化器</td></tr>
+<tr><td><code>assets/style.css</code></td><td>全局样式入口 — 引入 Editorial 设计系统，并提供历史变量别名</td></tr>
+<tr><td><code>assets/vue-site-dark.css</code></td><td>公开站点深色主题样式</td></tr>
+<tr><td><code>assets/fontawesome/</code></td><td>Font Awesome 6 图标库</td></tr>
+</table></div>
+
+
+<!-- ====================================================================== -->
+<!-- SECTION 5: 业务流程 -->
+<!-- ====================================================================== -->
+<h2 id="flow">5. 核心业务流程</h2>
+
+<h3>5.1 患者注册与登录流程</h3>
+<div class="doc-flow">
+<pre><code>患者填写信息
+    ↓
+POST /api/patient_register.php  {phone, password, name, factor_type...}
+    ↓
+服务端：密码 hash → 写入 patients 表 (phone 为 PK)
+    ↓
+POST /api/patient_login.php  {phone, password}
+    ↓
+验证通过 → 返回 {success:true, data:{patient 信息, token}}
+    ↓
+前端存储 token 到 localStorage</code></pre>
+</div>
+
+<h3>5.2 注射记录 → 活性预测流程</h3>
+<div class="doc-flow">
+<pre><code>患者录入注射记录
+    ↓
+POST /api/add_injection_record  {phone, factor_type, dose, injection_time}
+    ↓
+写入 injection_records 表
+    ↓
+系统根据因子类型 + 剂量 + 体重计算峰值活性
+    ↓
+应用半衰期衰减模型 → 生成活性曲线数据
+    ↓
+写入/更新 patient_activity 表
+    ↓
+前端 activity_mobile.html 绘制活性动态图表</code></pre>
+</div>
+
+<h3>5.3 手术监测完整流程（含 OCR）</h3>
+<div class="doc-flow">
+<pre><code>┌─────────────────────────────────┐
+│ 方式 A：手动录入                  │
+│   填写表单 → POST create_surgery_case │
+│   (surgery_type, date, hospital...)   │
+└──────────────┬──────────────────┘
+               │
+┌──────────────▼──────────────────┐
+│ 方式 B：OCR 识别                  │
+│   上传手术记录照片                 │
+│     ↓                            │
+│   POST /api/ocr_surgery.php       │
+│     ↓                            │
+│   AI/OCR 引擎提取结构化数据        │
+│   (手术名称、日期、医院、医生...)   │
+│     ↓                            │
+│   用户确认/修正 → 补充疼痛等级     │
+│     ↓                            │
+│   POST create_surgery_case       │
+│   (source_type='ocr', ocr_text...)│
+└──────────────┬──────────────────┘
+               │
+       ┌───────▼────────┐
+       │  后端处理       │
+       │  1. 写入 surgery_monitoring 表
+       │  2. 计算 high_risk_until (默认 72h)
+       │  3. 生成 HTML 报告文件
+       │  4. 写入 uploads/reports/
+       └───────┬────────┘
+               │
+       ┌───────▼────────┐
+       │  返回数据       │
+       │  { surgery_case_id,
+       │    high_risk_until,
+       │    html_link,
+       │    ... }
+       └────────────────┘
+
+后续操作：
+├─ update_surgery_case → 补充/修改疼痛等级、术后感受
+├─ close_surgery_monitoring → 提前结束监测窗口
+└─ delete_surgery_case → 删除记录</code></pre>
+</div>
+
+<h3>5.4 留言与回复流程</h3>
+<div class="doc-flow">
+<pre><code>患者                    系统                    医生
+ |                       |                       |
+ |-- submit_message ---->|                       |
+ |   {content, type}     |                       |
+ |                       |-- 写入 patient_messages|
+ |                       |   status='pending'     |
+ |                       |                       |
+ |                       |<-- doctor_login -------|
+ |                       |                       |
+ |                       |-- get_messages ------->|
+ |                       |   (含未回复列表)       |
+ |                       |<----------------------|
+ |                       |                       |
+ |                       |<-- reply_message ------|
+ |                       |   {msg_id, content}   |
+ |                       |-- 写入 doctor_replies |
+ |                       |-- 更新 msg.status     |
+ |                       |   = 'replied'          |
+ |<-- get_patient_msgs --|                       |
+ |   (含新回复)          |                       |
+ |                       |                       |
+ |-- retract_message --->|  (可选撤回)</code></pre>
+</div>
+
+<h3>5.5 AI 助手对话流程</h3>
+<div class="doc-flow">
+<pre><code>用户打开 AI 助手页面 (hemophilia-ai/index.html)
+    ↓
+页面加载快捷提示词气泡：
+├─ "记录注射记录"
+├─ "给医生留言"
+├─ "上传手术记录"
+└─ "记录靶关节"
+    ↓
+用户点击气泡 或 手动输入消息
+    ↓
+POST /api/send_ai_message_stream.php  (fetch + ReadableStream)
+    ↓
+后端 ai_chat.php 处理：
+  1. 构建系统 Prompt（含血友病领域知识）
+  2. 拼接对话历史 (conversation_id)
+  3. 调用 LLM API（流式）
+  4. 逐 token 通过 SSE 返回
+    ↓
+前端实时渲染打字机效果
+    ↓
+对话完成 → type:"done" → 存储 conversation_id</code></pre>
+</div>
+
+<h3>5.6 DICOM 影像上传与查看流程</h3>
+<div class="doc-flow">
+<pre><code>1. 初始化会话
+   POST /api/init_dicom.php {phone}
+   ← 返回 batch_id, upload_policy
+
+2. 上传影像（可多张）
+   POST /api/dicom_optimized.php
+   FormData: {phone, file, batch_id}
+   ← 返回 image_id, preview_url
+
+3. 预览影像
+   GET /api/dicom_preview.php?id=image_id
+   ← 返回 DICOM 元数据 + 缩略图
+
+4. Web 查看器
+   打开 medical-imaging/index.html?image_id=xxx
+   ← 加载 dicom-viewer.js 解码渲染
+
+5. 下载原文件
+   GET /api/dicom_download.php?id=image_id
+   ← 返回 .dcm 二进制文件流</code></pre>
+</div>
+
+
+<!-- ====================================================================== -->
+<!-- SECTION 6: DEPLOYMENT -->
+<!-- ====================================================================== -->
+<h2 id="deploy">6. 部署指南</h2>
+
+<h3>6.1 环境要求</h3>
+<div class="table-wrap"><table>
+<tr><th>组件</th><th>最低要求</th><th>推荐</th></tr>
+<tr><td>PHP</td><td>7.4</td><td>8.1+</td></tr>
+<tr><td>MySQL</td><td>5.7</td><td>8.0+</td></tr>
+<tr><td>Nginx</td><td>1.18</td><td>1.24+</td></tr>
+<tr><td>PHP 扩展</td><td>pdo, pdo_mysql, json, mbstring, gd</td><td>+ opcache, redis</td></tr>
+</table></div>
+
+<h3>6.2 Nginx 配置要点</h3>
+<p>参考 <code>nginx/nginx.conf</code>，核心配置：</p>
+<pre><code>server {
+    listen 80;
+    server_name localhost;
+    root d:/EServer-data/www/localhost;
+    index index.html;
+
+    # PHP 处理
+    location ~ \.php$ {
+        fastcgi_pass 127.0.0.1:9000;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        include fastcgi_params;
+    }
+
+    # 静态资源缓存
+    location ~* \.(css|js|jpg|png|gif|ico|woff2|ttf)$ {
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+    }
+
+    # 上传目录保护
+    location ^~ /uploads/ {
+        deny all;
+    }
+}</code></pre>
+
+<h3>6.3 安装步骤</h3>
+<ol>
+<li><strong>导入数据库</strong>：<code>mysql -u root -p hemophilia_db &lt; hemophilia_db.sql</code></li>
+<li><strong>配置数据库连接</strong>：编辑 <code>api/includes/config.php</code></li>
+<li><strong>配置目录权限</strong>：
+    <ul>
+    <li><code>uploads/</code> — 可写（上传文件存储）</li>
+    <li><code>uploads/dicom/</code> — 可写（DICOM 文件）</li>
+    <li><code>uploads/reports/</code> — 可写（生成的报告）</li>
+    <li><code>uploads/ocr_temp/</code> — 可写（OCR 临时文件）</li>
+    </ul>
+</li>
+<li><strong>启动服务</strong>：Nginx + PHP-FPM</li>
+<li><strong>访问</strong>：<code>http://localhost</code></li>
+</ol>
+
+<h3>6.4 目录安全</h3>
+<div class="table-wrap"><table>
+<tr><th>目录</th><th>访问控制</th><th>说明</th></tr>
+<tr><td><code>uploads/</code></td><td>禁止直接 HTTP 访问</td><td>仅通过 API 提供下载</td></tr>
+<tr><td><code>api/includes/</code></td><td>禁止直接访问</td><td>包含敏感配置</td></tr>
+<tr><td><code>nginx/</code></td><td>禁止直接访问</td><td>配置文件</td></tr>
+</table></div>
+
+
+<!-- ====================================================================== -->
+<!-- FOOTER -->
+<!-- ====================================================================== -->
+<div class="doc-footer">
+    <p>血友病管理系统 (Hemophilia Management System) — 技术文档 v2.0</p>
+    <p style="margin-top:6px">最后更新: 2026-05-26</p>
+</div>
+
+</main>
+</div><!-- /.doc-layout -->
+
+</div><!-- /.doc-container -->
+
+</body>
+</html>

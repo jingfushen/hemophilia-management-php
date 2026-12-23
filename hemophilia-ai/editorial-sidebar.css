@@ -1,0 +1,803 @@
+/*
+ * AI assistant editorial drawer.
+ * Loaded after the shared patient theme so the drawer can keep its own
+ * bookish hierarchy without changing other patient modules.
+ */
+
+html[data-patient-page="ai"] .side-panel {
+    width: min(360px, calc(100vw - 18px));
+    overflow: hidden;
+    background-color: var(--patient-bg-soft) !important;
+    border-right: 1px solid var(--patient-border-strong) !important;
+    box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--patient-surface) 76%, transparent),
+        18px 0 48px color-mix(in srgb, var(--patient-charcoal) 14%, transparent) !important;
+}
+
+html[data-patient-page="ai"] .side-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: var(--patient-corner-image);
+    background-repeat: no-repeat;
+    background-position: calc(100% + 18px) calc(100% + 18px);
+    background-size: 150px 150px;
+    opacity: .32;
+}
+
+html[data-patient-page="ai"] .side-panel > * {
+    position: relative;
+    z-index: 1;
+}
+
+html[data-patient-page="ai"] .overlay {
+    background: color-mix(in srgb, var(--patient-charcoal) 34%, transparent);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+
+/* Entry controls ------------------------------------------------------- */
+html[data-patient-page="ai"] .menu-btn {
+    width: 44px;
+    height: 44px;
+    padding: 4px;
+    color: var(--patient-text) !important;
+    background: var(--patient-surface) !important;
+    border: 1px solid var(--patient-border) !important;
+    border-radius: 12px;
+    box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--patient-surface) 82%, transparent),
+        var(--patient-shadow-sm);
+}
+
+html[data-patient-page="ai"] .menu-btn-mark {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    color: var(--patient-bg-soft);
+    background: var(--patient-charcoal);
+}
+
+html[data-patient-page="ai"] .menu-btn-mark :where(i, svg) {
+    width: 17px;
+    height: 17px;
+}
+
+html[data-patient-page="ai"] .conversation-trigger {
+    top: 10px;
+    left: calc(12px + var(--safe-left));
+    width: auto;
+    max-width: min(78vw, 320px);
+    height: 48px;
+    display: inline-grid;
+    grid-template-columns: 36px minmax(0, 1fr) 18px;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 8px 5px 5px;
+    color: var(--patient-text) !important;
+    background: color-mix(in srgb, var(--patient-surface) 94%, transparent) !important;
+    border: 1px solid var(--patient-border-strong) !important;
+    border-radius: 14px;
+    box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--patient-surface) 80%, transparent),
+        0 10px 28px color-mix(in srgb, var(--patient-charcoal) 10%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+html[data-patient-page="ai"] .conversation-trigger:hover {
+    border-color: color-mix(in srgb, var(--patient-accent) 42%, var(--patient-border)) !important;
+    box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--patient-accent) 12%, transparent),
+        0 14px 32px color-mix(in srgb, var(--patient-charcoal) 13%, transparent);
+}
+
+html[data-patient-page="ai"] .conversation-trigger-mark {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    overflow: visible !important;
+    border-radius: 10px;
+    color: var(--patient-bg-soft);
+    background: var(--patient-charcoal);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--patient-surface) 13%, transparent);
+}
+
+html[data-patient-page="ai"] .conversation-trigger-mark :where(i, svg) {
+    width: 17px;
+    height: 17px;
+    color: inherit;
+}
+
+html[data-patient-page="ai"] .conversation-trigger-copy {
+    min-width: 0;
+    display: grid;
+    gap: 1px;
+    overflow: visible !important;
+    text-align: left;
+}
+
+html[data-patient-page="ai"] .conversation-trigger-copy small {
+    color: var(--patient-accent);
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: .08em;
+}
+
+html[data-patient-page="ai"] .conversation-trigger-copy strong {
+    overflow: hidden;
+    color: var(--patient-text);
+    font-family: "Iowan Old Style", "Songti SC", "STSong", Georgia, serif;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.28;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+html[data-patient-page="ai"] .conversation-trigger-arrow {
+    width: 15px;
+    height: 15px;
+    color: var(--patient-text-3) !important;
+    transition: transform .2s ease;
+}
+
+html[data-patient-page="ai"] .conversation-trigger[aria-expanded="true"] .conversation-trigger-arrow {
+    transform: rotate(180deg);
+}
+
+html[data-patient-page="ai"] .ai-health-link {
+    position: relative;
+    min-width: 146px;
+    min-height: 48px;
+    display: inline-grid;
+    grid-template-columns: 34px minmax(0, 1fr) 15px;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+    padding: 5px 8px 5px 5px;
+    color: var(--patient-bg-soft) !important;
+    background: var(--patient-charcoal) !important;
+    border: 1px solid var(--patient-charcoal) !important;
+    border-radius: 13px;
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--patient-surface) 9%, transparent),
+        0 10px 24px color-mix(in srgb, var(--patient-charcoal) 17%, transparent);
+    transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+}
+
+html[data-patient-page="ai"] .ai-health-link::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 14px;
+    width: 24px;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: var(--patient-accent);
+}
+
+html[data-patient-page="ai"] .ai-health-link:hover {
+    background: var(--patient-charcoal-hover) !important;
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--patient-surface) 12%, transparent),
+        0 14px 30px color-mix(in srgb, var(--patient-charcoal) 22%, transparent);
+    transform: translateY(-1px);
+}
+
+html[data-patient-page="ai"] .ai-health-link:active {
+    transform: translateY(0) scale(.98);
+}
+
+html[data-patient-page="ai"] .ai-health-link-mark {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 1px solid color-mix(in srgb, var(--patient-surface) 16%, transparent);
+    border-radius: 9px;
+    color: var(--patient-bg-soft);
+    background: color-mix(in srgb, var(--patient-surface) 8%, transparent);
+}
+
+html[data-patient-page="ai"] .ai-health-link-mark :where(i, svg) {
+    width: 16px;
+    height: 16px;
+    color: inherit;
+}
+
+html[data-patient-page="ai"] .ai-health-link-copy {
+    min-width: 0;
+    display: grid;
+    gap: 1px;
+    text-align: left;
+}
+
+html[data-patient-page="ai"] .ai-health-link-copy strong {
+    color: var(--patient-bg-soft);
+    font-family: "Iowan Old Style", "Songti SC", "STSong", Georgia, serif;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+html[data-patient-page="ai"] .ai-health-link-copy small {
+    color: color-mix(in srgb, var(--patient-bg-soft) 66%, transparent);
+    font-size: 9px;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: .03em;
+    white-space: nowrap;
+}
+
+html[data-patient-page="ai"] .ai-health-link-arrow {
+    width: 14px;
+    height: 14px;
+    color: color-mix(in srgb, var(--patient-bg-soft) 72%, transparent) !important;
+    transition: transform .2s ease;
+}
+
+html[data-patient-page="ai"] .ai-health-link[aria-expanded="true"] .ai-health-link-arrow {
+    transform: rotate(180deg);
+}
+
+/* Drawer chapter hierarchy ------------------------------------------- */
+html[data-patient-page="ai"] .panel-header {
+    min-height: 84px;
+    padding: 15px 14px 14px 16px;
+    background: color-mix(in srgb, var(--patient-surface) 95%, transparent) !important;
+    border-bottom: 1px solid var(--patient-border) !important;
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--patient-charcoal) 4%, transparent);
+}
+
+html[data-patient-page="ai"] .panel-user-info {
+    gap: 11px;
+}
+
+html[data-patient-page="ai"] .panel-avatar {
+    width: 46px;
+    height: 46px;
+    border: 1px solid color-mix(in srgb, var(--patient-surface) 14%, transparent);
+    border-radius: 13px;
+    color: var(--patient-bg-soft);
+    background: var(--patient-charcoal);
+    box-shadow: none;
+}
+
+html[data-patient-page="ai"] .panel-identity-copy {
+    min-width: 0;
+    display: grid;
+    gap: 1px;
+}
+
+html[data-patient-page="ai"] .panel-identity-kicker {
+    color: var(--patient-accent);
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: .1em;
+}
+
+html[data-patient-page="ai"] .panel-name {
+    overflow: hidden;
+    color: var(--patient-text);
+    font-family: "Iowan Old Style", "Songti SC", "STSong", Georgia, serif;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+html[data-patient-page="ai"] .panel-phone {
+    margin-top: 0;
+    color: var(--patient-text-3);
+    font-size: 10px;
+    letter-spacing: .025em;
+}
+
+html[data-patient-page="ai"] .panel-close {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--patient-border);
+    border-radius: 12px;
+    color: var(--patient-text-2);
+    background: color-mix(in srgb, var(--patient-surface-muted) 56%, transparent);
+}
+
+html[data-patient-page="ai"] .panel-body {
+    padding: 16px 16px 20px;
+    scrollbar-color: var(--patient-border-strong) transparent;
+}
+
+html[data-patient-page="ai"] .conversation-panel {
+    margin: 0 0 20px;
+    padding: 14px;
+    border: 1px solid var(--patient-border);
+    border-radius: 18px;
+    background-color: color-mix(in srgb, var(--patient-surface) 94%, transparent);
+    background-image: var(--patient-corner-image);
+    background-repeat: no-repeat;
+    background-position: calc(100% + 9px) -9px;
+    background-size: 82px 82px;
+    box-shadow: var(--patient-shadow-sm);
+}
+
+html[data-patient-page="ai"] .conversation-panel-head {
+    margin: -14px -14px 11px;
+    padding: 13px 14px 12px;
+    border-bottom: 1px solid var(--patient-border);
+    border-radius: 18px 18px 0 0;
+}
+
+html[data-patient-page="ai"] .conversation-panel-kicker {
+    color: var(--patient-accent);
+    font-size: 9px;
+    letter-spacing: .1em;
+}
+
+html[data-patient-page="ai"] .conversation-panel-head h2 {
+    color: var(--patient-text);
+    font-family: "Iowan Old Style", "Songti SC", "STSong", Georgia, serif;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+html[data-patient-page="ai"] .conversation-new-btn {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--patient-charcoal);
+    border-radius: 11px;
+    color: var(--patient-bg-soft);
+    background: var(--patient-charcoal);
+    box-shadow: none;
+}
+
+html[data-patient-page="ai"] .panel-section-title {
+    display: grid;
+    grid-template-columns: 17px auto minmax(20px, 1fr);
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 10px;
+    color: var(--patient-text-2);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: .04em;
+}
+
+html[data-patient-page="ai"] .panel-section-title.is-spaced {
+    margin-top: 20px;
+}
+
+html[data-patient-page="ai"] .panel-section-title::after {
+    content: "";
+    height: 1px;
+    background: linear-gradient(90deg, var(--patient-border-strong), transparent);
+}
+
+html[data-patient-page="ai"] .panel-section-title :where(i, svg) {
+    width: 15px;
+    height: 15px;
+    color: var(--patient-accent);
+}
+
+html[data-patient-page="ai"] .health-card,
+html[data-patient-page="ai"] .injection-card {
+    border-color: var(--patient-border) !important;
+    border-radius: 14px;
+    background-color: color-mix(in srgb, var(--patient-surface) 92%, transparent);
+    box-shadow: var(--patient-shadow-sm);
+}
+
+/* Clear, book-like About chapter ------------------------------------- */
+html[data-patient-page="ai"] .about-card {
+    position: relative;
+    overflow: hidden;
+    padding: 0;
+    border: 1px solid var(--patient-border-strong) !important;
+    border-radius: 18px;
+    background-color: var(--patient-surface);
+    box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--patient-surface) 80%, transparent),
+        var(--patient-shadow-sm);
+}
+
+html[data-patient-page="ai"] .about-intro {
+    position: relative;
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px 15px 22px;
+    color: var(--patient-bg-soft);
+    background: var(--patient-charcoal);
+}
+
+html[data-patient-page="ai"] .about-intro::after {
+    content: "";
+    position: absolute;
+    right: 18px;
+    bottom: -9px;
+    left: 18px;
+    height: 18px;
+    background-image: var(--patient-divider-image);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 106px 18px;
+    filter: brightness(0) invert(1);
+    opacity: .28;
+}
+
+html[data-patient-page="ai"] .about-seal {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border: 1px solid color-mix(in srgb, var(--patient-surface) 18%, transparent);
+    border-radius: 12px;
+    color: var(--patient-bg-soft);
+    background: color-mix(in srgb, var(--patient-surface) 7%, transparent);
+}
+
+html[data-patient-page="ai"] .about-seal :where(i, svg) {
+    width: 19px;
+    height: 19px;
+}
+
+html[data-patient-page="ai"] .about-intro-copy {
+    min-width: 0;
+}
+
+html[data-patient-page="ai"] .about-kicker {
+    display: block;
+    color: color-mix(in srgb, var(--patient-bg-soft) 62%, transparent);
+    font-size: 9px;
+    font-weight: 650;
+    line-height: 1.25;
+    letter-spacing: .1em;
+}
+
+html[data-patient-page="ai"] .about-intro h3 {
+    margin: 3px 0 0;
+    color: var(--patient-bg-soft);
+    font-family: "Iowan Old Style", "Songti SC", "STSong", Georgia, serif;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.28;
+    letter-spacing: -.01em;
+}
+
+html[data-patient-page="ai"] .about-intro p {
+    margin: 7px 0 0;
+    color: color-mix(in srgb, var(--patient-bg-soft) 74%, transparent);
+    font-size: 11px;
+    line-height: 1.62;
+}
+
+html[data-patient-page="ai"] .about-scope-list {
+    padding: 10px 14px 0;
+}
+
+html[data-patient-page="ai"] .about-scope-item {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--patient-border);
+}
+
+html[data-patient-page="ai"] .about-scope-icon {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border: 1px solid color-mix(in srgb, var(--patient-accent) 22%, transparent);
+    border-radius: 10px;
+    color: var(--patient-accent);
+    background: var(--patient-accent-soft);
+}
+
+html[data-patient-page="ai"] .about-scope-item.is-boundary .about-scope-icon {
+    color: var(--patient-text-2);
+    background: var(--patient-surface-muted);
+    border-color: var(--patient-border);
+}
+
+html[data-patient-page="ai"] .about-scope-icon :where(i, svg) {
+    width: 15px;
+    height: 15px;
+}
+
+html[data-patient-page="ai"] .about-scope-item strong,
+html[data-patient-page="ai"] .about-scope-item span:not(.about-scope-icon) {
+    display: block;
+}
+
+html[data-patient-page="ai"] .about-scope-item strong {
+    color: var(--patient-text);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+html[data-patient-page="ai"] .about-scope-item span:not(.about-scope-icon) {
+    margin-top: 3px;
+    color: var(--patient-text-3);
+    font-size: 10.5px;
+    line-height: 1.5;
+}
+
+html[data-patient-page="ai"] .about-meta {
+    margin: 0;
+    padding: 2px 14px 0;
+}
+
+html[data-patient-page="ai"] .about-meta > div {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--patient-border);
+}
+
+html[data-patient-page="ai"] .about-meta dt,
+html[data-patient-page="ai"] .about-meta dd {
+    margin: 0;
+    font-size: 10.5px;
+    line-height: 1.5;
+}
+
+html[data-patient-page="ai"] .about-meta dt {
+    color: var(--patient-text-3);
+}
+
+html[data-patient-page="ai"] .about-meta dd {
+    color: var(--patient-text);
+    font-weight: 600;
+    text-align: right;
+}
+
+html[data-patient-page="ai"] .about-assurance {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 7px;
+    margin: 11px 12px 12px;
+    padding: 9px 10px;
+    border-left: 2px solid var(--patient-accent);
+    border-radius: 4px 10px 10px 4px;
+    color: var(--patient-text-2);
+    background: var(--patient-accent-soft);
+    font-size: 10px;
+    line-height: 1.55;
+}
+
+html[data-patient-page="ai"] .about-assurance :where(i, svg) {
+    width: 15px;
+    height: 15px;
+    margin-top: 1px;
+    color: var(--patient-accent);
+}
+
+/* Drawer actions ------------------------------------------------------ */
+html[data-patient-page="ai"] .panel-actions {
+    display: grid;
+    gap: 8px;
+    margin-top: 16px;
+    padding-bottom: 8px;
+}
+
+html[data-patient-page="ai"] .panel-action-btn {
+    width: 100%;
+    min-height: 54px;
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 16px;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px 6px 7px;
+    border: 1px solid var(--patient-border);
+    border-radius: 14px;
+    color: var(--patient-text);
+    background: color-mix(in srgb, var(--patient-surface) 92%, transparent);
+    box-shadow: var(--patient-shadow-sm);
+    text-align: left;
+    transition: transform .16s ease, border-color .16s ease, background .16s ease;
+}
+
+html[data-patient-page="ai"] .panel-action-btn:hover {
+    border-color: var(--patient-border-strong);
+    background: var(--patient-surface);
+    transform: translateY(-1px);
+}
+
+html[data-patient-page="ai"] .panel-action-btn:active {
+    transform: scale(.985);
+}
+
+html[data-patient-page="ai"] .panel-action-icon {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    color: var(--patient-accent);
+    background: var(--patient-accent-soft);
+}
+
+html[data-patient-page="ai"] .panel-action-icon :where(i, svg) {
+    width: 16px;
+    height: 16px;
+}
+
+html[data-patient-page="ai"] .panel-action-copy {
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+}
+
+html[data-patient-page="ai"] .panel-action-copy strong {
+    color: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+html[data-patient-page="ai"] .panel-action-copy small {
+    overflow: hidden;
+    color: var(--patient-text-3);
+    font-size: 9.5px;
+    line-height: 1.3;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+html[data-patient-page="ai"] .panel-action-arrow {
+    width: 14px;
+    height: 14px;
+    color: var(--patient-text-3);
+}
+
+html[data-patient-page="ai"] .panel-action-btn.is-danger {
+    color: var(--patient-danger);
+    background: color-mix(in srgb, var(--patient-danger) 5%, var(--patient-surface));
+}
+
+html[data-patient-page="ai"] .panel-action-btn.is-danger .panel-action-icon {
+    color: var(--patient-danger);
+    background: color-mix(in srgb, var(--patient-danger) 10%, transparent);
+}
+
+body.embed-mode .chat-area {
+    padding-top: 70px !important;
+}
+
+@media (max-width: 1023px) {
+    body:not(.embed-mode) .chat-area {
+        padding-top: 70px !important;
+    }
+}
+
+@media (min-width: 1024px) {
+    html[data-patient-page="ai"] {
+        --desktop-panel-width: 340px;
+    }
+
+    body:not(.embed-mode) .conversation-trigger {
+        display: none;
+    }
+
+    body:not(.embed-mode) .side-panel {
+        width: var(--desktop-panel-width);
+    }
+
+    body.embed-mode .side-panel {
+        width: min(370px, calc(100vw - 24px));
+    }
+}
+
+@media (max-width: 480px) {
+    html[data-patient-page="ai"] .side-panel {
+        width: min(360px, calc(100vw - 16px));
+    }
+
+    html[data-patient-page="ai"] .ai-surface-shell {
+        grid-template-columns: 36px minmax(0, 1fr) auto;
+        align-items: center;
+    }
+
+    html[data-patient-page="ai"] .ai-health-link {
+        width: auto;
+        min-width: 84px;
+        min-height: 44px;
+        grid-template-columns: 32px auto;
+        gap: 7px;
+        padding: 4px;
+        border-radius: 12px;
+    }
+
+    html[data-patient-page="ai"] .ai-health-link::before {
+        right: 10px;
+        width: 18px;
+    }
+
+    html[data-patient-page="ai"] .ai-health-link-mark {
+        width: 32px;
+        height: 34px;
+    }
+
+    html[data-patient-page="ai"] .ai-health-link-arrow {
+        display: none;
+    }
+
+    html[data-patient-page="ai"] .ai-health-link-copy small {
+        display: none;
+    }
+
+    html[data-patient-page="ai"] .ai-health-link-copy strong {
+        padding-right: 5px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    html[data-patient-page="ai"] .conversation-trigger {
+        top: 8px;
+        max-width: min(82vw, 310px);
+        height: 48px;
+    }
+
+    html[data-patient-page="ai"] .panel-body {
+        padding-right: 14px;
+        padding-left: 14px;
+    }
+}
+
+@media (max-width: 340px) {
+    html[data-patient-page="ai"] .conversation-trigger {
+        max-width: calc(100vw - 24px);
+    }
+
+    html[data-patient-page="ai"] .ai-surface-shell {
+        grid-template-columns: 36px minmax(0, 1fr) 44px;
+    }
+
+    html[data-patient-page="ai"] .ai-health-link {
+        width: 44px;
+        min-width: 44px;
+        grid-template-columns: 1fr;
+    }
+
+    html[data-patient-page="ai"] .ai-health-link-copy {
+        display: none;
+    }
+
+    html[data-patient-page="ai"] .about-intro {
+        grid-template-columns: 36px minmax(0, 1fr);
+        gap: 9px;
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+
+    html[data-patient-page="ai"] .about-seal {
+        width: 36px;
+        height: 36px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-patient-page="ai"] :where(
+        .conversation-trigger,
+        .conversation-trigger-arrow,
+        .ai-health-link,
+        .ai-health-link-arrow,
+        .panel-action-btn
+    ) {
+        transition-duration: .01ms !important;
+    }
+}

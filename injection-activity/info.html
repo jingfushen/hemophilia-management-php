@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-patient-theme="anthropic" data-patient-page="register">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>血友病患者注册系统</title>
+    <script src="../common/wx-h5-adapter.js?v=20260403"></script>
+    <script src="/assets/vendor/lucide/lucide.min.js"></script>
+    <link rel="stylesheet" id="info-css">
+    <script>(function(){var c=document.getElementById('info-css'),p=window.location.pathname;c.href=p.substring(0,p.lastIndexOf('/')+1)+'css/info.css';})();</script>
+    <style>
+        @keyframes lucideSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .lucide-spin { animation: lucideSpin 1s linear infinite; }
+    </style>
+<link rel="stylesheet" href="../common/patient-anthropic-overrides.css?v=20260810bookframe4">
+    <script defer src="../common/patient-anthropic-ui.js?v=20260726a"></script>
+</head>
+
+<body>
+    <!-- ==================== 页面主体内容开始 ==================== -->
+    
+    <!-- 页面头部区域 -->
+    <div class="header">
+        <h1><i data-lucide="user-plus"></i> 血友病患者注册系统</h1>
+        <!-- h1主标题：fa-user-plus是Font Awesome的用户添加图标 -->
+        <p>请填写以下信息完成患者注册，所有带<span class="required">*</span>的字段为必填项</p>
+        <!-- 说明文字，required类显示红色星号 -->
+    </div>
+    
+    <!-- 系统信息面板（横向布局） -->
+    <div class="info-panel-horizontal">
+        <h3><i data-lucide="info"></i> 系统信息</h3>
+        <!-- fa-info-circle是信息图标 -->
+        
+        <div class="info-grid">
+            <!-- 使用说明 -->
+            <div class="info-item">
+                <h4><i data-lucide="book"></i> 使用说明</h4>
+                <!-- fa-book是书本图标 -->
+                <p>1. 填写所有必填字段（带<span class="required">*</span>）</p>
+                <p>2. 手机号将作为登录账号使用</p>
+                <p>3. 如不清楚"半衰期"和"回收率"，可留空不填</p>
+                <p>4. 提交后数据将存储到数据库</p>
+            </div>
+            
+            <!-- 血友病类型说明 -->
+            <div class="info-item">
+                <h4><i data-lucide="heart-pulse"></i> 血友病类型</h4>
+                <!-- fa-heartbeat是心跳图标 -->
+                <p><strong>甲型(A型):</strong> 最常见的类型，缺乏凝血因子VIII</p>
+                <p><strong>乙型(B型):</strong> 缺乏凝血因子IX</p>
+                <p><strong>VWD型:</strong> 血管性血友病，缺乏von Willebrand因子</p>
+            </div>
+            
+            <!-- 安全提示 -->
+            <div class="info-item">
+                <h4><i data-lucide="shield"></i> 安全提示</h4>
+                <!-- fa-shield-alt是盾牌图标 -->
+                <p>1. 请妥善保管您的登录密码</p>
+                <p>2. 定期更新个人健康信息</p>
+                <p>3. 如有疑问请联系医生</p>
+            </div>
+            
+            <!-- 联系方式 -->
+            <div class="info-item">
+                <h4><i data-lucide="file-text"></i> 联系方式</h4>
+                <!-- fa-file-alt是文档图标 -->
+                <p>如有任何问题或建议，欢迎与我们联系</p>
+                <p>Wechat：ovo_liberal</p>
+                <p>Email：jingfu.shen.1013@gmail.com</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主容器：包含表单 -->
+    <div class="container">
+        
+        <!-- 患者注册表单容器 -->
+        <div class="form-container">
+            
+            <!-- 表单头部：图标和标题 -->
+            <div class="form-header">
+                <i data-lucide="pencil"></i>
+                <!-- fa-edit是编辑图标 -->
+                <h2>患者注册信息</h2>
+            </div>
+            
+            <!-- 成功提示消息（默认隐藏） -->
+            <div class="success-message" id="successMessage">
+                <i data-lucide="check-circle"></i> 注册成功！患者信息已保存到数据库。
+                <!-- fa-check-circle是勾选圆圈图标 -->
+            </div>
+            
+            <!-- 患者注册表单 -->
+            <form id="patientForm">
+                
+                <!-- 手机号输入组 -->
+                <div class="form-group">
+                    <label for="phone">手机号（账号）<span class="required">*</span></label>
+                    <!-- for属性关联input的id，点击标签可聚焦到输入框 -->
+                    <input type="tel" id="phone" name="phone" placeholder="请输入11位手机号码" maxlength="11">
+                    <!-- type="tel"指定为电话号码输入类型，maxlength限制最大长度11位 -->
+                    <div class="error" id="phoneError">请输入有效的11位手机号码</div>
+                    <!-- 错误提示，验证失败时显示 -->
+                </div>
+                
+                <!-- 密码输入组 -->
+                <div class="form-group">
+                    <label for="password">密码<span class="required">*</span></label>
+                    <input type="password" id="password" name="password" placeholder="请输入至少6位密码">
+                    <!-- type="password"使输入内容显示为掩码（圆点） -->
+                    <div class="error" id="passwordError">密码长度至少6位</div>
+                </div>
+                
+                <!-- 半宽布局：姓名和年龄并排 -->
+                <div class="half-width">
+                    <div class="form-group">
+                        <label for="name">姓名<span class="required">*</span></label>
+                        <input type="text" id="name" name="name" placeholder="请输入患者姓名">
+                        <div class="error" id="nameError">请输入患者姓名</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="age">年龄<span class="required">*</span></label>
+                        <input type="number" id="age" name="age" min="0" max="120" placeholder="请输入年龄">
+                        <!-- type="number"数字输入，min/max限制范围 -->
+                        <div class="error" id="ageError">请输入有效年龄(0-120)</div>
+                    </div>
+                </div>
+                
+                <!-- 性别选择组 -->
+                <div class="form-group">
+                    <label>性别<span class="required">*</span></label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="male" name="gender" value="male" checked>
+                            <!-- type="radio"单选按钮，name相同为一组，checked默认选中 -->
+                            <label for="male">男</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="female" name="gender" value="female">
+                            <label for="female">女</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 血友病类型选择 -->
+                <div class="form-group">
+                    <label for="hemophilia_type">血友病类型<span class="required">*</span></label>
+                    <select id="hemophilia_type" name="hemophilia_type">
+                        <!-- select下拉选择框 -->
+                        <option value="A">甲型血友病(A型)</option>
+                        <!-- option选项，value是提交到服务器的值 -->
+                        <option value="B">乙型血友病(B型)</option>
+                        <option value="VWD">血管性血友病(VWD)</option>
+                    </select>
+                    <div style="margin-top: 8px; font-size: 13px; color: #666;">
+                        <i data-lucide="info"></i> 
+                        <span id="recoveryHint">甲型默认回收率 2.0，乙型默认回收率 1.0</span>
+                    </div>
+                </div>
+                
+                <!-- 半宽布局：省份和城市选择（联动） -->
+                <div class="half-width">
+                    <div class="form-group">
+                        <label for="province">省份<span class="required">*</span></label>
+                        <select id="province" name="province">
+                            <option value="">请选择省份</option>
+                            <!-- 空值选项作为提示 -->
+                            <option value="北京市">北京市</option>
+                            <option value="上海市">上海市</option>
+                            <option value="天津市">天津市</option>
+                            <option value="重庆市">重庆市</option>
+                            <option value="河北省">河北省</option>
+                            <option value="山西省">山西省</option>
+                            <option value="辽宁省">辽宁省</option>
+                            <option value="吉林省">吉林省</option>
+                            <option value="黑龙江省">黑龙江省</option>
+                            <option value="江苏省">江苏省</option>
+                            <option value="浙江省">浙江省</option>
+                            <option value="安徽省">安徽省</option>
+                            <option value="福建省">福建省</option>
+                            <option value="江西省">江西省</option>
+                            <option value="山东省">山东省</option>
+                            <option value="河南省">河南省</option>
+                            <option value="湖北省">湖北省</option>
+                            <option value="湖南省">湖南省</option>
+                            <option value="广东省">广东省</option>
+                            <option value="海南省">海南省</option>
+                            <option value="四川省">四川省</option>
+                            <option value="贵州省">贵州省</option>
+                            <option value="云南省">云南省</option>
+                            <option value="陕西省">陕西省</option>
+                            <option value="甘肃省">甘肃省</option>
+                            <option value="青海省">青海省</option>
+                            <option value="内蒙古自治区">内蒙古自治区</option>
+                            <option value="广西壮族自治区">广西壮族自治区</option>
+                            <option value="西藏自治区">西藏自治区</option>
+                            <option value="宁夏回族自治区">宁夏回族自治区</option>
+                            <option value="新疆维吾尔自治区">新疆维吾尔自治区</option>
+                            <option value="香港特别行政区">香港特别行政区</option>
+                            <option value="澳门特别行政区">澳门特别行政区</option>
+                            <option value="台湾省">台湾省</option>
+                        </select>
+                        <div class="error" id="provinceError">请选择省份</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="city">城市<span class="required">*</span></label>
+                        <select id="city" name="city">
+                            <option value="">请先选择省份</option>
+                            <!-- 城市选项由JavaScript根据省份动态填充 -->
+                        </select>
+                        <div class="error" id="cityError">请选择城市</div>
+                    </div>
+                </div>
+                
+                <!-- 半宽布局：半衰期和回收率 -->
+                <div class="half-width">
+                    <div class="form-group">
+                        <label for="half_life">半衰期(小时)</label>
+                        <input type="number" id="half_life" name="half_life" min="0" max="200" step="0.1" placeholder="a型默认为12h，b型默认为24h。">
+                        <!-- step="0.1"允许输入小数，每次增减0.1 -->
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="recovery_rate">回收率 <span style="font-weight: normal; color: #3498db; font-size: 12px;" id="autoRecoveryLabel"></span></label>
+                        <input type="number" id="recovery_rate" name="recovery_rate" min="0" max="300" step="0.1" placeholder="a型默认2，b型默认1。">
+                    </div>
+                </div>
+                
+                <!-- 抑制物选择组 -->
+                <div class="form-group">
+                    <label>抑制物<span class="required">*</span></label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="inhibitor_yes" name="inhibitor" value="1">
+                            <label for="inhibitor_yes">有</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="inhibitor_no" name="inhibitor" value="0" checked>
+                            <!-- 默认选中"无" -->
+                            <label for="inhibitor_no">无</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 半宽布局：基础活性和体重 -->
+                <div class="half-width">
+                    <div class="form-group">
+                        <label for="baseline_activity">基础活性(%)<span class="required">*</span></label>
+                        <input type="number" id="baseline_activity" name="baseline_activity" min="0" max="100" step="0.1" value="0" placeholder="如不知道则填0">
+                        <!-- value="0"设置默认值 -->
+                        <div class="error" id="baselineError">请输入有效的基础活性(0-100)</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="weight">体重(kg)<span class="required">*</span></label>
+                        <input type="number" id="weight" name="weight" min="0" max="300" step="0.1" placeholder="请输入体重">
+                        <div class="error" id="weightError">请输入有效的体重(0-300kg)</div>
+                    </div>
+                </div>
+
+                <!-- 隐私与声明授权 -->
+                <div class="form-group consent-box">
+                    <label>注册前请阅读并授权<span class="required">*</span></label>
+                    <div class="consent-item">
+                        <input type="checkbox" id="agreePrivacy" name="agreePrivacy">
+                        <label for="agreePrivacy">
+                            我已阅读并同意
+                            <a class="consent-link" href="./legal/privacy_authorization.html" target="_blank">《隐私授权许可》</a>
+                            ：同意系统收集、存储并在医疗管理范围内使用本人注册信息与健康数据。
+                        </label>
+                    </div>
+                    <div class="consent-item">
+                        <input type="checkbox" id="agreeDisclaimer" name="agreeDisclaimer">
+                        <label for="agreeDisclaimer">
+                            我已阅读并同意
+                            <a class="consent-link" href="./legal/disclaimer.html" target="_blank">《免责声明》</a>
+                            ：系统建议与展示内容仅供参考，不替代医生诊断和治疗决策。
+                        </label>
+                    </div>
+                    <div class="consent-item">
+                        <input type="checkbox" id="agreeSecurity" name="agreeSecurity">
+                        <label for="agreeSecurity">
+                            我已阅读并同意
+                            <a class="consent-link" href="./legal/security_statement.html" target="_blank">《安全声明》</a>
+                            ：我将妥善保管账号密码，不共享账号，并知悉网络与设备安全风险。
+                        </label>
+                    </div>
+                    <div style="font-size: 13px; color: #87867f; margin-top: 8px;">请先点击蓝色链接查看全文，再勾选同意。</div>
+                    <div class="doctor-protect-note">
+                        <strong>平台使用行为声明（医生保护）：</strong>
+                        使用本平台不得以任何理由攻击及诽谤与侮辱医生，如发生以上行为，永久封禁。我们将保护为我们提供服务的医生，拒绝一切对于医护的暴力行为，如发生该类事件造成对医生的人格或其他权利的损益，将报告相关司法机关进行处理，该类行为会招致行政处罚，严重将被检控判罪，请知悉。
+                    </div>
+                    <div class="error" id="consentError">请先勾选隐私授权许可、免责声明和安全声明后再注册</div>
+                </div>
+                
+                <!-- 提交按钮 -->
+                <button type="submit" class="submit-btn">
+                    <i data-lucide="user-plus"></i> 注册患者
+                </button>
+                
+                <!-- 登录页按钮 -->
+                <button type="button" class="submit-btn" style="background-color: #27ae60; margin-top: 15px;" onclick="location.href='../patient-profile/profile_mobile.html'">
+                    <i data-lucide="log-in"></i> 登录页
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 返回主页按钮 -->
+    <div class="back-home-container">
+        <button class="back-home-btn" onclick="goToHome()">
+            <i data-lucide="house"></i> 返回主页
+        </button>
+    </div>
+
+    <!-- 页脚 -->
+    <div class="footer">
+        <p>© 2026 血友病患者管理系统 | 本系统仅用于医疗信息管理演示</p>
+    </div>
+
+    <!-- ==================== JavaScript逻辑开始 ==================== -->
+    <script>
+        // 省份与城市的映射关系对象
+        // 键为省份名称，值为该省包含的城市数组
+        const cityData = {
+            // 直辖市
+            '北京市': ['北京市'],
+            '上海市': ['上海市'],
+            '天津市': ['天津市'],
+            '重庆市': ['重庆市'],
+
+            // 省
+            '河北省': ['石家庄市', '唐山市', '秦皇岛市', '邯郸市', '邢台市', '保定市', '张家口市', '承德市', '沧州市', '廊坊市', '衡水市'],
+            '山西省': ['太原市', '大同市', '阳泉市', '长治市', '晋城市', '朔州市', '晋中市', '运城市', '忻州市', '临汾市', '吕梁市'],
+            '辽宁省': ['沈阳市', '大连市', '鞍山市', '抚顺市', '本溪市', '丹东市', '锦州市', '营口市', '阜新市', '辽阳市', '盘锦市', '铁岭市', '朝阳市', '葫芦岛市'],
+            '吉林省': ['长春市', '吉林市', '四平市', '辽源市', '通化市', '白山市', '松原市', '白城市', '延边朝鲜族自治州'],
+            '黑龙江省': ['哈尔滨市', '齐齐哈尔市', '鸡西市', '鹤岗市', '双鸭山市', '大庆市', '伊春市', '佳木斯市', '七台河市', '牡丹江市', '黑河市', '绥化市', '大兴安岭地区'],
+            '江苏省': ['南京市', '无锡市', '徐州市', '常州市', '苏州市', '南通市', '连云港市', '淮安市', '盐城市', '扬州市', '镇江市', '泰州市', '宿迁市'],
+            '浙江省': ['杭州市', '宁波市', '温州市', '嘉兴市', '湖州市', '绍兴市', '金华市', '衢州市', '舟山市', '台州市', '丽水市'],
+            '安徽省': ['合肥市', '芜湖市', '蚌埠市', '淮南市', '马鞍山市', '淮北市', '铜陵市', '安庆市', '黄山市', '滁州市', '阜阳市', '宿州市', '六安市', '亳州市', '池州市', '宣城市'],
+            '福建省': ['福州市', '厦门市', '莆田市', '三明市', '泉州市', '漳州市', '南平市', '龙岩市', '宁德市'],
+            '江西省': ['南昌市', '景德镇市', '萍乡市', '九江市', '新余市', '鹰潭市', '赣州市', '吉安市', '宜春市', '抚州市', '上饶市'],
+            '山东省': ['济南市', '青岛市', '淄博市', '枣庄市', '东营市', '烟台市', '潍坊市', '济宁市', '泰安市', '威海市', '日照市', '临沂市', '德州市', '聊城市', '滨州市', '菏泽市'],
+            '河南省': ['郑州市', '开封市', '洛阳市', '平顶山市', '安阳市', '鹤壁市', '新乡市', '焦作市', '濮阳市', '许昌市', '漯河市', '三门峡市', '南阳市', '商丘市', '信阳市', '周口市', '驻马店市', '济源市'],
+            '湖北省': ['武汉市', '黄石市', '十堰市', '宜昌市', '襄阳市', '鄂州市', '荆门市', '孝感市', '荆州市', '黄冈市', '咸宁市', '随州市', '恩施土家族苗族自治州', '仙桃市', '潜江市', '天门市', '神农架林区'],
+            '湖南省': ['长沙市', '株洲市', '湘潭市', '衡阳市', '邵阳市', '岳阳市', '常德市', '张家界市', '益阳市', '郴州市', '永州市', '怀化市', '娄底市', '湘西土家族苗族自治州'],
+            '广东省': ['广州市', '韶关市', '深圳市', '珠海市', '汕头市', '佛山市', '江门市', '湛江市', '茂名市', '肇庆市', '惠州市', '梅州市', '汕尾市', '河源市', '阳江市', '清远市', '东莞市', '中山市', '潮州市', '揭阳市', '云浮市'],
+            '海南省': ['海口市', '三亚市', '三沙市', '儋州市', '五指山市', '琼海市', '文昌市', '万宁市', '东方市', '定安县', '屯昌县', '澄迈县', '临高县', '白沙黎族自治县', '昌江黎族自治县', '乐东黎族自治县', '陵水黎族自治县', '保亭黎族苗族自治县', '琼中黎族苗族自治县'],
+            '四川省': ['成都市', '自贡市', '攀枝花市', '泸州市', '德阳市', '绵阳市', '广元市', '遂宁市', '内江市', '乐山市', '南充市', '眉山市', '宜宾市', '广安市', '达州市', '雅安市', '巴中市', '资阳市', '阿坝藏族羌族自治州', '甘孜藏族自治州', '凉山彝族自治州'],
+            '贵州省': ['贵阳市', '六盘水市', '遵义市', '安顺市', '毕节市', '铜仁市', '黔西南布依族苗族自治州', '黔东南苗族侗族自治州', '黔南布依族苗族自治州'],
+            '云南省': ['昆明市', '曲靖市', '玉溪市', '保山市', '昭通市', '丽江市', '普洱市', '临沧市', '楚雄彝族自治州', '红河哈尼族彝族自治州', '文山壮族苗族自治州', '西双版纳傣族自治州', '大理白族自治州', '德宏傣族景颇族自治州', '怒江傈僳族自治州', '迪庆藏族自治州'],
+            '陕西省': ['西安市', '铜川市', '宝鸡市', '咸阳市', '渭南市', '延安市', '汉中市', '榆林市', '安康市', '商洛市'],
+            '甘肃省': ['兰州市', '嘉峪关市', '金昌市', '白银市', '天水市', '武威市', '张掖市', '平凉市', '酒泉市', '庆阳市', '定西市', '陇南市', '临夏回族自治州', '甘南藏族自治州'],
+            '青海省': ['西宁市', '海东市', '海北藏族自治州', '黄南藏族自治州', '海南藏族自治州', '果洛藏族自治州', '玉树藏族自治州', '海西蒙古族藏族自治州'],
+            '内蒙古自治区': ['呼和浩特市', '包头市', '乌海市', '赤峰市', '通辽市', '鄂尔多斯市', '呼伦贝尔市', '巴彦淖尔市', '乌兰察布市', '兴安盟', '锡林郭勒盟', '阿拉善盟'],
+            '广西壮族自治区': ['南宁市', '柳州市', '桂林市', '梧州市', '北海市', '防城港市', '钦州市', '贵港市', '玉林市', '百色市', '贺州市', '河池市', '来宾市', '崇左市'],
+            '西藏自治区': ['拉萨市', '日喀则市', '昌都市', '林芝市', '山南市', '那曲市', '阿里地区'],
+            '宁夏回族自治区': ['银川市', '石嘴山市', '吴忠市', '固原市', '中卫市'],
+            '新疆维吾尔自治区': ['乌鲁木齐市', '克拉玛依市', '吐鲁番市', '哈密市', '昌吉回族自治州', '博尔塔拉蒙古自治州', '巴音郭楞蒙古自治州', '阿克苏地区', '克孜勒苏柯尔克孜自治州', '喀什地区', '和田地区', '伊犁哈萨克自治州', '塔城地区', '阿勒泰地区', '石河子市', '阿拉尔市', '图木舒克市', '五家渠市', '北屯市', '铁门关市', '双河市', '可克达拉市', '昆玉市', '胡杨河市', '新星市'],
+            '香港特别行政区': ['香港特别行政区'],
+            '澳门特别行政区': ['澳门特别行政区'],
+            '台湾省': ['台北市', '新北市', '桃园市', '台中市', '台南市', '高雄市', '基隆市', '新竹市', '嘉义市', '新竹县', '苗栗县', '彰化县', '南投县', '云林县', '嘉义县', '屏东县', '宜兰县', '花莲县', '台东县', '澎湖县', '金门县', '连江县']
+        };
+
+        // 血友病类型与默认回收率的映射（小数形式）
+        const defaultRecoveryRates = {
+            'A': 2.0,  // 甲型血友病默认回收率
+            'B': 1.0,  // 乙型血友病默认回收率
+            'VWD': 1.5 // 血管性血友病默认回收率
+        };
+
+        // 血友病类型与默认半衰期的映射
+        const defaultHalfLives = {
+            'A': 12,   // 甲型血友病默认半衰期（小时）
+            'B': 24,   // 乙型血友病默认半衰期（小时）
+            'VWD': 12  // 血管性血友病默认半衰期（小时）
+        };
+
+        // 返回主页函数
+        function goToHome() {
+            window.location.href = '../index.html';
+        }
+
+        // 页面加载完成后执行的初始化代码
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取省份选择框元素
+            const provinceSelect = document.getElementById('province');
+            // 获取城市选择框元素
+            const citySelect = document.getElementById('city');
+            // 获取血友病类型选择框元素
+            const hemophiliaTypeSelect = document.getElementById('hemophilia_type');
+            // 获取回收率输入框元素
+            const recoveryRateInput = document.getElementById('recovery_rate');
+            // 获取半衰期输入框元素
+            const halfLifeInput = document.getElementById('half_life');
+            // 获取回收率提示元素
+            const recoveryHint = document.getElementById('recoveryHint');
+            // 获取自动回收率标签元素
+            const autoRecoveryLabel = document.getElementById('autoRecoveryLabel');
+
+            // 省份选择变化时更新城市选项
+            provinceSelect.addEventListener('change', function() {
+                const selectedProvince = this.value;
+                // 清空城市选择框
+                citySelect.innerHTML = '<option value="">请选择城市</option>';
+                
+                if (selectedProvince && cityData[selectedProvince]) {
+                    // 遍历该省的所有城市，创建option元素
+                    cityData[selectedProvince].forEach(function(city) {
+                        const option = document.createElement('option');
+                        option.value = city;
+                        option.textContent = city;
+                        citySelect.appendChild(option);
+                    });
+                }
+            });
+
+            // 血友病类型选择变化时更新默认回收率和半衰期
+            hemophiliaTypeSelect.addEventListener('change', function() {
+                const selectedType = this.value;
+                
+                if (defaultRecoveryRates[selectedType]) {
+                    // 更新回收率提示文字
+                    const rate = defaultRecoveryRates[selectedType];
+                    const halfLife = defaultHalfLives[selectedType];
+                    recoveryHint.textContent = `${selectedType === 'A' ? '甲型' : selectedType === 'B' ? '乙型' : 'VWD型'}默认回收率 ${rate}，默认半衰期 ${halfLife}h`;
+                    
+                    // 如果回收率输入框为空，则自动填入默认值
+                    if (!recoveryRateInput.value) {
+                        recoveryRateInput.value = rate;
+                        autoRecoveryLabel.textContent = '(已自动填充默认值)';
+                    }
+                    
+                    // 如果半衰期输入框为空，则自动填入默认值
+                    if (!halfLifeInput.value) {
+                        halfLifeInput.value = halfLife;
+                    }
+                }
+            });
+
+            // 回收率输入框获得焦点时，清除自动填充标记
+            recoveryRateInput.addEventListener('focus', function() {
+                autoRecoveryLabel.textContent = '';
+            });
+
+            // 表单提交事件处理
+            document.getElementById('patientForm').addEventListener('submit', function(e) {
+                // 阻止表单默认提交行为，使用AJAX提交
+                e.preventDefault();
+                
+                // 重置所有错误提示
+                document.querySelectorAll('.error').forEach(function(error) {
+                    error.style.display = 'none';
+                });
+
+                // 获取表单数据
+                const formData = {
+                    phone: document.getElementById('phone').value.trim(),
+                    password: document.getElementById('password').value,
+                    name: document.getElementById('name').value.trim(),
+                    age: parseInt(document.getElementById('age').value),
+                    gender: document.querySelector('input[name="gender"]:checked').value,
+                    hemophilia_type: document.getElementById('hemophilia_type').value,
+                    province: document.getElementById('province').value,
+                    city: document.getElementById('city').value,
+                    half_life: document.getElementById('half_life').value ? parseFloat(document.getElementById('half_life').value) : null,
+                    recovery_rate: document.getElementById('recovery_rate').value ? parseFloat(document.getElementById('recovery_rate').value) : null,
+                    inhibitor: parseInt(document.querySelector('input[name="inhibitor"]:checked').value),
+                    baseline_activity: parseFloat(document.getElementById('baseline_activity').value),
+                    weight: parseFloat(document.getElementById('weight').value),
+                    agree_privacy: document.getElementById('agreePrivacy').checked,
+                    agree_disclaimer: document.getElementById('agreeDisclaimer').checked,
+                    agree_security: document.getElementById('agreeSecurity').checked
+                };
+
+                // 表单验证
+                let isValid = true;
+
+                // 验证手机号
+                const phoneRegex = /^1[3-9]\d{9}$/;
+                if (!phoneRegex.test(formData.phone)) {
+                    document.getElementById('phoneError').style.display = 'block';
+                    isValid = false;
+                }
+
+                // 验证密码
+                if (formData.password.length < 6) {
+                    document.getElementById('passwordError').style.display = 'block';
+                    isValid = false;
+                }
+
+                // 验证姓名
+                if (!formData.name) {
+                    document.getElementById('nameError').style.display = 'block';
+                    isValid = false;
+                }
+
+                // 验证年龄
+                if (isNaN(formData.age) || formData.age < 0 || formData.age > 120) {
+                    document.getElementById('ageError').style.display = 'block';
+                    isValid = false;
+                }
+
+                // 验证省份
+                if (!formData.province) {
+                    document.getElementById('provinceError').style.display = 'block';
+                    isValid = false;
+                }
+
+                // 验证城市
+                if (!formData.city) {
+                    document.getElementById('cityError').style.display = 'block';
+                    isValid = false;
+                }
+
+                // 验证基础活性
+                if (isNaN(formData.baseline_activity) || formData.baseline_activity < 0 || formData.baseline_activity > 100) {
+                    document.getElementById('baselineError').style.display = 'block';
+                    isValid = false;
+                }
+
+                // 验证体重
+                if (isNaN(formData.weight) || formData.weight <= 0 || formData.weight > 300) {
+                    document.getElementById('weightError').style.display = 'block';
+                    isValid = false;
+                }
+
+                // 验证隐私与声明授权
+                if (!formData.agree_privacy || !formData.agree_disclaimer || !formData.agree_security) {
+                    document.getElementById('consentError').style.display = 'block';
+                    isValid = false;
+                }
+
+                // 如果验证通过，提交表单数据
+                if (isValid) {
+                    // 显示加载状态
+                    const submitBtn = document.querySelector('.submit-btn');
+                    const originalText = submitBtn.innerHTML;
+                    submitBtn.innerHTML = '<i data-lucide="loader-2" class="lucide-spin"></i> 提交中...';
+                    submitBtn.disabled = true;
+
+                    // 发送AJAX请求到后端API
+                    fetch('../api/patient_register.php', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(formData)
+                    })
+                    .then(function(response) {
+                        return response.json();
+                    })
+                    .then(function(data) {
+                        if (data.success) {
+                            // 显示成功消息
+                            document.getElementById('successMessage').style.display = 'block';
+                            // 重置表单
+                            document.getElementById('patientForm').reset();
+                            // 清除自动填充标记
+                            autoRecoveryLabel.textContent = '';
+                            // 滚动到页面顶部显示成功消息
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                            
+                            // 3秒后隐藏成功消息
+                            setTimeout(function() {
+                                document.getElementById('successMessage').style.display = 'none';
+                            }, 5000);
+                        } else {
+                            // 显示错误信息
+                            alert('注册失败：' + (data.message || '未知错误'));
+                        }
+                    })
+                    .catch(function(error) {
+                        console.error('Error:', error);
+                        alert('提交失败，请检查网络连接或稍后重试');
+                    })
+                    .finally(function() {
+                        // 恢复按钮状态
+                        submitBtn.innerHTML = originalText;
+                        submitBtn.disabled = false;
+                    });
+                }
+            });
+        });
+    </script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

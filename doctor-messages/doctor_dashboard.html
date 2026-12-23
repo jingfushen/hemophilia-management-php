@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>医生工作台 - 血友病留言系统</title>
+    <link rel="stylesheet" href="../common/editorial-theme.css">
+    <script src="../common/auth-interceptor.js"></script>
+    <script src="../common/data-sync.js?v=20260726sync2"></script>
+    <script src="/assets/vendor/lucide/lucide.min.js"></script>
+    <script src="../common/lucide-safe.js"></script>
+    <link rel="stylesheet" id="dashboard-css">
+    <script>
+        (function() {
+            var css = document.getElementById('dashboard-css');
+            var path = window.location.pathname;
+            var base = path.substring(0, path.lastIndexOf('/') + 1);
+            css.href = base + 'css/doctor_dashboard.css';
+        })();
+    </script>
+</head>
+<body>
+    <nav class="ws-topbar">
+        <button class="ws-menu-btn" type="button" onclick="toggleSidebar(true)" aria-label="打开导航">
+            <i data-lucide="menu"></i>
+        </button>
+        <a class="ws-brand" href="../nav.html" aria-label="返回系统导航">
+            <span class="ws-brand-mark"><i data-lucide="heart-pulse"></i></span>
+            <span class="ws-brand-title">血友病留言系统</span>
+            <span class="ws-role">医生端</span>
+        </a>
+        <div class="ws-topbar-right">
+            <span class="ws-user">
+                <i data-lucide="stethoscope"></i>
+                <span id="doctor-name" class="ws-user-name">医生</span>
+                <span id="doctor-hospital" class="ws-user-sub"></span>
+            </span>
+            <button id="logout-btn" type="button" class="ws-logout"><i data-lucide="log-out"></i><span>退出</span></button>
+        </div>
+    </nav>
+
+    <div class="ws-backdrop" id="doctorSidebarBackdrop" onclick="toggleSidebar(false)"></div>
+
+    <div class="main-container ws-workspace">
+        <aside class="sidebar ws-sidebar">
+            <h2 class="ws-sidebar-heading"><i data-lucide="panels-top-left"></i>工作台</h2>
+            <nav class="sidebar-nav ws-nav">
+                <a href="#" class="nav-item active" data-page="messages">
+                    <i data-lucide="messages-square"></i>
+                    <span>留言管理</span>
+                    <span id="pending-count" class="nav-badge hidden">0</span>
+                </a>
+                <a href="#" class="nav-item" data-page="profile">
+                    <i data-lucide="circle-user-round"></i>
+                    <span>个人信息</span>
+                </a>
+            </nav>
+            <div class="sidebar-stats">
+                <h3>今日统计</h3>
+                <div class="stat-card">
+                    <p>新留言</p>
+                    <div class="value" id="stat-new">0</div>
+                </div>
+                <div class="stat-card">
+                    <p>待回复</p>
+                    <div class="value" id="stat-pending">0</div>
+                </div>
+                <div class="stat-card">
+                    <p>已回复</p>
+                    <div class="value" id="stat-replied">0</div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="content ws-main">
+            <div id="page-messages">
+                <h1 class="page-title"><i data-lucide="messages-square"></i>留言管理</h1>
+                <p class="page-subtitle">查看和回复患者留言</p>
+
+                <div class="filter-bar">
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <select id="filter-department">
+                            <option value="all">全部科室</option>
+                            <option value="血液内科">血液内科</option>
+                            <option value="关节与运动医学科">关节与运动医学科</option>
+                            <option value="康复科">康复科</option>
+                            <option value="普通外科">普通外科</option>
+                            <option value="牙科">牙科</option>
+                            <option value="心理与精神科">心理与精神科</option>
+                            <option value="神经内科或外科">神经内科或外科</option>
+                        </select>
+                        <select id="filter-antibody">
+                            <option value="all">全部抗体</option>
+                            <option value="yes">有抗体</option>
+                            <option value="no">无抗体</option>
+                        </select>
+                        <select id="filter-status">
+                            <option value="all">全部状态</option>
+                            <option value="pending">待回复</option>
+                            <option value="replied">已回复</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary proactive-open-btn" id="open-proactive-modal-btn">
+                        <i data-lucide="send"></i> 主动给患者留言
+                    </button>
+                </div>
+
+                <div id="messages-list" class="messages-list">
+                    <div class="loading-state">
+                        <i data-lucide="loader-circle" class="lucide-spin"></i>
+                        <p>加载中...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-profile" style="display: none;">
+                <h1 class="page-title"><i data-lucide="circle-user-round"></i>个人信息</h1>
+                <p class="page-subtitle">查看医生基本信息</p>
+                <div class="filter-bar">
+                    <div id="profile-info">
+                        <p style="color: var(--ed-text-3, #87867f); text-align: center;">加载中...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="reply-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i data-lucide="reply"></i>回复留言</h3>
+                <button class="close-btn" onclick="closeReplyModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="reply-original">
+                    <div class="reply-original-header">
+                        <div id="modal-tags"></div>
+                        <span class="message-time" id="modal-time"></span>
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <span id="modal-patient-info" style="color: var(--ed-text-2, #5e5d59); font-size: 14px;"></span>
+                    </div>
+                    <div id="modal-content" class="reply-original-content"></div>
+                </div>
+
+                <div id="modal-images" class="message-images" style="display: none;"></div>
+                <div id="modal-dicom" style="display: none; margin-bottom: 20px;"></div>
+
+                <div class="form-group">
+                    <label><i data-lucide="square-pen"></i>回复内容 <span style="color: var(--ed-danger, #b54a40);">*</span></label>
+                    <textarea id="reply-content" placeholder="请输入您的回复建议..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-secondary" onclick="closeReplyModal()">取消</button>
+                    <button class="btn btn-primary" id="submit-reply-btn" onclick="submitReply()">
+                        <i data-lucide="send"></i> 提交回复
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="proactive-modal" class="modal">
+        <div class="modal-content proactive-modal-content">
+            <div class="modal-header">
+                <h3><i data-lucide="send"></i>主动给患者留言</h3>
+                <button class="close-btn" onclick="closeProactiveModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="proactive-search-row">
+                    <input type="text" id="patient-search-keyword" placeholder="输入患者姓名或手机号搜索">
+                    <button class="btn btn-secondary" id="search-patient-btn">
+                        <i data-lucide="search"></i> 搜索
+                    </button>
+                </div>
+                <div id="patient-search-result" class="patient-search-result"></div>
+                <div id="selected-patient-info" class="selected-patient-info"></div>
+
+                <div class="form-group">
+                    <label><i data-lucide="square-pen"></i>留言内容 <span style="color: var(--ed-danger, #b54a40);">*</span></label>
+                    <textarea id="proactive-content" placeholder="请输入要发送给患者的留言内容"></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn btn-secondary" onclick="closeProactiveModal()">取消</button>
+                    <button class="btn btn-primary" id="submit-proactive-btn" onclick="submitProactiveMessage()">
+                        <i data-lucide="send"></i> 发送留言
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="image-viewer" class="image-viewer">
+        <button class="image-viewer-close" onclick="closeImageViewer()">&times;</button>
+        <button class="image-viewer-nav" style="left: 20px;" id="prev-image-btn" onclick="showPrevImage()">
+            <i data-lucide="chevron-left"></i>
+        </button>
+        <img id="viewer-image" src="" alt="">
+        <button class="image-viewer-nav" style="right: 20px;" id="next-image-btn" onclick="showNextImage()">
+            <i data-lucide="chevron-right"></i>
+        </button>
+    </div>
+
+    <script>
+        const API_BASE_URL = (() => {
+            const currentPath = window.location.pathname;
+            const decodedPath = decodeURIComponent(currentPath);
+            if (currentPath.includes('/doctor-messages/') || decodedPath.includes('/doctor-messages/')) {
+                return './api';
+            }
+            return '/api';
+        })();
+
+        const doctorInfo = (() => {
+            const stored = localStorage.getItem('doctorInfo') || sessionStorage.getItem('doctorInfo');
+            if (stored) {
+                try {
+                    return JSON.parse(stored);
+                } catch (e) {
+                    console.error('解析医生信息失败:', e);
+                    return null;
+                }
+            }
+            return null;
+        })();
+
+        if (!doctorInfo) {
+            window.location.href = 'doctor_login.html?redirect=' + encodeURIComponent(window.location.href);
+        } else {
+            document.getElementById('doctor-name').textContent = doctorInfo.name;
+            document.getElementById('doctor-hospital').textContent = doctorInfo.hospital;
+        }
+
+        function toggleSidebar(open) {
+            const sidebar = document.querySelector('.sidebar');
+            const backdrop = document.getElementById('doctorSidebarBackdrop');
+            if (!sidebar) return;
+            if (typeof open === 'boolean') sidebar.classList.toggle('mobile-open', open);
+            else sidebar.classList.toggle('mobile-open');
+            if (backdrop) backdrop.classList.toggle('show', sidebar.classList.contains('mobile-open'));
+        }
+
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                this.classList.add('active');
+                const page = this.dataset.page;
+                document.getElementById('page-messages').style.display = page === 'messages' ? 'block' : 'none';
+                document.getElementById('page-profile').style.display = page === 'profile' ? 'block' : 'none';
+                if (window.innerWidth <= 768) toggleSidebar(false);
+                if (page === 'messages') loadMessages();
+                else if (page === 'profile') loadProfile();
+            });
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', function() {
+            if (confirm('确定要退出登录吗？')) {
+                localStorage.removeItem('doctorInfo');
+                sessionStorage.removeItem('doctorInfo');
+                window.location.href = 'doctor_login.html';
+            }
+        });
+
+        document.getElementById('filter-department').addEventListener('change', loadMessages);
+        document.getElementById('filter-antibody').addEventListener('change', loadMessages);
+        document.getElementById('filter-status').addEventListener('change', loadMessages);
+        document.getElementById('open-proactive-modal-btn').addEventListener('click', openProactiveModal);
+        document.getElementById('search-patient-btn').addEventListener('click', searchPatients);
+        document.getElementById('patient-search-keyword').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                searchPatients();
+            }
+        });
+
+        let currentMessages = [];
+        let currentReplyMessageId = null;
+        let currentImages = [];
+        let currentImageIndex = 0;
+        let selectedPatient = null;
+
+        async function loadMessages() {
+            const messagesList = document.getElementById('messages-list');
+            const departmentFilter = document.getElementById('filter-department').value;
+            const antibodyFilter = document.getElementById('filter-antibody').value;
+            const statusFilter = document.getElementById('filter-status').value;
+
+            messagesList.innerHTML = `
+                <div class="loading-state">
+                    <i data-lucide="loader-circle" class="lucide-spin"></i>
+                    <p>加载中...</p>
+                </div>
+            `;
+
+            try {
+                const apiUrl = `${API_BASE_URL}/get_messages.php?department=${departmentFilter}&antibody=${antibodyFilter}&status=${statusFilter}`;
+                const response = await fetch(apiUrl);
+                const result = await response.json();
+
+                if (!result.success) {
+                    messagesList.innerHTML = `
+                        <div class="empty-state">
+                            <i data-lucide="circle-alert"></i>
+                            <p>加载失败：${result.message}</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const data = result.data;
+                currentMessages = data.messages;
+
+                document.getElementById('stat-new').textContent = data.statistics.today_new;
+                document.getElementById('stat-pending').textContent = data.statistics.pending;
+                document.getElementById('stat-replied').textContent = data.statistics.replied;
+
+                const pendingBadge = document.getElementById('pending-count');
+                if (data.statistics.pending > 0) {
+                    pendingBadge.textContent = data.statistics.pending;
+                    pendingBadge.classList.remove('hidden');
+                } else {
+                    pendingBadge.classList.add('hidden');
+                }
+
+                if (currentMessages.length === 0) {
+                    messagesList.innerHTML = `
+                        <div class="empty-state">
+                            <i data-lucide="inbox"></i>
+                            <p>暂无符合条件的留言</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                messagesList.innerHTML = currentMessages.map(msg => `
+                    <div class="message-card ${msg.status}">
+                        <div class="message-header">
+                            <div class="message-tags">
+                                <span class="tag ${msg.antibody === 'yes' ? 'tag-antibody-yes' : 'tag-antibody-no'}">
+                                    ${msg.antibody === 'yes' ? '有抗体' : '无抗体'}
+                                </span>
+                                <span class="tag tag-department">${msg.department}</span>
+                                ${msg.dicom_batch_id ? '<span class="tag tag-dicom"><i data-lucide="image"></i> 有影像</span>' : ''}
+                            </div>
+                            <div style="text-align: right;">
+                                <span class="tag tag-status ${msg.status === 'replied' ? 'replied' : ''}">
+                                    ${msg.status === 'pending' ? '待回复' : '已回复'}
+                                </span>
+                                <p class="message-time">${msg.created_at}</p>
+                            </div>
+                        </div>
+
+                        <div class="message-meta">
+                            <div class="message-meta-item"><span>患者：</span><span>${msg.patient_name || '匿名'}</span></div>
+                            <div class="message-meta-item"><span>年龄：</span><span>${msg.age}岁</span></div>
+                            <div class="message-meta-item"><span>地区：</span><span>${msg.province} ${msg.city}</span></div>
+                        </div>
+
+                        <div class="message-contact">
+                            <span><i data-lucide="phone"></i>${msg.phone}</span>
+                        </div>
+
+                        <div class="message-content">${msg.content}</div>
+
+                        ${msg.images && msg.images.length > 0 ? `
+                            <div class="message-images">
+                                ${msg.images.map((img, idx) => `
+                                    <img src="${escapeHtml(protectedMessageImageUrl(img))}" onclick="openImageViewer(${JSON.stringify(msg.images).replace(/"/g, '&quot;')}, ${idx})">
+                                `).join('')}
+                            </div>
+                        ` : ''}
+
+                        ${msg.dicom_batch_id ? `
+                            <div class="message-dicom">
+                                <div class="message-dicom-info">
+                                    <i data-lucide="image"></i>
+                                    <div>
+                                        <p>已上传医学影像</p>
+                                        <small>点击查看打开DICOM影像浏览器</small>
+                                    </div>
+                                </div>
+                                <button class="btn-dicom" onclick="openDicomViewer(${msg.patient_id}, '${msg.dicom_batch_id}')">
+                                    <i data-lucide="eye"></i> 查看影像
+                                </button>
+                            </div>
+                        ` : ''}
+
+                        ${msg.reply ? `
+                            <div class="message-reply">
+                                <div class="message-reply-header">
+                                    <i data-lucide="circle-check"></i>
+                                    医生 ${msg.reply.doctor_name} 已回复
+                                </div>
+                                <div class="message-reply-content">${msg.reply.content}</div>
+                            </div>
+                        ` : ''}
+
+                        ${msg.status === 'pending' ? `
+                            <div class="message-actions">
+                                <button class="btn-reply" onclick="openReplyModal(${msg.id})">
+                                    <i data-lucide="reply"></i> 回复
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('');
+
+            } catch (error) {
+                console.error('加载留言错误:', error);
+                messagesList.innerHTML = `
+                    <div class="empty-state">
+                        <i data-lucide="circle-alert"></i>
+                        <p>加载失败，请稍后重试</p>
+                    </div>
+                `;
+            }
+        }
+
+        function openDicomViewer(patientId, batchId) {
+            window.open(`../medical-imaging/index.html?patient_id=${patientId}&batch_id=${batchId}`, '_blank');
+        }
+
+        function openReplyModal(messageId) {
+            const message = currentMessages.find(m => m.id === messageId);
+            if (!message) return;
+
+            currentReplyMessageId = messageId;
+            document.getElementById('modal-tags').innerHTML = `
+                <span class="tag ${message.antibody === 'yes' ? 'tag-antibody-yes' : 'tag-antibody-no'}">${message.antibody === 'yes' ? '有抗体' : '无抗体'}</span>
+                <span class="tag tag-department">${message.department}</span>
+            `;
+            document.getElementById('modal-time').textContent = message.created_at;
+            document.getElementById('modal-patient-info').textContent = `${message.patient_name || '匿名'}，${message.age}岁，${message.province} ${message.city} | ${message.phone}`;
+            document.getElementById('modal-content').textContent = message.content;
+            document.getElementById('reply-content').value = '';
+
+            const imagesContainer = document.getElementById('modal-images');
+            if (message.images && message.images.length > 0) {
+                imagesContainer.innerHTML = message.images.map((img, idx) => `
+                    <img src="${escapeHtml(protectedMessageImageUrl(img))}" onclick="openImageViewer(${JSON.stringify(message.images).replace(/"/g, '&quot;')}, ${idx})">
+                `).join('');
+                imagesContainer.style.display = 'grid';
+            } else {
+                imagesContainer.style.display = 'none';
+            }
+
+            const dicomContainer = document.getElementById('modal-dicom');
+            if (message.dicom_batch_id) {
+                dicomContainer.innerHTML = `
+                    <div class="message-dicom">
+                        <div class="message-dicom-info">
+                            <i data-lucide="image"></i>
+                            <p>已上传医学影像</p>
+                        </div>
+                        <button class="btn-dicom" onclick="openDicomViewer(${message.patient_id}, '${message.dicom_batch_id}')">
+                            <i data-lucide="eye"></i> 查看影像
+                        </button>
+                    </div>
+                `;
+                dicomContainer.style.display = 'block';
+            } else {
+                dicomContainer.style.display = 'none';
+            }
+
+            document.getElementById('reply-modal').classList.add('show');
+        }
+
+        function closeReplyModal() {
+            document.getElementById('reply-modal').classList.remove('show');
+            currentReplyMessageId = null;
+        }
+
+        function openProactiveModal() {
+            selectedPatient = null;
+            document.getElementById('patient-search-keyword').value = '';
+            document.getElementById('patient-search-result').innerHTML = '';
+            document.getElementById('selected-patient-info').innerHTML = '';
+            document.getElementById('proactive-content').value = '';
+            document.getElementById('proactive-modal').classList.add('show');
+        }
+
+        function closeProactiveModal() {
+            document.getElementById('proactive-modal').classList.remove('show');
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function protectedMessageImageUrl(url) {
+            const raw = String(url || '');
+            if (!raw.startsWith('/uploads/messages/') && !raw.startsWith('uploads/messages/') && !raw.startsWith('/api/message_image.php')) {
+                return raw;
+            }
+            const token = localStorage.getItem('authToken') || '';
+            if (raw.startsWith('/api/message_image.php')) {
+                return raw + (token && raw.indexOf('token=') === -1 ? (raw.indexOf('?') === -1 ? '?' : '&') + 'token=' + encodeURIComponent(token) : '');
+            }
+            return '/api/message_image.php?path=' + encodeURIComponent(raw) + (token ? '&token=' + encodeURIComponent(token) : '');
+        }
+
+        async function searchPatients() {
+            const keyword = document.getElementById('patient-search-keyword').value.trim();
+            const resultBox = document.getElementById('patient-search-result');
+
+            if (!keyword) {
+                resultBox.innerHTML = '<div class="patient-search-empty">请输入姓名或手机号</div>';
+                return;
+            }
+
+            resultBox.innerHTML = '<div class="patient-search-empty"><i data-lucide="loader-circle" class="lucide-spin"></i> 搜索中...</div>';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/search_patients.php?keyword=${encodeURIComponent(keyword)}`);
+                const result = await response.json();
+
+                if (!result.success) {
+                    resultBox.innerHTML = `<div class="patient-search-empty">搜索失败：${escapeHtml(result.message || '未知错误')}</div>`;
+                    return;
+                }
+
+                const patients = (result.data && result.data.patients) ? result.data.patients : [];
+                if (patients.length === 0) {
+                    resultBox.innerHTML = '<div class="patient-search-empty">未找到匹配患者</div>';
+                    return;
+                }
+
+                resultBox.innerHTML = patients.map(patient => `
+                    <div class="patient-search-item">
+                        <div>
+                            <div class="patient-search-name">${escapeHtml(patient.name)}（ID: ${patient.id}）</div>
+                            <div class="patient-search-meta">${escapeHtml(patient.phone)} | ${patient.age}岁 | ${escapeHtml(patient.province)} ${escapeHtml(patient.city)}</div>
+                        </div>
+                        <button class="btn btn-secondary" onclick="selectPatientById('${patient.id}')">选择</button>
+                    </div>
+                `).join('');
+
+                window.__patientSearchMap = {};
+                patients.forEach(p => {
+                    window.__patientSearchMap[p.id] = p;
+                });
+            } catch (error) {
+                console.error('搜索患者错误:', error);
+                resultBox.innerHTML = '<div class="patient-search-empty">搜索失败，请稍后重试</div>';
+            }
+        }
+
+        function selectPatientById(patientId) {
+            const patient = window.__patientSearchMap ? window.__patientSearchMap[patientId] : null;
+            if (!patient) return;
+            selectedPatient = patient;
+            document.getElementById('selected-patient-info').innerHTML = `
+                <i data-lucide="user"></i>
+                已选择患者：${escapeHtml(patient.name)}（${escapeHtml(patient.phone)}）
+            `;
+        }
+
+        async function submitProactiveMessage() {
+            if (!selectedPatient || !selectedPatient.id) {
+                alert('请先搜索并选择患者');
+                return;
+            }
+
+            const content = document.getElementById('proactive-content').value.trim();
+            if (!content) {
+                alert('请输入留言内容');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submit-proactive-btn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i data-lucide="loader-circle" class="lucide-spin"></i> 发送中...';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/send_doctor_message.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        doctor_id: String(doctorInfo.id),
+                        patient_id: selectedPatient.id,
+                        content: content
+                    })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert('发送成功');
+                    closeProactiveModal();
+                    loadMessages();
+                } else {
+                    alert('发送失败：' + (result.message || '未知错误'));
+                }
+            } catch (error) {
+                console.error('主动留言错误:', error);
+                alert('发送失败，请稍后重试');
+            }
+
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i data-lucide="send"></i> 发送留言';
+        }
+
+        async function submitReply() {
+            if (!currentReplyMessageId) return;
+
+            const content = document.getElementById('reply-content').value.trim();
+            if (!content) {
+                alert('请输入回复内容');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submit-reply-btn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i data-lucide="loader-circle" class="lucide-spin"></i> 提交中...';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/reply_message.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message_id: currentReplyMessageId,
+                        doctor_id: String(doctorInfo.id),
+                        reply_content: content
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('回复成功！');
+                    closeReplyModal();
+                    loadMessages();
+                } else {
+                    alert('回复失败：' + (result.message || '未知错误'));
+                }
+            } catch (error) {
+                console.error('回复错误:', error);
+                alert('回复失败，请稍后重试');
+            }
+
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i data-lucide="send"></i> 提交回复';
+        }
+
+        async function loadProfile() {
+            const profileInfo = document.getElementById('profile-info');
+            try {
+                const response = await fetch(`${API_BASE_URL}/get_doctor_info.php?doctor_id=${doctorInfo.id}`);
+                const result = await response.json();
+
+                if (result.success && result.data) {
+                    const doctor = result.data;
+                    profileInfo.innerHTML = `
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                            <div>
+                                <label style="display: block; font-size: 14px; color: #9ca3af; margin-bottom: 6px;">姓名</label>
+                                <p style="font-size: 18px; font-weight: 500; color: #1f2937;">${doctor.name}</p>
+                            </div>
+                            <div>
+                                <label style="display: block; font-size: 14px; color: #9ca3af; margin-bottom: 6px;">手机号</label>
+                                <p style="font-size: 18px; font-weight: 500; color: #1f2937;">${doctor.phone}</p>
+                            </div>
+                            <div>
+                                <label style="display: block; font-size: 14px; color: #9ca3af; margin-bottom: 6px;">隶属医院</label>
+                                <p style="font-size: 18px; font-weight: 500; color: #1f2937;">${doctor.hospital}</p>
+                            </div>
+                            <div>
+                                <label style="display: block; font-size: 14px; color: #9ca3af; margin-bottom: 6px;">科室</label>
+                                <p style="font-size: 18px; font-weight: 500; color: #1f2937;">${doctor.department}</p>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    profileInfo.innerHTML = '<p style="color: var(--ed-text-3, #87867f); text-align: center;">加载失败</p>';
+                }
+            } catch (error) {
+                console.error('加载个人信息错误:', error);
+                profileInfo.innerHTML = '<p style="color: var(--ed-text-3, #87867f); text-align: center;">加载失败，请稍后重试</p>';
+            }
+        }
+
+        function openImageViewer(images, index) {
+            currentImages = (images || []).map(protectedMessageImageUrl);
+            currentImageIndex = index;
+            document.getElementById('viewer-image').src = currentImages[currentImageIndex];
+            document.getElementById('image-viewer').classList.add('show');
+            updateImageNav();
+        }
+
+        function closeImageViewer() {
+            document.getElementById('image-viewer').classList.remove('show');
+        }
+
+        function showPrevImage() {
+            if (currentImageIndex > 0) {
+                currentImageIndex--;
+                document.getElementById('viewer-image').src = currentImages[currentImageIndex];
+                updateImageNav();
+            }
+        }
+
+        function showNextImage() {
+            if (currentImageIndex < currentImages.length - 1) {
+                currentImageIndex++;
+                document.getElementById('viewer-image').src = currentImages[currentImageIndex];
+                updateImageNav();
+            }
+        }
+
+        function updateImageNav() {
+            document.getElementById('prev-image-btn').style.visibility = currentImageIndex === 0 ? 'hidden' : 'visible';
+            document.getElementById('next-image-btn').style.visibility = currentImageIndex === currentImages.length - 1 ? 'hidden' : 'visible';
+        }
+
+        document.getElementById('image-viewer').addEventListener('click', function(e) {
+            if (e.target === this) closeImageViewer();
+        });
+        document.getElementById('proactive-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeProactiveModal();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (!document.getElementById('image-viewer').classList.contains('show')) return;
+            if (e.key === 'Escape') closeImageViewer();
+            else if (e.key === 'ArrowLeft') showPrevImage();
+            else if (e.key === 'ArrowRight') showNextImage();
+        });
+
+        var realtimeMessageRefreshTimer = null;
+        if (window.AppDataSync) {
+            window.AppDataSync.subscribe('messages', function() {
+                clearTimeout(realtimeMessageRefreshTimer);
+                realtimeMessageRefreshTimer = setTimeout(loadMessages, 80);
+            });
+        }
+
+        loadMessages();
+    </script>
+</body>
+</html>

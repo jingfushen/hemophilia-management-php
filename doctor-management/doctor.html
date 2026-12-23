@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>医生工作站 - 血友病患者管理</title>
+    <script src="../common/auth-interceptor.js"></script>
+    <script src="/assets/vendor/lucide/lucide.min.js"></script>
+    <script src="../common/lucide-safe.js"></script>
+    <link rel="stylesheet" href="../common/editorial-theme.css">
+    <link rel="stylesheet" id="doctor-css">
+    <script>(function(){var c=document.getElementById('doctor-css'),p=window.location.pathname;c.href=p.substring(0,p.lastIndexOf('/')+1)+'css/doctor.css';})();</script>
+<style>
+@keyframes lucide-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+.lucide-spin { animation: lucide-spin 2s linear infinite; }
+</style>
+
+</head>
+<body>
+<header class="ws-topbar">
+    <button class="ws-menu-btn" type="button" onclick="toggleMobileSidebar(true)" aria-label="打开导航"><i data-lucide="menu"></i></button>
+    <a class="ws-brand" href="../nav.html" aria-label="返回系统导航">
+        <span class="ws-brand-mark"><i data-lucide="heart-pulse"></i></span>
+        <span class="ws-brand-title">血友病管理系统</span>
+        <span class="ws-role">医生工作站</span>
+    </a>
+    <div class="ws-topbar-right">
+        <span class="ws-user">
+            <i data-lucide="stethoscope"></i>
+            <span class="ws-user-name" id="topbarDoctorName">医生</span>
+            <span class="ws-user-sub" id="topbarDoctorMeta"></span>
+        </span>
+        <button class="ws-logout" type="button" onclick="logout()">
+            <i data-lucide="log-out"></i><span>退出</span>
+        </button>
+    </div>
+</header>
+<div class="ws-backdrop" id="sidebarBackdrop" onclick="toggleMobileSidebar(false)"></div>
+<div class="app-layout ws-workspace">
+    <!-- Sidebar -->
+    <aside class="sidebar ws-sidebar">
+        <h2 class="ws-sidebar-heading"><i data-lucide="stethoscope"></i>临床工作台</h2>
+        <nav class="sidebar-nav ws-nav">
+            <button class="sidebar-nav-item active" onclick="switchTab('patients')" data-tab="patients">
+                <i data-lucide="users"></i> <span>患者管理</span>
+            </button>
+            <button class="sidebar-nav-item" onclick="switchTab('records')" data-tab="records">
+                <i data-lucide="list"></i> <span>注射记录</span>
+            </button>
+            <button class="sidebar-nav-item" onclick="switchTab('messages')" data-tab="messages">
+                <i data-lucide="message-square"></i> <span>留言板</span>
+                <span class="sidebar-badge danger hidden" id="sidebar-message-badge">0</span>
+            </button>
+            <button class="sidebar-nav-item" onclick="switchTab('riskAlert')" data-tab="riskAlert">
+                <i data-lucide="bell"></i> <span>风险监测</span>
+                <span class="sidebar-badge warning hidden" id="sidebar-alert-badge">0</span>
+            </button>
+            <button class="sidebar-nav-item" onclick="switchTab('bleedingReports')" data-tab="bleedingReports">
+                <i data-lucide="file-text"></i> <span>出血报告</span>
+            </button>
+            <button class="sidebar-nav-item" onclick="switchTab('ai')" data-tab="ai">
+                <i data-lucide="bot"></i> <span>AI 助手</span>
+            </button>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content ws-main" id="mainPage">
+        <div class="page-header">
+            <h1 class="page-title">患者管理</h1>
+            <p class="page-subtitle" id="pageUpdateTime"></p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">总患者数</div>
+                <div class="stat-value" id="totalPatients">0</div>
+                <div class="stat-sub up" id="newPatientsSub"></div>
+            </div>
+            <div class="stat-card accent-blue">
+                <div class="stat-label">总注射记录</div>
+                <div class="stat-value" id="totalInjections">0</div>
+                <div class="stat-sub info">月均 -- 次</div>
+            </div>
+            <div class="stat-card accent-green">
+                <div class="stat-label">今日注射</div>
+                <div class="stat-value" id="todayInjections">0</div>
+                <div class="stat-sub info" id="todayRange"></div>
+            </div>
+            <div class="stat-card accent-amber">
+                <div class="stat-label">低活性患者</div>
+                <div class="stat-value" id="lowActivityPatients">0</div>
+                <div class="stat-sub info">&gt;14天无注射</div>
+            </div>
+            <div class="stat-card accent-red">
+                <div class="stat-label">待处理预警</div>
+                <div class="stat-value" id="openAlertsCount">0</div>
+                <div class="stat-sub" id="alertBreakdown"></div>
+            </div>
+        </div>
+
+        <!-- 患者列表 -->
+        <div class="tab-content active" id="patientsTab">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><i data-lucide="users"></i> 所有患者信息</div>
+                </div>
+                <div class="card-body">
+                    <div class="search-bar">
+                        <input type="text" id="patientSearch" placeholder="搜索患者姓名或手机号...">
+                        <select id="typeFilter">
+                            <option value="">所有类型</option>
+                            <option value="A">A型血友病</option>
+                            <option value="B">B型血友病</option>
+                            <option value="VWD">血管性血友病</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="filterPatients()">
+                            <i data-lucide="search"></i> 搜索
+                        </button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>姓名</th>
+                                <th>手机号</th>
+                                <th>性别</th>
+                                <th>年龄</th>
+                                <th>类型</th>
+                                <th>基础活性</th>
+                                <th>体重(kg)</th>
+                                <th>所在地区</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patientsTable">
+                            <tr><td colspan="10">加载中...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 注射记录 -->
+        <div class="tab-content" id="recordsTab">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><i data-lucide="list"></i> 所有注射记录</div>
+                </div>
+                <div class="card-body">
+                    <div class="search-bar">
+                        <input type="text" id="recordSearch" placeholder="搜索患者姓名...">
+                        <select id="factorFilter">
+                            <option value="">所有因子类型</option>
+                            <option value="VIII">VIII因子</option>
+                            <option value="VIII_RECOMB">VIII因子（重组）</option>
+                            <option value="IX">IX因子</option>
+                            <option value="IX_RECOMB">IX因子（重组）</option>
+                            <option value="VWF">VWF</option>
+                        </select>
+                        <input type="date" id="dateFrom" placeholder="开始日期">
+                        <input type="date" id="dateTo" placeholder="结束日期">
+                        <button class="btn btn-primary" onclick="filterRecords()">
+                            <i data-lucide="search"></i> 搜索
+                        </button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>记录ID</th>
+                                <th>患者姓名</th>
+                                <th>注射时间</th>
+                                <th>因子类型</th>
+                                <th>剂量(IU)</th>
+                                <th>注射后活性</th>
+                                <th>治疗类型</th>
+                                <th>出血部位</th>
+                                <th>备注</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordsTable">
+                            <tr><td colspan="9">加载中...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 留言板 -->
+        <div class="tab-content" id="messagesTab">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><i data-lucide="message-square"></i> 患者留言</div>
+                    <div class="filter-bar">
+                        <select id="filter-department" onchange="loadMessages()">
+                            <option value="all">全部科室</option>
+                            <option value="血液内科">血液内科</option>
+                            <option value="关节与运动医学科">关节与运动医学科</option>
+                            <option value="康复科">康复科</option>
+                            <option value="普通外科">普通外科</option>
+                            <option value="牙科">牙科</option>
+                            <option value="心理与精神科">心理与精神科</option>
+                            <option value="神经内科或外科">神经内科或外科</option>
+                        </select>
+                        <select id="filter-antibody" onchange="loadMessages()">
+                            <option value="all">全部抗体</option>
+                            <option value="yes">有抗体</option>
+                            <option value="no">无抗体</option>
+                        </select>
+                        <select id="filter-status" onchange="loadMessages()">
+                            <option value="all">全部状态</option>
+                            <option value="pending">待回复</option>
+                            <option value="replied">已回复</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="messages-list" class="messages-list">
+                        <div class="text-center p-8 text-gray-500">
+                            <i data-lucide="loader-2" class="text-4xl mb-4 lucide-spin"></i>
+                            <p>加载中...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI 助手 -->
+        <div class="tab-content" id="aiTab">
+            <div class="card" style="padding:0;overflow:hidden;">
+                <iframe id="aiFrame" src="doctor-ai-assistant.html"
+                        style="width:100%;border:none;display:block;min-height:600px;height:calc(100vh - 250px);"
+                        allow="clipboard-read; clipboard-write"
+                        loading="lazy"></iframe>
+            </div>
+        </div>
+
+        <!-- Hidden elements for JavaScript backward compatibility -->
+        <div class="tabs" style="display:none" aria-hidden="true"></div>
+        <span id="doctorName" style="display:none"></span>
+        <span id="doctorHospital" style="display:none"></span>
+        <span id="doctorDepartment" style="display:none"></span>
+        <span id="message-badge" class="hidden" style="display:none">0</span>
+        <span id="alert-badge" class="hidden" style="display:none">0</span>
+    </main>
+</div>
+
+<!-- 回复留言弹窗 -->
+<div class="reply-modal" id="replyModal">
+    <div class="reply-modal-content">
+        <div class="reply-modal-header">
+            <h3><i data-lucide="reply"></i> 回复留言</h3>
+            <button class="close-btn" onclick="closeReplyModal()">&times;</button>
+        </div>
+        <div class="reply-modal-body">
+            <div class="reply-message-info">
+                <p><strong>患者信息：</strong><span id="reply-patient-name"></span></p>
+                <p><strong>联系方式：</strong><span id="reply-patient-phone"></span></p>
+                <p><strong>留言时间：</strong><span id="reply-created-at"></span></p>
+                <div class="reply-message-content" id="reply-original-content"></div>
+            </div>
+            <div id="reply-images" class="message-images" style="display: none;"></div>
+            <div id="reply-dicom" style="display: none;"></div>
+            <div class="reply-form-group">
+                <label for="reply-content"><i data-lucide="pencil"></i> 回复内容</label>
+                <textarea id="reply-content" placeholder="请输入回复内容..."></textarea>
+            </div>
+        </div>
+        <div class="reply-modal-footer">
+            <button class="btn btn-secondary" onclick="closeReplyModal()">取消</button>
+            <button class="btn btn-primary" onclick="submitReply()"><i data-lucide="send"></i> 发送回复</button>
+        </div>
+    </div>
+</div>
+
+<!-- 患者详情弹窗 -->
+<div class="modal" id="patientModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i data-lucide="id-card"></i> 患者详细信息</h3>
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <h4><i data-lucide="user"></i> 基本信息</h4>
+            <div class="patient-detail-grid" id="patientDetailGrid">
+                <!-- 动态生成 -->
+            </div>
+
+            <h4><i data-lucide="history"></i> 最近注射记录</h4>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>注射时间</th>
+                        <th>因子类型</th>
+                        <th>剂量(IU)</th>
+                        <th>注射后活性</th>
+                        <th>治疗类型</th>
+                        <th>出血部位</th>
+                        <th>备注</th>
+                    </tr>
+                </thead>
+                <tbody id="patientRecordsTable">
+                    <!-- 动态生成 -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 图片查看器弹窗 -->
+<div class="image-viewer" id="imageViewer">
+    <button class="image-viewer-close" onclick="closeImageViewer()">&times;</button>
+    <button class="image-viewer-nav" style="left: 20px;" id="prevImageBtn" onclick="showPrevImage()">
+        <i data-lucide="chevron-left"></i>
+    </button>
+    <img id="viewerImage" src="" alt="">
+    <button class="image-viewer-nav" style="right: 20px;" id="nextImageBtn" onclick="showNextImage()">
+        <i data-lucide="chevron-right"></i>
+    </button>
+</div>
+
+<script>
+    // ============================================
+    // API 基础地址 - 自动检测当前访问方式
+    // ============================================
+    const API_BASE_URL = (() => {
+        const currentPath = window.location.pathname;
+        // 如果路径包含 '/doctor-management/'，则使用相对路径
+        if (currentPath.includes('/doctor-management/')) {
+            return './api';
+        }
+        // 否则使用绝对路径
+        return '/doctor-management/api';
+    })();
+
+
+
+
+
+
+    // ============================================
+    // 全局变量
+    // ============================================
+    let currentDoctor = null;
+    let patientsData = [];
+    let recordsData = [];
+    let riskAutomationTimer = null;
+
+    function initSurgeryModule() {
+        const tabs = document.querySelector('.tabs');
+        if (tabs && !document.getElementById('surgeryTabBtn')) {
+            const btn = document.createElement('button');
+            btn.className = 'tab';
+            btn.id = 'surgeryTabBtn';
+            btn.innerHTML = '<i data-lucide="activity"></i> 手术监测';
+            btn.onclick = () => switchTab('surgery');
+            tabs.appendChild(btn);
+        }
+        if (!document.getElementById('surgeryTab')) {
+            const wrapper = document.getElementById('mainPage');
+            if (!wrapper) return;
+            const tab = document.createElement('div');
+            tab.className = 'tab-content';
+            tab.id = 'surgeryTab';
+            tab.innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i data-lucide="activity"></i> 手术监测系统</div>
+                    </div>
+                    <div class="card-body">
+                        <div style="margin-bottom:16px;padding:12px 16px;background:rgba(165,101,36,.13);border-radius:8px;border-left:4px solid #a56524;color:#a56524;font-size:14px;">
+                            <strong>手术监测说明：</strong>患者提交手术记录后自动纳入14日高风险监测期，超出监测时间的可手动或自动关闭。系统会自动检测该期间的出血事件和不良事件并即时上报至留言板。
+                        </div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin:18px 0 10px;">
+                            <h4 style="margin:0;">手术监测列表</h4>
+                            <div style="display:flex;gap:8px;">
+                                <button onclick="loadSurgeryMonitoring(true)" style="padding:6px 14px;font-size:12px;border-radius:6px;border:1px solid #cfc6b9;background:#fff;cursor:pointer;color:#2f2d29;" title="显示含已关闭的所有记录">
+                                    <i data-lucide="list"></i> 全部记录
+                                </button>
+                                <button onclick="loadSurgeryMonitoring(false)" style="padding:6px 14px;font-size:12px;border-radius:6px;border:1px solid #cfc6b9;background:#fff;cursor:pointer;color:#2f2d29;" title="仅显示活跃监测">
+                                    <i data-lucide="filter"></i> 仅活跃
+                                </button>
+                                <button onclick="autoCloseExpiredSurgery()" id="btnAutoCloseExpired" style="padding:6px 14px;font-size:12px;border-radius:6px;border:1px solid #a56524;background:#fbf4e8;cursor:pointer;color:#8c541d;font-weight:600;" title="自动关闭所有超出监测时间的记录">
+                                    <i data-lucide="clock"></i> 一键关闭超期
+                                </button>
+                            </div>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>创建时间</th>
+                                    <th>患者姓名</th>
+                                    <th>手机号</th>
+                                    <th>手术日期</th>
+                                    <th>医院</th>
+                                    <th>手术名称</th>
+                                    <th>主刀医生</th>
+                                    <th>疼痛</th>
+                                    <th>高风险截止</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                        </thead>
+                        <tbody id="surgeryMonitorTable">
+                            <tr><td colspan="11">加载中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            wrapper.appendChild(tab);
+        }
+    }
+
+    function initTargetJointModule() {
+        const tabs = document.querySelector('.tabs');
+        if (tabs && !document.getElementById('targetJointTabBtn')) {
+            const btn = document.createElement('button');
+            btn.className = 'tab';
+            btn.id = 'targetJointTabBtn';
+            btn.innerHTML = '<i data-lucide="bone"></i> 靶关节管理';
+            btn.onclick = () => switchTab('targetJoint');
+            tabs.appendChild(btn);
+        }
+        if (!document.getElementById('targetJointTab')) {
+            const wrapper = document.getElementById('mainPage');
+            if (!wrapper) return;
+            const tab = document.createElement('div');
+            tab.className = 'tab-content';
+            tab.id = 'targetJointTab';
+            tab.innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i data-lucide="bone"></i> 靶关节/假瘤管理</div>
+                    </div>
+                    <div class="card-body">
+                        <div style="margin-bottom:16px;padding:12px 16px;background:rgba(181,74,64,.12);border-radius:8px;border-left:4px solid #b54a40;color:#b54a40;font-size:14px;">
+                            <strong>靶关节定义：</strong>过去半年内发生过3次及以上出血的关节或部位。系统自动根据出血频率评估靶关节风险，必要时通知患者进行复查。
+                        </div>
+                        <h4 style="margin:18px 0 10px;">靶关节/假瘤记录</h4>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>患者</th>
+                                    <th>靶关节部位</th>
+                                    <th>半年出血次数</th>
+                                    <th>假瘤</th>
+                                    <th>备注</th>
+                                </tr>
+                            </thead>
+                            <tbody id="targetJointTable">
+                                <tr><td colspan="4">加载中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            wrapper.appendChild(tab);
+        }
+    }
+
+    function initRiskAlertModule() {
+        const tabs = document.querySelector('.tabs');
+        if (!document.getElementById('riskAlertTab')) {
+            const wrapper = document.getElementById('mainPage');
+            if (!wrapper) return;
+            const tab = document.createElement('div');
+            tab.className = 'tab-content';
+            tab.id = 'riskAlertTab';
+            tab.innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i data-lucide="bell"></i> 风险预警中心</div>
+                        <div class="filter-bar" style="display:flex;gap:8px;align-items:center;">
+                            <select id="alert-filter-type" onchange="loadRiskAlerts()">
+                                <option value="">全部类型</option>
+                                <option value="bleeding_event">出血事件</option>
+                                <option value="bleeding_treatment">出血后治疗</option>
+                                <option value="surgery_risk_monitor">手术监测</option>
+                                <option value="adverse_event">不良事件</option>
+                                <option value="emergency_event">紧急事件</option>
+                                <option value="suspected_inhibitor_risk">疑似抑制物</option>
+                                <option value="target_joint_risk">疑似靶关节</option>
+                            </select>
+                            <select id="alert-filter-level" onchange="loadRiskAlerts()">
+                                <option value="">全部级别</option>
+                                <option value="critical">紧急</option>
+                                <option value="high">高</option>
+                                <option value="medium">中</option>
+                                <option value="low">低</option>
+                            </select>
+                            <select id="alert-filter-status" onchange="loadRiskAlerts()">
+                                <option value="open">待处理</option>
+                                <option value="closed">已关闭</option>
+                                <option value="">全部</option>
+                            </select>
+                            <button class="btn btn-search" onclick="loadRiskAlerts()" style="padding:6px 14px;font-size:13px;">
+                                <i data-lucide="search"></i> 刷新
+                            </button>
+                            <button class="btn btn-search" onclick="closeAllVisibleAlerts()" style="padding:6px 14px;font-size:13px;background:#ad5034;">
+                                <i data-lucide="check-check"></i> 批量关闭
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="alertStatsPanel" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;"></div>
+                        <div id="riskAlertsList"></div>
+                    </div>
+                </div>
+            `;
+            wrapper.appendChild(tab);
+        }
+    }
+
+    // ============================================
+    // 出血事件报告模块初始化
+    // ============================================
+    function initBleedingReportsModule() {
+        const wrapper = document.getElementById('mainPage');
+        if (!wrapper || document.getElementById('bleedingReportsTab')) return;
+        const tab = document.createElement('div');
+        tab.className = 'tab-content';
+        tab.id = 'bleedingReportsTab';
+        tab.innerHTML = `
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><i data-lucide="file-text"></i> 低风险出血事件报告</div>
+                    <div class="filter-bar" style="display:flex;gap:8px;align-items:center;">
+                        <input type="text" id="br-search-patient" placeholder="搜索患者姓名或手机号..." style="padding:6px 12px;border:1px solid #cfc6b9;border-radius:6px;font-size:13px;width:180px;">
+                        <select id="br-filter-type" onchange="loadBleedingReports()">
+                            <option value="">全部类型</option>
+                            <option value="low_risk_bleeding">低风险出血</option>
+                            <option value="auto_detected">自动检出</option>
+                        </select>
+                        <button class="btn btn-search" onclick="loadBleedingReports()" style="padding:6px 14px;font-size:13px;">
+                            <i data-lucide="search"></i> 搜索
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="bleedingReportsList"></div>
+                    <div id="bleedingReportsPagination" style="display:flex;justify-content:center;gap:6px;margin-top:16px;"></div>
+                </div>
+            </div>
+        `;
+        wrapper.appendChild(tab);
+    }
+
+    // ============================================
+    // 加载出血事件报告列表
+    // ============================================
+    let brCurrentPage = 1;
+    async function loadBleedingReports(page) {
+        if (page) brCurrentPage = page;
+        const container = document.getElementById('bleedingReportsList');
+        if (!container) return;
+        container.innerHTML = '<div style="text-align:center;padding:40px;color:#87867f;"><i data-lucide="loader-2" class="lucide-spin"></i> 加载中...</div>';
+
+        const patientSearch = document.getElementById('br-search-patient')?.value || '';
+        const reportType = document.getElementById('br-filter-type')?.value || '';
+        const params = new URLSearchParams({ page: brCurrentPage, page_size: 15 });
+        if (patientSearch) params.set('keyword', patientSearch);
+        if (reportType) params.set('report_type', reportType);
+
+        try {
+            const res = await fetch(`${API_BASE_URL}/bleeding_report.php?action=list&${params}`);
+            const result = await res.json();
+            if (!result.success) {
+                container.innerHTML = '<div style="text-align:center;padding:40px;color:#b54a40;">加载失败：' + escapeHtml(result.message) + '</div>';
+                return;
+            }
+            const reports = result.data.list || [];
+            const total = result.data.total || 0;
+
+            if (reports.length === 0) {
+                container.innerHTML = '<div style="text-align:center;padding:40px;color:#87867f;"><i data-lucide="folder-open" style="font-size:32px;display:block;margin-bottom:8px;"></i>暂无出血事件报告</div>';
+                document.getElementById('bleedingReportsPagination').innerHTML = '';
+                return;
+            }
+
+            let html = '<table class="data-table"><thead><tr>'
+                + '<th>报告ID</th><th>患者姓名</th><th>年龄</th><th>血友病类型</th>'
+                + '<th>出血部位</th><th>因子类型</th><th>剂量</th><th>注射后活性</th>'
+                + '<th>报告类型</th><th>生成时间</th><th>操作</th>'
+                + '</tr></thead><tbody>';
+
+            reports.forEach(r => {
+                const typeBadge = r.report_type === 'auto_detected' ? 'badge-orange' : 'badge-blue';
+                const typeLabel = r.report_type === 'auto_detected' ? '自动检出' : '低风险出血';
+                const site = (r.bleeding_side ? escapeHtml(r.bleeding_side) : '') + escapeHtml(r.bleeding_site || '--');
+                html += '<tr>'
+                    + '<td>BR-' + escapeHtml(r.id) + '</td>'
+                    + '<td><strong>' + escapeHtml(r.patient_name) + '</strong></td>'
+                    + '<td>' + escapeHtml(r.age) + '</td>'
+                    + '<td>' + escapeHtml(r.hemophilia_type) + '型</td>'
+                    + '<td>' + site + '</td>'
+                    + '<td>' + escapeHtml(r.factor_type || '--') + '</td>'
+                    + '<td>' + escapeHtml(r.injection_dosage || '--') + ' IU</td>'
+                    + '<td>' + escapeHtml(r.post_injection_activity || '--') + '%</td>'
+                    + '<td><span class="badge ' + typeBadge + '">' + typeLabel + '</span></td>'
+                    + '<td>' + escapeHtml(r.created_at) + '</td>'
+                    + '<td><button class="btn btn-info" style="padding:4px 12px;font-size:12px;" onclick="viewBleedingReport(' + r.id + ')"><i data-lucide="external-link"></i> 查看</button></td>'
+                    + '</tr>';
+            });
+            html += '</tbody></table>';
+            container.innerHTML = html;
+
+            // 渲染分页
+            const totalPages = Math.ceil(total / 15);
+            const pagEl = document.getElementById('bleedingReportsPagination');
+            if (totalPages <= 1) { pagEl.innerHTML = ''; return; }
+            let pagHtml = '';
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === brCurrentPage) {
+                    pagHtml += '<button class="btn" style="padding:4px 12px;font-size:13px;background:#5d6f7e;color:#fff;border-radius:6px;">' + i + '</button>';
+                } else {
+                    pagHtml += '<button class="btn" style="padding:4px 12px;font-size:13px;background:#f1ece2;border-radius:6px;" onclick="loadBleedingReports(' + i + ')">' + i + '</button>';
+                }
+            }
+            pagEl.innerHTML = pagHtml;
+
+        } catch (e) {
+            container.innerHTML = '<div style="text-align:center;padding:40px;color:#b54a40;">请求失败，请稍后重试</div>';
+        }
+    }
+
+    // 查看报告（新窗口打开HTML）
+    async function viewBleedingReport(reportId) {
+        try {
+            const res = await fetch(`${API_BASE_URL}/bleeding_report.php?action=view&id=${reportId}`);
+            const result = await res.json();
+            if (result.success && result.data && result.data.report_link) {
+                window.open(protectedReportUrl(result.data.report_link), '_blank');
+            } else {
+                alert('获取报告失败：' + (result.message || '未知错误'));
+            }
+        } catch (e) {
+            alert('请求失败，请稍后重试');
+        }
+    }
+
+    // ============================================
+    // 页面加载时检查登录状态
+    // ============================================
+    window.onload = function() {
+        const savedDoctor = localStorage.getItem('doctorInfo');
+        if (savedDoctor) {
+            try {
+                currentDoctor = JSON.parse(savedDoctor);
+                showMainPage();
+            } catch (e) {
+                localStorage.removeItem('doctorInfo');
+                redirectToLogin();
+            }
+        } else {
+            redirectToLogin();
+        }
+    };
+
+    // 跳转到统一医生登录页
+    function redirectToLogin() {
+        window.location.href = '../doctor-messages/doctor_login.html?redirect=' + encodeURIComponent(window.location.href);
+    }
+
+    // ============================================
+    // 显示主页面
+    // ============================================
+    async function showMainPage() {
+        document.getElementById('doctorName').textContent = currentDoctor.name;
+        document.getElementById('doctorHospital').textContent = currentDoctor.hospital;
+        document.getElementById('doctorDepartment').textContent = currentDoctor.department;
+        initSurgeryModule();
+        initTargetJointModule();
+        initRiskAlertModule();
+        initBleedingReportsModule();
+
+        await Promise.all([
+            loadDashboardData(),
+            loadPatients(),
+            loadRecords(),
+            loadMessages(),
+            loadRiskAlertDashboard()
+        ]);
+
+        runRiskAutomationInBackground();
+        if (riskAutomationTimer) clearInterval(riskAutomationTimer);
+        riskAutomationTimer = setInterval(runRiskAutomationInBackground, 180000);
+
+        // AI 助手 iframe 高度自适应
+        resizeAiFrame();
+        window.addEventListener('resize', resizeAiFrame);
+
+        // 通过 hash 自动跳转到对应标签页
+        const hash = window.location.hash.replace('#', '');
+        if (hash && ['surgery', 'targetJoint', 'riskAlert', 'bleedingReports', 'ai'].includes(hash)) {
+            switchTab(hash);
+        }
+    }
+
+    // ============================================
+    // 退出登录
+    // ============================================
+    function logout() {
+        currentDoctor = null;
+        localStorage.removeItem('doctorInfo');
+        sessionStorage.removeItem('doctorInfo');
+        window.location.href = '../doctor-messages/doctor_login.html?redirect=' + encodeURIComponent(window.location.href);
+    }
+
+    // ============================================
+    // 加载仪表板数据
+    // ============================================
+    async function loadDashboardData() {
+        try {
+            // 获取患者统计
+            const patientStatsRes = await fetch(`${API_BASE_URL}/patients.php?action=stats`);
+            const patientStats = await patientStatsRes.json();
+
+            if (patientStats.success) {
+                document.getElementById('totalPatients').textContent = patientStats.data.totalPatients;
+                document.getElementById('lowActivityPatients').textContent = patientStats.data.lowActivityPatients;
+            }
+
+            // 获取注射记录统计
+            const recordStatsRes = await fetch(`${API_BASE_URL}/records.php?action=stats`);
+            const recordStats = await recordStatsRes.json();
+
+            if (recordStats.success) {
+                document.getElementById('totalInjections').textContent = recordStats.data.totalRecords;
+                document.getElementById('todayInjections').textContent = recordStats.data.todayRecords;
+            }
+        } catch (error) {
+            console.error('加载仪表板数据失败:', error);
+        }
+    }
+
+    // ============================================
+    // 加载患者列表
+    // ============================================
+    async function loadPatients() {
+        try {
+            const response = await fetch(`${API_BASE_URL}/patients.php?action=list&all=1`);
+            const result = await response.json();
+
+            if (result.success) {
+                patientsData = result.data.list;
+                renderPatientsTable(patientsData);
+            } else {
+                document.getElementById('patientsTable').innerHTML =
+                    '<tr><td colspan="10">加载失败</td></tr>';
+            }
+        } catch (error) {
+            console.error('加载患者列表失败:', error);
+            document.getElementById('patientsTable').innerHTML =
+                '<tr><td colspan="10">加载失败</td></tr>';
+        }
+    }
+
+    // ============================================
+    // 加载注射记录
+    // ============================================
+    async function loadRecords() {
+        try {
+            const response = await fetch(`${API_BASE_URL}/records.php?action=list&all=1`);
+            const result = await response.json();
+
+            if (result.success) {
+                recordsData = result.data.list;
+                renderRecordsTable(recordsData);
+            } else {
+                document.getElementById('recordsTable').innerHTML =
+                    '<tr><td colspan="8">加载失败</td></tr>';
+            }
+        } catch (error) {
+            console.error('加载注射记录失败:', error);
+            document.getElementById('recordsTable').innerHTML =
+                '<tr><td colspan="8">加载失败</td></tr>';
+        }
+    }
+
+    // ============================================
+    // 标签页切换
+    // ============================================
+    function resizeAiFrame() {
+        var frame = document.getElementById('aiFrame');
+        if (frame) {
+            frame.style.height = Math.max(600, window.innerHeight - 260) + 'px';
+        }
+    }
+
+    function toggleMobileSidebar(open) {
+        const sidebar = document.querySelector('.sidebar');
+        const backdrop = document.getElementById('sidebarBackdrop');
+        if (!sidebar) return;
+        if (typeof open === 'boolean') sidebar.classList.toggle('mobile-open', open);
+        else sidebar.classList.toggle('mobile-open');
+        if (backdrop) backdrop.classList.toggle('show', sidebar.classList.contains('mobile-open'));
+    }
+    document.querySelectorAll('.sidebar-nav-item').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            if (window.innerWidth <= 768) toggleMobileSidebar(false);
+        });
+    });
+
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+        const activeEvent = (typeof event !== 'undefined') ? event : null;
+        const activeTabBtn = activeEvent && activeEvent.target ? activeEvent.target.closest('.tab') : null;
+        if (activeTabBtn) activeTabBtn.classList.add('active');
+        else {
+            const fallback = document.querySelector(`.tab[onclick="switchTab('${tabName}')"]`);
+            if (fallback) fallback.classList.add('active');
+        }
+        const tabEl = document.getElementById(tabName + 'Tab');
+        if (tabEl) tabEl.classList.add('active');
+
+        if (tabName === 'messages') {
+            loadMessages();
+        } else if (tabName === 'surgery') {
+            loadSurgeryMonitoring();
+        } else if (tabName === 'targetJoint') {
+            loadTargetJointRecords();
+        } else if (tabName === 'riskAlert') {
+            loadRiskAlerts();
+        } else if (tabName === 'bleedingReports') {
+            loadBleedingReports();
+        } else if (tabName === 'ai') {
+            resizeAiFrame();
+        }
+    }
+
+    // ============================================
+    // 渲染患者表格
+    // ============================================
+    function renderPatientsTable(patients) {
+        const tbody = document.getElementById('patientsTable');
+        tbody.innerHTML = '';
+
+        if (patients.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="10">暂无患者数据</td></tr>';
+            return;
+        }
+
+        patients.forEach(patient => {
+            const row = document.createElement('tr');
+            const typeBadge = patient.hemophilia_type === 'A' ? 'badge-blue' :
+                             patient.hemophilia_type === 'B' ? 'badge-green' : 'badge-orange';
+            const genderText = patient.gender === 'male' ? '男' : '女';
+            const inhibitorBadge = patient.inhibitor ? '<span class="badge badge-red">有抑制物</span>' : '';
+
+            row.innerHTML = `
+                <td>${escapeHtml(patient.id)}</td>
+                <td><strong>${escapeHtml(patient.name)}</strong></td>
+                <td>${escapeHtml(patient.phone)}</td>
+                <td>${genderText}</td>
+                <td>${escapeHtml(patient.age)}岁</td>
+                <td><span class="badge ${typeBadge}">${escapeHtml(patient.hemophilia_type)}型</span> ${inhibitorBadge}</td>
+                <td>${escapeHtml(patient.baseline_activity)}%</td>
+                <td>${escapeHtml(patient.weight)}</td>
+                <td>${escapeHtml(patient.province)} ${escapeHtml(patient.city)}</td>
+                <td>
+                    <button class="btn btn-info" onclick="viewPatientDetail('${escapeHtml(patient.id)}')">
+                        <i data-lucide="eye"></i> 详情
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    // ============================================
+    // 渲染注射记录表格
+    // ============================================
+    function renderRecordsTable(records) {
+        const tbody = document.getElementById('recordsTable');
+        tbody.innerHTML = '';
+
+        if (records.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="9">暂无注射记录</td></tr>';
+            return;
+        }
+
+        records.forEach(record => {
+            const row = document.createElement('tr');
+            let badgeClass = 'badge-blue';
+            let factorLabel = record.factor_type;
+            if (record.factor_type === 'VIII' || record.factor_type === 'VIII_RECOMB') {
+                badgeClass = record.factor_type === 'VIII_RECOMB' ? 'badge-purple' : 'badge-blue';
+                factorLabel = record.factor_type === 'VIII_RECOMB' ? 'VIII(重组)' : 'VIII';
+            } else if (record.factor_type === 'IX' || record.factor_type === 'IX_RECOMB') {
+                badgeClass = record.factor_type === 'IX_RECOMB' ? 'badge-purple' : 'badge-green';
+                factorLabel = record.factor_type === 'IX_RECOMB' ? 'IX(重组)' : 'IX';
+            } else if (record.factor_type === 'VWF') {
+                badgeClass = 'badge-orange';
+            }
+            let bleedingInfo = '--';
+            if (record.bleeding_site) {
+                bleedingInfo = escapeHtml(record.bleeding_site);
+                if (record.bleeding_side) bleedingInfo = escapeHtml(record.bleeding_side) + bleedingInfo;
+            } else if (record.injection_site !== '出血后治疗') {
+                bleedingInfo = '--';
+            }
+            row.innerHTML = `
+                <td>${escapeHtml(record.id)}</td>
+                <td><strong>${escapeHtml(record.patient_name)}</strong></td>
+                <td>${escapeHtml(record.injection_time)}</td>
+                <td><span class="badge ${badgeClass}">${escapeHtml(factorLabel)}因子</span></td>
+                <td>${parseFloat(record.injection_dosage || 0).toLocaleString()} IU</td>
+                <td>${escapeHtml(record.post_injection_activity || '--')}%</td>
+                <td>${escapeHtml(record.injection_site) || '--'}</td>
+                <td>${bleedingInfo}</td>
+                <td>${escapeHtml(record.notes) || '--'}</td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    // ============================================
+    // 筛选患者
+    // ============================================
+    async function filterPatients() {
+        const searchText = document.getElementById('patientSearch').value;
+        const typeFilter = document.getElementById('typeFilter').value;
+
+        try {
+            const params = new URLSearchParams();
+            if (searchText) params.append('keyword', searchText);
+            if (typeFilter) params.append('type', typeFilter);
+
+            const response = await fetch(`${API_BASE_URL}/patients.php?action=search&${params}`);
+            const result = await response.json();
+
+            if (result.success) {
+                renderPatientsTable(result.data);
+            }
+        } catch (error) {
+            console.error('搜索患者失败:', error);
+        }
+    }
+
+    // ============================================
+    // 筛选注射记录
+    // ============================================
+    async function filterRecords() {
+        const searchText = document.getElementById('recordSearch').value;
+        const factorFilter = document.getElementById('factorFilter').value;
+        const dateFrom = document.getElementById('dateFrom').value;
+        const dateTo = document.getElementById('dateTo').value;
+
+        try {
+            const params = new URLSearchParams();
+            if (searchText) params.append('patientName', searchText);
+            if (factorFilter) params.append('factorType', factorFilter);
+            if (dateFrom) params.append('dateFrom', dateFrom);
+            if (dateTo) params.append('dateTo', dateTo);
+            params.append('all', '1');
+
+            const response = await fetch(`${API_BASE_URL}/records.php?action=list&${params}`);
+            const result = await response.json();
+
+            if (result.success) {
+                renderRecordsTable(result.data.list);
+            }
+        } catch (error) {
+            console.error('搜索注射记录失败:', error);
+        }
+    }
+
+    // ============================================
+    // 查看患者详情
+    // ============================================
+    async function viewPatientDetail(patientId) {
+        try {
+            // 获取患者详情
+            const patientRes = await fetch(`${API_BASE_URL}/patients.php?action=detail&id=${patientId}`);
+            const patientResult = await patientRes.json();
+
+            if (!patientResult.success) {
+                alert('获取患者详情失败');
+                return;
+            }
+
+            const patient = patientResult.data;
+
+            // 填充患者详情
+            const detailGrid = document.getElementById('patientDetailGrid');
+            const genderText = patient.gender === 'male' ? '男' : '女';
+            detailGrid.innerHTML = `
+                <div class="detail-item">
+                    <div class="detail-label">患者姓名</div>
+                    <div class="detail-value">${patient.name}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">手机号</div>
+                    <div class="detail-value">${patient.phone}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">性别</div>
+                    <div class="detail-value">${genderText}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">年龄</div>
+                    <div class="detail-value">${patient.age}岁</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">血友病类型</div>
+                    <div class="detail-value">${patient.hemophilia_type}型</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">基础活性</div>
+                    <div class="detail-value">${patient.baseline_activity}%</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">药物半衰期</div>
+                    <div class="detail-value">${patient.half_life || '--'}小时</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">回收率</div>
+                    <div class="detail-value">${patient.recovery_rate || '--'}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">体重</div>
+                    <div class="detail-value">${patient.weight}kg</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">抑制物</div>
+                    <div class="detail-value">${patient.inhibitor ? '阳性' : '阴性'}</div>
+                </div>
+            `;
+
+            // 获取该患者的靶关节记录（标签化展示）
+            try {
+                const tjRes = await fetch(`${API_BASE_URL}/risk_monitoring.php?action=list_target_joint&patient_id=${patientId}&all=1`);
+                const tjResult = await tjRes.json();
+                if (tjResult.success && Array.isArray(tjResult.data) && tjResult.data.length > 0) {
+                    const tagStyle = 'display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;margin:2px 4px 2px 0;';
+                    const tagColors = [
+                        'background:rgba(181,74,64,.12);color:#b54a40;',
+                        'background:rgba(201,100,66,.12);color:#ad5034;',
+                        'background:rgba(61,116,91,.12);color:#3d745b;',
+                        'background:rgba(165,101,36,.13);color:#a56524;',
+                        'background:rgba(122,90,115,.12);color:#7a5a73;',
+                    ];
+                    const sitesHtml = tjResult.data.map((j, i) => {
+                        const bg = tagColors[i % tagColors.length];
+                        const pseudo = j.is_pseudotumor == 1 ? ' <i data-lucide="biohazard" style="color:#7a5a73;font-size:9px;"></i>' : '';
+                        return `<span style="${tagStyle}${bg}">${j.site_name || '--'}${pseudo}</span>`;
+                    }).join('');
+                    detailGrid.innerHTML += `
+                        <div class="detail-item" style="grid-column:1/-1;">
+                            <div class="detail-label">靶关节部位 (${tjResult.data.length})</div>
+                            <div class="detail-value">${sitesHtml}</div>
+                        </div>
+                    `;
+                }
+            } catch (_) {}
+
+            const recordsRes = await fetch(`${API_BASE_URL}/records.php?action=patient&patientId=${patientId}`);
+            const recordsResult = await recordsRes.json();
+
+            const recordsTbody = document.getElementById('patientRecordsTable');
+
+            if (!recordsResult.success || recordsResult.data.length === 0) {
+                recordsTbody.innerHTML = '<tr><td colspan="7">暂无注射记录</td></tr>';
+            } else {
+                recordsTbody.innerHTML = recordsResult.data.map(r => {
+                    let badgeClass = 'badge-blue';
+                    let factorLabel = r.factor_type;
+                    if (r.factor_type === 'VIII' || r.factor_type === 'VIII_RECOMB') {
+                        badgeClass = r.factor_type === 'VIII_RECOMB' ? 'badge-purple' : 'badge-blue';
+                        factorLabel = r.factor_type === 'VIII_RECOMB' ? 'VIII(重组)' : 'VIII';
+                    } else if (r.factor_type === 'IX' || r.factor_type === 'IX_RECOMB') {
+                        badgeClass = r.factor_type === 'IX_RECOMB' ? 'badge-purple' : 'badge-green';
+                        factorLabel = r.factor_type === 'IX_RECOMB' ? 'IX(重组)' : 'IX';
+                    } else if (r.factor_type === 'VWF') {
+                        badgeClass = 'badge-orange';
+                    }
+                    let bleedingInfo = '--';
+                    if (r.bleeding_site) {
+                        bleedingInfo = r.bleeding_site;
+                        if (r.bleeding_side) bleedingInfo = r.bleeding_side + bleedingInfo;
+                    } else if (r.injection_site !== '出血后治疗') {
+                        bleedingInfo = '--';
+                    }
+                    return `
+                        <tr>
+                            <td>${r.injection_time}</td>
+                            <td><span class="badge ${badgeClass}">${factorLabel}因子</span></td>
+                            <td>${parseFloat(r.injection_dosage || 0).toLocaleString()} IU</td>
+                            <td>${r.post_injection_activity || '--'}%</td>
+                            <td>${r.injection_site || '--'}</td>
+                            <td>${bleedingInfo}</td>
+                            <td>${r.notes || '--'}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('patientModal').style.display = 'flex';
+        } catch (error) {
+            console.error('获取患者详情失败:', error);
+            alert('获取患者详情失败');
+        }
+    }
+
+    // ============================================
+    // 关闭弹窗
+    // ============================================
+    function closeModal() {
+        document.getElementById('patientModal').style.display = 'none';
+    }
+
+    // ============================================
+    // 点击弹窗外部关闭
+    // ============================================
+    document.getElementById('patientModal').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+
+    // ============================================
+    // 监听回车键搜索
+    // ============================================
+    document.getElementById('patientSearch')?.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') filterPatients();
+    });
+    document.getElementById('recordSearch')?.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') filterRecords();
+    });
+
+    // ============================================
+    // 留言板功能
+    // ============================================
+    let currentMessages = [];
+
+    async function loadMessages() {
+        const messagesList = document.getElementById('messages-list');
+        const departmentFilter = document.getElementById('filter-department')?.value || 'all';
+        const antibodyFilter = document.getElementById('filter-antibody')?.value || 'all';
+        const statusFilter = document.getElementById('filter-status')?.value || 'all';
+
+        messagesList.innerHTML = `
+            <div class="text-center p-8 text-gray-500">
+                <i data-lucide="loader-2" class="text-4xl mb-4 lucide-spin"></i>
+                <p>加载中...</p>
+            </div>
+        `;
+
+        try {
+            const messagesApiUrl = `../doctor-messages/api/get_messages.php?department=${departmentFilter}&antibody=${antibodyFilter}&status=${statusFilter}`;
+            const response = await fetch(messagesApiUrl);
+            const result = await response.json();
+
+            if (!result.success) {
+                messagesList.innerHTML = `
+                    <div class="text-center p-8 text-gray-500">
+                        <i data-lucide="alert-circle" class="text-4xl text-red-300 mb-4"></i>
+                        <p>加载失败：${result.message}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const data = result.data;
+            currentMessages = data.messages;
+
+            const pendingCount = data.statistics.pending;
+            const badge = document.getElementById('message-badge');
+            if (badge) {
+                if (pendingCount > 0) {
+                    badge.textContent = pendingCount;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+
+            if (currentMessages.length === 0) {
+                messagesList.innerHTML = `
+                    <div class="text-center p-8 text-gray-500">
+                        <i data-lucide="inbox" class="text-6xl text-gray-300 mb-4"></i>
+                        <p>暂无留言</p>
+                    </div>
+                `;
+                return;
+            }
+
+            messagesList.innerHTML = currentMessages.map(message => `
+                <div class="message-card ${message.status === 'pending' ? 'pending' : 'replied'}">
+                    <div class="message-header">
+                        <div class="message-tags">
+                            <span class="message-tag ${message.antibody === 'yes' ? 'antibody-yes' : 'antibody-no'}">
+                                ${message.antibody === 'yes' ? '有抗体' : '无抗体'}
+                            </span>
+                            <span class="message-tag department">${message.department}</span>
+                            <span class="message-tag ${message.status === 'pending' ? 'status-pending' : 'status-replied'}">
+                                ${message.status === 'pending' ? '待回复' : '已回复'}
+                            </span>
+                        </div>
+                        <small class="text-gray-400">${message.created_at}</small>
+                    </div>
+                    <div class="message-meta">
+                        <div class="message-meta-item">
+                            <span>患者：</span>${message.patient_name || '匿名'}
+                        </div>
+                        <div class="message-meta-item">
+                            <span>年龄：</span>${message.age}岁
+                        </div>
+                        <div class="message-meta-item">
+                            <span>地区：</span>${message.province} ${message.city}
+                        </div>
+                        <div class="message-meta-item">
+                            <i data-lucide="phone"></i> ${message.phone}
+                        </div>
+                    </div>
+                    <div class="message-content">
+                        ${escapeHtml(message.content)}
+                    </div>
+                    ${message.images && message.images.length > 0 ? `
+                        <div class="message-images">
+                            ${message.images.map((img, idx) => `
+                                <img src="${escapeHtml(protectedMessageImageUrl(img))}" onclick="openImageViewer(${JSON.stringify(message.images).replace(/"/g, '&quot;')}, ${idx})">
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                    ${message.dicom_batch_id ? `
+                        <div class="message-dicom">
+                            <div class="message-dicom-info">
+                                <i data-lucide="file-text"></i>
+                                <div>
+                                    <p>已上传医学影像</p>
+                                    <small>点击查看打开DICOM影像浏览器</small>
+                                </div>
+                            </div>
+                            <button class="btn btn-dicom" onclick="openDicomViewer(${message.patient_id}, '${message.dicom_batch_id}')">
+                                <i data-lucide="eye"></i> 查看影像
+                            </button>
+                        </div>
+                    ` : ''}
+                    ${message.reply ? `
+                        <div class="message-reply">
+                            <div class="message-reply-header">
+                                <i data-lucide="check-circle"></i>
+                                医生 ${escapeHtml(message.reply.doctor_name)} 已回复
+                            </div>
+                            <div class="message-reply-content">${escapeHtml(message.reply.content)}</div>
+                        </div>
+                    ` : ''}
+                    ${message.status === 'pending' ? `
+                        <div class="message-actions">
+                            <button class="btn btn-primary" onclick="openReplyModal(${message.id})">
+                                <i data-lucide="reply"></i> 回复留言
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+
+        } catch (error) {
+            console.error('加载留言失败:', error);
+            messagesList.innerHTML = `
+                <div class="text-center p-8 text-gray-500">
+                    <i data-lucide="alert-circle" class="text-4xl text-red-300 mb-4"></i>
+                    <p>加载出错，请稍后重试</p>
+                </div>
+            `;
+        }
+    }
+
+    // 打开回复弹窗
+    function openReplyModal(messageId) {
+        const message = currentMessages.find(m => m.id === messageId);
+        if (!message) return;
+
+        document.getElementById('reply-patient-name').textContent = message.patient_name || '匿名';
+        document.getElementById('reply-patient-phone').textContent = message.phone;
+        document.getElementById('reply-created-at').textContent = message.created_at;
+        document.getElementById('reply-original-content').textContent = message.content;
+        document.getElementById('reply-content').value = '';
+
+        // 显示图片
+        const imagesContainer = document.getElementById('reply-images');
+        if (message.images && message.images.length > 0) {
+            imagesContainer.innerHTML = message.images.map((img, idx) => `
+                <img src="${escapeHtml(protectedMessageImageUrl(img))}" onclick="openImageViewer(${JSON.stringify(message.images).replace(/"/g, '&quot;')}, ${idx})">
+            `).join('');
+            imagesContainer.style.display = 'grid';
+        } else {
+            imagesContainer.style.display = 'none';
+        }
+
+        // 显示DICOM影像
+        const dicomContainer = document.getElementById('reply-dicom');
+        if (message.dicom_batch_id) {
+            dicomContainer.innerHTML = `
+                <div class="message-dicom">
+                    <div class="message-dicom-info">
+                        <i data-lucide="file-text"></i>
+                        <div>
+                            <p>已上传医学影像</p>
+                            <small>点击查看打开DICOM影像浏览器</small>
+                        </div>
+                    </div>
+                    <button class="btn btn-dicom" onclick="openDicomViewer(${message.patient_id}, '${message.dicom_batch_id}')">
+                        <i data-lucide="eye"></i> 查看影像
+                    </button>
+                </div>
+            `;
+            dicomContainer.style.display = 'block';
+        } else {
+            dicomContainer.style.display = 'none';
+        }
+
+        document.getElementById('replyModal').style.display = 'flex';
+        document.getElementById('replyModal').dataset.messageId = messageId;
+    }
+
+    function closeReplyModal() {
+        document.getElementById('replyModal').style.display = 'none';
+    }
+
+    async function submitReply() {
+        const replyModal = document.getElementById('replyModal');
+        const messageId = parseInt(replyModal.dataset.messageId);
+        const replyContent = document.getElementById('reply-content').value.trim();
+
+        if (!replyContent) {
+            alert('请输入回复内容');
+            return;
+        }
+
+        if (!currentDoctor || !currentDoctor.id) {
+            alert('医生未登录，请重新登录');
+            return;
+        }
+
+        try {
+            const response = await fetch('../doctor-messages/api/reply_message.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    message_id: messageId,
+                    doctor_id: String(currentDoctor.id),
+                    reply_content: replyContent
+                })
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                alert('回复成功！');
+                closeReplyModal();
+                loadMessages();
+            } else {
+                alert('回复失败：' + (result.message || '未知错误'));
+            }
+        } catch (error) {
+            console.error('回复错误:', error);
+            alert('回复失败，请稍后重试');
+        }
+    }
+
+    // 点击弹窗外部关闭
+    document.getElementById('replyModal').addEventListener('click', function(e) {
+        if (e.target === this) closeReplyModal();
+    });
+
+    // ============================================
+    // 图片查看器功能
+    // ============================================
+    async function runRiskAutomationInBackground() {
+        try {
+            await fetch(`${API_BASE_URL}/risk_monitoring.php?action=run_automation`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    doctor_id: currentDoctor?.id || null,
+                    days: 30,
+                    threshold_30d: 2,
+                    threshold_180d: 6
+                })
+            });
+            // 自动化运行后刷新预警统计
+            loadRiskAlertDashboard();
+        } catch (_) {}
+    }
+
+    // ============================================
+    // 风险预警仪表板统计
+    // ============================================
+    async function loadRiskAlertDashboard() {
+        try {
+            const res = await fetch(`${API_BASE_URL}/risk_monitoring.php?action=dashboard_stats`);
+            const result = await res.json();
+            if (!result.success) return;
+
+            const stats = result.data;
+            const total = stats.total_open || 0;
+            document.getElementById('openAlertsCount').textContent = total;
+
+            const badge = document.getElementById('alert-badge');
+            if (badge) {
+                if (total > 0) {
+                    badge.textContent = total;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+
+            // 更新统计面板（仅在风险预警Tab可见时）
+            const panel = document.getElementById('alertStatsPanel');
+            if (panel) {
+                const levels = stats.open_alerts || {};
+                panel.innerHTML = `
+                    <div style="background:rgba(181,74,64,.10);border-radius:8px;padding:12px 16px;text-align:center;border-left:4px solid #b54a40;">
+                        <div style="font-size:24px;font-weight:700;color:#b54a40;">${levels.critical || 0}</div>
+                        <div style="font-size:12px;color:#9d4038;margin-top:2px;">紧急</div>
+                    </div>
+                    <div style="background:rgba(165,101,36,.10);border-radius:8px;padding:12px 16px;text-align:center;border-left:4px solid #a56524;">
+                        <div style="font-size:24px;font-weight:700;color:#a56524;">${levels.high || 0}</div>
+                        <div style="font-size:12px;color:#a56524;margin-top:2px;">高风险</div>
+                    </div>
+                    <div style="background:rgba(165,101,36,.10);border-radius:8px;padding:12px 16px;text-align:center;border-left:4px solid #a56524;">
+                        <div style="font-size:24px;font-weight:700;color:#a56524;">${levels.medium || 0}</div>
+                        <div style="font-size:12px;color:#8c541d;margin-top:2px;">中风险</div>
+                    </div>
+                    <div style="background:rgba(61,116,91,.10);border-radius:8px;padding:12px 16px;text-align:center;border-left:4px solid #3d745b;">
+                        <div style="font-size:24px;font-weight:700;color:#3d745b;">${levels.low || 0}</div>
+                        <div style="font-size:12px;color:#305e49;margin-top:2px;">低风险</div>
+                    </div>
+                `;
+            }
+        } catch (e) {
+            console.error('加载预警统计失败:', e);
+        }
+    }
+
+    // ============================================
+    // 风险预警列表
+    // ============================================
+    const RISK_TYPE_LABELS = {
+        'bleeding_event': '出血事件',
+        'bleeding_treatment': '出血后治疗',
+        'surgery_risk_monitor': '手术监测',
+        'adverse_event': '不良事件',
+        'emergency_event': '紧急事件',
+        'suspected_inhibitor_risk': '疑似抑制物',
+        'target_joint_risk': '疑似靶关节',
+        'factor_activity_risk': '因子活性',
+        'frequency_eval': '频率评估',
+        'frequency_eval_auto': '频率评估(自动)'
+    };
+
+    const RISK_LEVEL_STYLES = {
+        'critical': { bg: 'rgba(181,74,64,.10)', border: '#b54a40', color: '#b54a40', label: '紧急' },
+        'high': { bg: 'rgba(165,101,36,.10)', border: '#a56524', color: '#a56524', label: '高' },
+        'medium': { bg: 'rgba(165,101,36,.10)', border: '#a56524', color: '#a56524', label: '中' },
+        'low': { bg: 'rgba(61,116,91,.10)', border: '#3d745b', color: '#3d745b', label: '低' }
+    };
+
+    let visibleOpenAlertIds = [];
+
+    async function loadRiskAlerts() {
+        const container = document.getElementById('riskAlertsList');
+        if (!container) return;
+
+        const filterType  = document.getElementById('alert-filter-type')?.value || '';
+        const filterLevel = document.getElementById('alert-filter-level')?.value || '';
+        const filterStatus = document.getElementById('alert-filter-status')?.value || 'open';
+
+        container.innerHTML = '<div style="text-align:center;padding:32px;color:#87867f;"><i data-lucide="loader-2" class="lucide-spin" style="font-size:24px;"></i><p style="margin-top:8px;">加载中...</p></div>';
+
+        try {
+            const params = new URLSearchParams({ all: '1' });
+            if (filterType) params.append('risk_type', filterType);
+            if (filterLevel) params.append('risk_level', filterLevel);
+            if (filterStatus) params.append('status', filterStatus);
+
+            const res = await fetch(`${API_BASE_URL}/risk_monitoring.php?action=list_alerts&${params}`);
+            const result = await res.json();
+
+            if (!result.success) {
+                container.innerHTML = '<div style="text-align:center;padding:32px;color:#b54a40;">加载失败</div>';
+                return;
+            }
+
+            const list = result.data || [];
+            visibleOpenAlertIds = list.filter(a => a.status === 'open').map(a => a.id);
+
+            if (list.length === 0) {
+                container.innerHTML = '<div style="text-align:center;padding:32px;color:#87867f;"><i data-lucide="check-circle" style="font-size:32px;color:#3d745b;"></i><p style="margin-top:8px;">暂无预警记录</p></div>';
+                return;
+            }
+
+            container.innerHTML = list.map(alert => {
+                const level = RISK_LEVEL_STYLES[alert.risk_level] || RISK_LEVEL_STYLES['medium'];
+                const typeLabel = RISK_TYPE_LABELS[alert.risk_type] || alert.risk_type;
+                const isClosed = alert.status === 'closed';
+                const opacity = isClosed ? 'opacity:0.5;' : '';
+
+                let sourceLabel = '';
+                if (alert.source === 'auto_bleeding') sourceLabel = '<span class="badge" style="background:rgba(201,100,66,.12);color:#ad5034;font-size:11px;">自动检测</span>';
+                else if (alert.source === 'frequency_eval_auto') sourceLabel = '<span class="badge" style="background:rgba(201,100,66,.12);color:#ad5034;font-size:11px;">自动评估</span>';
+                else if (alert.source === 'bleeding_auto_analysis') sourceLabel = '<span class="badge" style="background:rgba(201,100,66,.12);color:#ad5034;font-size:11px;">出血分析</span>';
+                else if (alert.source === 'surgery') sourceLabel = '<span class="badge" style="background:rgba(122,90,115,.12);color:#7a5a73;font-size:11px;">手术触发</span>';
+                else if (alert.source === 'adverse_event') sourceLabel = '<span class="badge" style="background:rgba(165,101,36,.13);color:#8c541d;font-size:11px;">不良事件</span>';
+
+                return `
+                    <div style="background:${level.bg};border-left:4px solid ${level.border};border-radius:8px;padding:14px 16px;margin-bottom:10px;${opacity}">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+                            <div style="flex:1;min-width:0;">
+                                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                                    <span class="badge" style="background:${level.border};color:#fff;font-size:11px;">${level.label}</span>
+                                    <span class="badge" style="background:#ddd5c8;color:#2f2d29;font-size:11px;">${typeLabel}</span>
+                                    ${sourceLabel}
+                                    ${isClosed ? '<span class="badge" style="background:#cfc6b9;color:#5e5d59;font-size:11px;">已关闭</span>' : ''}
+                                    <small style="color:#87867f;font-size:11px;margin-left:auto;">${alert.created_at}</small>
+                                </div>
+                                <div style="font-weight:600;font-size:14px;margin-bottom:4px;">${escapeHtml(alert.title)}</div>
+                                <div style="font-size:13px;color:#2f2d29;">${escapeHtml(alert.content)}</div>
+                                <div style="margin-top:6px;display:flex;align-items:center;gap:8px;font-size:12px;color:#5e5d59;">
+                                    <i data-lucide="user"></i> ${escapeHtml(alert.patient_name || '未知')} (ID:${escapeHtml(alert.patient_id)})
+                                </div>
+                                ${alert.html_link ? `<a href="${escapeHtml(protectedReportUrl(alert.html_link))}" target="_blank" style="display:inline-block;margin-top:6px;font-size:12px;color:#ad5034;text-decoration:none;"><i data-lucide="file-text"></i> 查看报告</a>` : ''}
+                                ${alert.source === 'adverse_event' ? `<a href="javascript:void(0)" onclick="viewLinkedSurgery(${alert.patient_id})" style="display:inline-block;margin-top:6px;margin-left:12px;font-size:12px;color:#7a5a73;text-decoration:none;cursor:pointer;"><i data-lucide="activity"></i> 查看关联手术</a>` : ''}
+                            </div>
+                            ${!isClosed ? `<button onclick="closeAlert(${alert.id})" style="flex-shrink:0;background:#fff;color:#5e5d59;border:1px solid #cfc6b9;border-radius:6px;padding:6px 12px;cursor:pointer;font-size:12px;white-space:nowrap;" title="关闭预警"><i data-lucide="x"></i> 关闭</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        } catch (e) {
+            container.innerHTML = '<div style="text-align:center;padding:32px;color:#b54a40;">加载出错</div>';
+        }
+    }
+
+    async function closeAlert(alertId) {
+        if (!confirm('确认关闭此预警？')) return;
+        try {
+            const res = await fetch(`${API_BASE_URL}/risk_monitoring.php?action=close_alert`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ alert_id: alertId, closed_by: currentDoctor?.id || null })
+            });
+            const result = await res.json();
+            if (result.success) {
+                loadRiskAlerts();
+                loadRiskAlertDashboard();
+            } else {
+                alert(result.message || '关闭失败');
+            }
+        } catch (e) {
+            alert('操作失败，请稍后重试');
+        }
+    }
+
+    async function viewLinkedSurgery(patientId) {
+        try {
+            const res = await fetch(`${API_BASE_URL}/risk_monitoring.php?action=list_surgery&patient_id=${patientId}&show_all=1&all=1`);
+            const result = await res.json();
+            if (!result.success) { alert('查询失败'); return; }
+            const records = Array.isArray(result.data) ? result.data : [];
+            if (records.length === 0) { alert('该患者暂无手术记录'); return; }
+            let html = '<div style="max-height:60vh;overflow-y:auto;">';
+            html += '<table style="width:100%;border-collapse:collapse;font-size:13px;">';
+            html += '<tr style="background:#ece6db;"><th style="padding:8px;text-align:left;">手术名称</th><th style="padding:8px;">手术日期</th><th style="padding:8px;">医院</th><th style="padding:8px;text-align:center;">操作</th></tr>';
+            records.forEach(r => {
+                html += `<tr style="border-bottom:1px solid #ddd5c8;">
+                    <td style="padding:8px;">${r.surgery_name || '--'}</td>
+                    <td style="padding:8px;text-align:center;">${r.surgery_date || '--'}</td>
+                    <td style="padding:8px;text-align:center;">${r.hospital_name || '--'}</td>
+                    <td style="padding:8px;text-align:center;"><button style="color:#ad5034;background:none;border:none;cursor:pointer;font-size:12px;padding:2px 6px;" onclick='viewSurgeryRecord(${JSON.stringify(r).replace(/'/g, "&#39;")})'><i data-lucide="file-text"></i> 查看报告</button></td>
+                </tr>`;
+            });
+            html += '</table></div>';
+            showSurgeryModal(html);
+        } catch (e) { alert('查询失败'); }
+    }
+
+    function showSurgeryModal(contentHtml) {
+        let modal = document.getElementById('surgery-link-modal');
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'surgery-link-modal';
+            modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:10000;display:flex;align-items:center;justify-content:center;';
+            modal.innerHTML = `
+                <div style="background:#fff;border-radius:12px;padding:24px;width:90%;max-width:640px;max-height:80vh;display:flex;flex-direction:column;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                        <h3 style="margin:0;font-size:16px;"><i data-lucide="activity" style="color:#7a5a73;"></i> 患者手术记录</h3>
+                        <button onclick="document.getElementById('surgery-link-modal').remove()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#5e5d59;">&times;</button>
+                    </div>
+                    <div id="surgery-link-modal-body"></div>
+                </div>`;
+            modal.addEventListener('click', function(e) { if (e.target === modal) modal.remove(); });
+            document.body.appendChild(modal);
+        }
+        document.getElementById('surgery-link-modal-body').innerHTML = contentHtml;
+        modal.style.display = 'flex';
+    }
+
+    // 查看手术报告（模态框表单视图）
+    function viewSurgeryRecord(item) {
+        if (!item) return;
+        const isHighRisk = item.is_high_risk == 1;
+        const riskExpired = item.high_risk_until && new Date(item.high_risk_until) < new Date();
+        let riskLabel = '';
+        if (isHighRisk && !riskExpired) riskLabel = '<span style="color:#b54a40;font-weight:700;">&#x26a0;&#xfe0f; 14日高风险监测中</span>';
+        else if (isHighRisk && riskExpired) riskLabel = '<span style="color:#a56524;">&#x1f7e1; 监测期已过</span>';
+        else riskLabel = '<span style="color:#3d745b;">&#x2705; 常规</span>';
+
+        const sourceLabel = item.source_type === 'ocr'
+            ? '<span style="display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;color:#fff;background:linear-gradient(135deg,#30302e,#42403b);">AI 识别' + (item.ai_confidence ? ' · ' + item.ai_confidence + '%' : '') + '</span>'
+            : '<span style="display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;color:#5e5d59;background:#bbb;">手动录入</span>';
+
+        const f = (label, val) => val ? '<div style="display:flex;padding:10px 0;border-bottom:1px solid #e8e2d7;"><div style="width:100px;flex-shrink:0;font-size:13px;color:#87867f;">' + label + '</div><div style="flex:1;font-size:14px;font-weight:500;">' + escapeHtml(val) + '</div></div>' : '';
+
+        
+        // FA to Lucide icon helper for dynamic icon names
+        const faToLucide = (faIcon) => {
+            const m = {
+                'clipboard-check': 'clipboard-check',
+                'clipboard-list': 'clipboard-list',
+                'hospital': 'hospital',
+                'search': 'search',
+                'syringe': 'syringe',
+                'tint': 'droplet',
+            };
+            return m[faIcon] || faIcon;
+        };
+        const sec = (title, icon) => '<div style="font-size:14px;font-weight:700;color:#ad5034;border-left:4px solid #ad5034;padding-left:8px;margin:16px 0 8px;display:flex;align-items:center;gap:6px;"><i data-lucide="' + faToLucide(icon) + '" style="font-size:12px;"></i>' + title + '</div>';
+
+        const patientName = item.patient_name || '--';
+        const patientPhone = item.patient_phone || '--';
+
+        let extra = '';
+        if (item.diagnosis) extra += f('术前诊断', item.diagnosis);
+        if (item.anesthesia_method) extra += sec('麻醉信息', 'syringe') + f('麻醉方式', item.anesthesia_method);
+        if (item.factor_type || item.factor_dosage || item.factor_replacement) {
+            extra += sec('因子替代治疗', 'tint');
+            if (item.factor_type) extra += f('因子类型', item.factor_type);
+            if (item.factor_dosage) extra += f('使用剂量', item.factor_dosage);
+            if (item.factor_replacement) extra += f('替代方案', item.factor_replacement);
+        }
+        if (item.surgery_findings) extra += sec('术中所见', 'search') + f('内容', item.surgery_findings.replace(/\n/g, '<br/>'));
+        if (item.post_op_plan) extra += sec('术后计划', 'clipboard-list') + f('内容', item.post_op_plan.replace(/\n/g, '<br/>'));
+
+        var html = '<div style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.45);z-index:10001;display:flex;align-items:center;justify-content:center;" onclick="if(event.target===this)this.remove()">';
+        html += '<div style="width:90%;max-width:540px;max-height:85vh;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.2);display:flex;flex-direction:column;">';
+        html += '<div style="background:linear-gradient(135deg,#30302e,#42403b);color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">';
+        html += '<div style="font-size:1.1rem;font-weight:600;display:flex;align-items:center;gap:8px;"><i data-lucide="file-text"></i> 手术报告</div>';
+        html += '<button onclick="this.closest(\'div[style*=z-index]\').remove()" style="background:none;border:none;color:#fff;font-size:1.2rem;cursor:pointer;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;"><i data-lucide="x"></i></button>';
+        html += '</div>';
+        html += '<div style="flex:1;overflow-y:auto;padding:0 24px 20px;">';
+        html += '<div style="text-align:center;padding:16px 0 8px;"><div style="font-size:18px;font-weight:700;color:#141413;">' + escapeHtml(item.surgery_name || '手术记录') + '</div>';
+        html += '<div style="margin-top:8px;display:flex;justify-content:center;gap:8px;align-items:center;">' + riskLabel + ' ' + sourceLabel + '</div></div>';
+        html += '<div style="background:#f3eee4;padding:12px 14px;border-radius:10px;border-left:4px solid #ad5034;margin-bottom:4px;">';
+        html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">';
+        html += '<div style="font-size:12px;color:#87867f;">患者姓名</div><div style="font-size:13px;font-weight:600;">' + escapeHtml(patientName) + '</div>';
+        html += '<div style="font-size:12px;color:#87867f;">手机号</div><div style="font-size:13px;font-weight:600;">' + escapeHtml(patientPhone) + '</div>';
+        html += '<div style="font-size:12px;color:#87867f;">登记时间</div><div style="font-size:13px;font-weight:600;">' + escapeHtml(item.created_at || '--') + '</div>';
+        html += '<div style="font-size:12px;color:#87867f;">记录ID</div><div style="font-size:13px;font-weight:600;">' + (item.id || '--') + '</div>';
+        html += '</div></div>';
+        html += sec('手术基本信息', 'hospital');
+        html += f('手术日期', item.surgery_date) + f('手术名称', item.surgery_name) + f('手术医院', item.hospital_name) + f('主刀医生', item.surgeon_name);
+        html += sec('术后评估', 'clipboard-check');
+        html += f('疼痛等级', item.pain_level) + f('术后感受', item.post_op_feeling) + (item.high_risk_until ? f('监测截止', item.high_risk_until) : '');
+        html += extra;
+        html += '</div>';
+        html += '<div style="padding:12px 24px;border-top:1px solid #eee;flex-shrink:0;background:#f7f3eb;"><button class="btn btn-primary" style="width:100%;background:linear-gradient(135deg,#30302e,#42403b);" onclick="this.closest(\'div[style*=z-index]\').remove()"><i data-lucide="check"></i> 关闭</button></div>';
+        html += '</div></div>';
+
+        var wrap = document.createElement('div');
+        wrap.innerHTML = html;
+        document.body.appendChild(wrap.firstElementChild);
+    }
+
+    async function closeAllVisibleAlerts() {
+        if (visibleOpenAlertIds.length === 0) {
+            alert('当前没有可关闭的预警');
+            return;
+        }
+        if (!confirm(`确认批量关闭 ${visibleOpenAlertIds.length} 条预警？`)) return;
+        try {
+            const res = await fetch(`${API_BASE_URL}/risk_monitoring.php?action=close_alerts_batch`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ alert_ids: visibleOpenAlertIds, closed_by: currentDoctor?.id || null })
+            });
+            const result = await res.json();
+            if (result.success) {
+                alert(`已关闭 ${result.data.closed_count} 条预警`);
+                loadRiskAlerts();
+                loadRiskAlertDashboard();
+            } else {
+                alert(result.message || '批量关闭失败');
+            }
+        } catch (e) {
+            alert('操作失败，请稍后重试');
+        }
+    }
+
+    let currentImages = [];
+    let currentImageIndex = 0;
+
+    // HTML 转义工具函数，防止 XSS 攻击
+    function escapeHtml(str) {
+        const s = String(str == null ? '' : str);
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    function protectedMessageImageUrl(url) {
+        const raw = String(url || '');
+        if (!raw.startsWith('/uploads/messages/') && !raw.startsWith('uploads/messages/') && !raw.startsWith('/api/message_image.php')) {
+            return raw;
+        }
+        const token = localStorage.getItem('authToken') || '';
+        if (raw.startsWith('/api/message_image.php')) {
+            return raw + (token && raw.indexOf('token=') === -1 ? (raw.indexOf('?') === -1 ? '?' : '&') + 'token=' + encodeURIComponent(token) : '');
+        }
+        return '/api/message_image.php?path=' + encodeURIComponent(raw) + (token ? '&token=' + encodeURIComponent(token) : '');
+    }
+
+    function protectedReportUrl(url) {
+        const raw = String(url || '');
+        if (!raw) return raw;
+
+        let viewUrl;
+        try {
+            const parsed = new URL(raw, window.location.origin);
+            if (parsed.pathname.includes('/uploads/reports/')) {
+                viewUrl = new URL('/api/report_view.php', window.location.origin);
+                viewUrl.searchParams.set('file', parsed.pathname.split('/').pop());
+            } else if (parsed.pathname.endsWith('/api/report_view.php')) {
+                viewUrl = parsed;
+            } else {
+                return raw;
+            }
+        } catch (e) {
+            return raw;
+        }
+
+        const token = localStorage.getItem('authToken') || '';
+        if (token && !viewUrl.searchParams.has('token')) {
+            viewUrl.searchParams.set('token', token);
+        }
+        return viewUrl.toString();
+    }
+
+    function openImageViewer(images, index) {
+        currentImages = (images || []).map(protectedMessageImageUrl);
+        currentImageIndex = index;
+        document.getElementById('viewerImage').src = currentImages[currentImageIndex];
+        document.getElementById('imageViewer').style.display = 'flex';
+        updateImageNav();
+    }
+
+    function closeImageViewer() {
+        document.getElementById('imageViewer').style.display = 'none';
+    }
+
+    function showPrevImage() {
+        if (currentImageIndex > 0) {
+            currentImageIndex--;
+            document.getElementById('viewerImage').src = currentImages[currentImageIndex];
+            updateImageNav();
+        }
+    }
+
+    function showNextImage() {
+        if (currentImageIndex < currentImages.length - 1) {
+            currentImageIndex++;
+            document.getElementById('viewerImage').src = currentImages[currentImageIndex];
+            updateImageNav();
+        }
+    }
+
+    function updateImageNav() {
+        document.getElementById('prevImageBtn').style.visibility = currentImageIndex === 0 ? 'hidden' : 'visible';
+        document.getElementById('nextImageBtn').style.visibility = currentImageIndex === currentImages.length - 1 ? 'hidden' : 'visible';
+    }
+
+    // 点击图片查看器外部关闭
+    document.getElementById('imageViewer').addEventListener('click', function(e) {
+        if (e.target === this) closeImageViewer();
+    });
+
+    // 键盘导航
+    document.addEventListener('keydown', function(e) {
+        if (document.getElementById('imageViewer').style.display === 'flex') {
+            if (e.key === 'ArrowLeft') showPrevImage();
+            if (e.key === 'ArrowRight') showNextImage();
+            if (e.key === 'Escape') closeImageViewer();
+        }
+    });
+
+    // ============================================
+    // 手术监测模块
+    // ============================================
+    async function loadSurgeryMonitoring(showAll) {
+        const tbody = document.getElementById('surgeryMonitorTable');
+        if (!tbody) return;
+        tbody.innerHTML = '<tr><td colspan="11">加载中...</td></tr>';
+        try {
+            const showAllParam = showAll ? '&show_all=1' : '';
+            const res = await fetch(`${API_BASE_URL}/risk_monitoring.php?action=list_surgery&all=1${showAllParam}`);
+            const result = await res.json();
+            if (!result.success) {
+                tbody.innerHTML = '<tr><td colspan="11">加载失败</td></tr>';
+                return;
+            }
+            const list = result.data || [];
+            if (list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="11">' + (showAll ? '暂无手术监测记录' : '暂无活跃的手术监测记录') + '</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(item => {
+                const monitorStatus = item.monitor_status || 'active';
+                const isHighRisk = item.is_high_risk == 1;
+                const riskExpired = item.high_risk_until && new Date(item.high_risk_until) < new Date();
+                let statusBadge, rowStyle = '';
+                if (monitorStatus === 'closed') {
+                    statusBadge = '<span style="display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;background:#ece6db;color:#87867f;">已手动关闭</span>';
+                    rowStyle = 'opacity:0.55;';
+                } else if (monitorStatus === 'expired') {
+                    statusBadge = '<span style="display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;background:rgba(165,101,36,.13);color:#a56524;">已过期关闭</span>';
+                    rowStyle = 'opacity:0.55;';
+                } else if (isHighRisk && !riskExpired) {
+                    statusBadge = '<span class="badge badge-red">高风险监测中</span>';
+                } else if (isHighRisk && riskExpired) {
+                    statusBadge = '<span class="badge badge-orange">监测期已过</span>';
+                } else {
+                    statusBadge = '<span class="badge badge-green">常规</span>';
+                }
+                const phone = item.patient_phone || '--';
+                const isActive = monitorStatus === 'active';
+                const closeBtn = isActive
+                    ? '<button class="btn btn-warning" style="padding:4px 10px;font-size:12px;background:#a56524;border-color:#a56524;color:#fff;" onclick="closeSurgeryCase(' + item.id + ', \'' + (item.patient_name || '').replace(/'/g, "\\'") + ' - ' + (item.surgery_name || "") + '\')"><i data-lucide="stop-circle"></i> 关闭</button>'
+                    : '';
+                return `
+                    <tr style="${rowStyle}">
+                        <td>${item.created_at || ''}</td>
+                        <td>${item.patient_name || ''}</td>
+                        <td>${phone}</td>
+                        <td>${item.surgery_date || '--'}</td>
+                        <td>${item.hospital_name || '--'}</td>
+                        <td>${item.surgery_name || '--'}</td>
+                        <td>${item.surgeon_name || '--'}</td>
+                        <td>${item.pain_level || '--'}</td>
+                        <td>${item.high_risk_until || '--'}</td>
+                        <td>${statusBadge}</td>
+                        <td style="display:flex;gap:4px;flex-wrap:nowrap;">
+                            <button class="btn btn-info" style="padding:4px 10px;font-size:12px;" onclick='viewSurgeryRecord(${JSON.stringify(item).replace(/'/g, "&#39;")})'><i data-lucide="eye"></i></button>
+                            ${closeBtn}
+                            <button class="btn btn-danger" style="padding:4px 10px;font-size:12px;" onclick="deleteSurgeryCase(${item.id}, '${(item.patient_name || '').replace(/'/g, "\\'")} - ${item.surgery_name || ""}')"><i data-lucide="trash-2"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        } catch (e) {
+            tbody.innerHTML = '<tr><td colspan="11">加载失败</td></tr>';
+        }
+    }
+
+    async function closeSurgeryCase(caseId, caseLabel) {
+        if (!confirm('确认关闭手术监测「' + caseLabel + '」？\n关闭后将停止自动风险检测，此操作不可撤销。')) return;
+        try {
+            const res = await fetch(`${API_BASE_URL}/risk_monitoring.php?action=close_surgery_monitoring`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ surgery_case_id: caseId })
+            });
+            const result = await res.json();
+            if (result.success) {
+                loadSurgeryMonitoring();
+                loadRiskAlertDashboard();
+            } else {
+                alert(result.message || '操作失败');
+            }
+        } catch (e) {
+            alert('操作失败，请稍后重试');
+        }
+    }
+
+    async function autoCloseExpiredSurgery() {
+        if (!confirm('确认自动关闭所有超出监测时间的手术记录？\n将关闭所有14日高风险监测期已过且仍为活跃状态的记录。')) return;
+        try {
+            const res = await fetch(`${API_BASE_URL}/risk_monitoring.php?action=auto_close_expired_surgery`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({})
+            });
+            const result = await res.json();
+            if (result.success) {
+                const count = result.data?.expired_count || 0;
+                alert(count > 0 ? '已自动关闭 ' + count + ' 条过期监测' : '没有需要关闭的过期监测');
+                loadSurgeryMonitoring();
+                loadRiskAlertDashboard();
+            } else {
+                alert(result.message || '操作失败');
+            }
+        } catch (e) {
+            alert('操作失败，请稍后重试');
+        }
+    }
+
+    async function deleteSurgeryCase(caseId, caseLabel) {
+        if (!confirm(`确认删除手术记录「${caseLabel}」？\n关联的预警和不良事件也将一并删除，此操作不可撤销。`)) return;
+        try {
+            const res = await fetch(`${API_BASE_URL}/risk_monitoring.php?action=delete_surgery_case`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ surgery_case_id: caseId })
+            });
+            const result = await res.json();
+            if (result.success) {
+                loadSurgeryMonitoring();
+                loadRiskAlertDashboard();
+            } else {
+                alert(result.message || '删除失败');
+            }
+        } catch (e) {
+            alert('操作失败，请稍后重试');
+        }
+    }
+
+    // ============================================
+    // 靶关节管理模块
+    // ============================================
+    async function loadTargetJointRecords() {
+        const tbody = document.getElementById('targetJointTable');
+        if (!tbody) return;
+        tbody.innerHTML = '<tr><td colspan="5">加载中...</td></tr>';
+        try {
+            const res = await fetch(`${API_BASE_URL}/risk_monitoring.php?action=list_target_joint&all=1`);
+            const result = await res.json();
+            if (!result.success) {
+                tbody.innerHTML = '<tr><td colspan="5">加载失败</td></tr>';
+                return;
+            }
+            const list = result.data || [];
+            if (list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5">暂无靶关节/假瘤记录</td></tr>';
+                return;
+            }
+
+            // 按患者分组
+            const patientMap = {};
+            list.forEach(item => {
+                const key = String(item.patient_id || '');
+                if (!patientMap[key]) {
+                    patientMap[key] = { name: item.patient_name || '', id: item.patient_id || '', joints: [] };
+                }
+                patientMap[key].joints.push(item);
+            });
+
+            // 标签样式
+            const tagStyle = 'display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;margin:2px 4px 2px 0;';
+            const tagColors = [
+                'background:rgba(181,74,64,.12);color:#b54a40;',
+                'background:rgba(201,100,66,.12);color:#ad5034;',
+                'background:rgba(61,116,91,.12);color:#3d745b;',
+                'background:rgba(165,101,36,.13);color:#a56524;',
+                'background:rgba(122,90,115,.12);color:#7a5a73;',
+                'background:rgba(61,116,91,.12);color:#3d745b;',
+                'background:rgba(181,74,64,.12);color:#b54a40;',
+                'background:rgba(122,90,115,.12);color:#7a5a73;',
+            ];
+
+            const rows = Object.values(patientMap).map((p, pi) => {
+                const sitesHtml = p.joints.map((j, ji) => {
+                    const bg = tagColors[ji % tagColors.length];
+                    const pseudo = j.is_pseudotumor == 1 ? ' <i data-lucide="biohazard" style="color:#7a5a73;font-size:10px;" title="伴假瘤"></i>' : '';
+                    return `<span style="${tagStyle}${bg}">${j.site_name || '--'}${pseudo}</span>`;
+                }).join('');
+
+                const hasPseudo = p.joints.some(j => j.is_pseudotumor == 1);
+                const notesArr = p.joints.map(j => j.notes).filter(n => n && n !== '--');
+                const notesText = notesArr.length > 0 ? notesArr.join('；') : '--';
+
+                return `
+                    <tr>
+                        <td style="white-space:nowrap;"><strong>${p.name}</strong><br><span style="font-size:11px;color:#999;">${p.id}</span></td>
+                        <td>${sitesHtml}</td>
+                        <td>${hasPseudo ? '<span style="background:rgba(122,90,115,.12);color:#7a5a73;padding:2px 8px;border-radius:4px;font-size:12px;">有</span>' : '无'}</td>
+                        <td style="max-width:200px;font-size:12px;color:#5e5d59;">${notesText}</td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = rows.join('');
+        } catch (e) {
+            tbody.innerHTML = '<tr><td colspan="5">加载失败</td></tr>';
+        }
+    }
+
+    // ============================================
+    // DICOM影像浏览器
+    // ============================================
+    function openDicomViewer(patientId, batchId) {
+        window.open(`../medical-imaging/index.html?patient_id=${patientId}&batch_id=${batchId}`, '_blank');
+    }
+
+    // ============================================
+    // 出血后治疗分析
+    // ============================================
+    async function analyzeBleedingTreatment(patientId) {
+        if (!patientId) {
+            const input = prompt('请输入患者ID：');
+            if (!input) return;
+            patientId = input.trim();
+            if (!patientId) { alert('请输入有效的患者ID'); return; }
+        }
+        const days = prompt('分析最近几天的记录？', '7');
+        if (days === null) return;
+        const daysNum = parseInt(days) || 7;
+
+        try {
+            const btn = document.querySelector('[onclick*="analyzeBleedingTreatment"]');
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i data-lucide="loader-2" class="lucide-spin"></i> 分析中...'; }
+            const res = await fetch(`${API_BASE_URL}/risk_monitoring.php?action=analyze_bleeding_treatment`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ patient_id: patientId, days: daysNum })
+            });
+            const result = await res.json();
+            if (btn) { btn.disabled = false; btn.innerHTML = '<i data-lucide="syringe"></i> 出血治疗分析'; }
+            if (result.success && result.data && result.data.report_link) {
+                window.open(protectedReportUrl(result.data.report_link), '_blank');
+            } else {
+                alert(result.message || '分析完成但未生成报告');
+            }
+        } catch (e) {
+            alert('分析失败，请稍后重试');
+        }
+    }
+
+    // 页面加载时自动加载留言
+    // ============================================
+
+    // ============================================
+    // Sidebar sync — added for UI redesign
+    // ============================================
+
+    // Override switchTab to update sidebar and page title
+    (function() {
+        var _originalSwitchTab = switchTab;
+        window.switchTab = function(tabName) {
+            _originalSwitchTab(tabName);
+            // Update sidebar
+            document.querySelectorAll('.sidebar-nav-item').forEach(function(item) {
+                item.classList.toggle('active', item.getAttribute('data-tab') === tabName);
+            });
+            // Update page title
+            var titles = {
+                patients: '患者管理', records: '注射记录', messages: '留言板',
+                riskAlert: '风险监测', bleedingReports: '出血报告', ai: 'AI 助手'
+            };
+            var titleEl = document.querySelector('.page-title');
+            if (titleEl) titleEl.textContent = titles[tabName] || '工作台概览';
+        };
+    })();
+
+    // Update sidebar doctor info after login
+    var _origShowMainPage = showMainPage;
+    if (typeof showMainPage === 'function') {
+        window.showMainPage = function() {
+            _origShowMainPage.apply(this, arguments);
+            updateSidebarDoctorInfo();
+            updatePageTime();
+        };
+    }
+
+    function updateSidebarDoctorInfo() {
+        if (!currentDoctor) return;
+        var tn = document.getElementById('topbarDoctorName');
+        if (tn) tn.textContent = currentDoctor.name || '医生';
+        var meta = document.getElementById('topbarDoctorMeta');
+        if (meta) {
+            var parts = [];
+            if (currentDoctor.hospital) parts.push(currentDoctor.hospital);
+            if (currentDoctor.department) parts.push(currentDoctor.department);
+            meta.textContent = parts.length ? '· ' + parts.join(' · ') : '';
+        }
+        var sn = document.getElementById('sidebarDoctorName');
+        if (sn) sn.textContent = currentDoctor.name || '医生姓名';
+        var sh = document.getElementById('sidebarDoctorHospital');
+        if (sh) sh.textContent = currentDoctor.hospital || '--';
+        var sd = document.getElementById('sidebarDoctorDepartment');
+        if (sd) sd.textContent = currentDoctor.department || '--';
+    }
+
+    function updatePageTime() {
+        var now = new Date();
+        var el = document.getElementById('pageUpdateTime');
+        if (el) el.textContent = '今日 ' + now.getFullYear() + '-' +
+            String(now.getMonth()+1).padStart(2,'0') + '-' +
+            String(now.getDate()).padStart(2,'0') +
+            ' · 更新于 ' + String(now.getHours()).padStart(2,'0') + ':' +
+            String(now.getMinutes()).padStart(2,'0');
+    }
+
+    // Update sidebar doctor info on load if doctor already exists
+    if (typeof currentDoctor !== 'undefined' && currentDoctor) {
+        updateSidebarDoctorInfo();
+    }
+    updatePageTime();
+
+    // Sync sidebar badges with message-badge and alert-badge updates
+    // Watch for changes to existing badges
+    var badgeObserver = new MutationObserver(function() {
+        var msgBadge = document.getElementById('message-badge');
+        var alertBadge = document.getElementById('alert-badge');
+        var smb = document.getElementById('sidebar-message-badge');
+        var sab = document.getElementById('sidebar-alert-badge');
+
+        if (msgBadge && smb) {
+            var msgText = msgBadge.textContent.trim();
+            smb.textContent = msgText;
+            smb.classList.toggle('hidden', msgText === '0' || msgBadge.classList.contains('hidden'));
+        }
+        if (alertBadge && sab) {
+            var alertText = alertBadge.textContent.trim();
+            sab.textContent = alertText;
+            sab.classList.toggle('hidden', alertText === '0' || alertBadge.classList.contains('hidden'));
+        }
+    });
+    // Observe both badges
+    var msgBadgeEl = document.getElementById('message-badge');
+    var alertBadgeEl = document.getElementById('alert-badge');
+    if (msgBadgeEl) badgeObserver.observe(msgBadgeEl, { characterData: true, subtree: true, childList: true });
+    if (alertBadgeEl) badgeObserver.observe(alertBadgeEl, { characterData: true, subtree: true, childList: true });
+</script>
+<script>lucide.createIcons();</script>
+</body>
+</html>

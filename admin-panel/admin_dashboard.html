@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理后台 - 血友病管理系统</title>
+    <script src="../common/auth-interceptor.js"></script>
+    <script src="/assets/vendor/lucide/lucide.min.js"></script>
+    <script src="../common/lucide-safe.js"></script>
+    <script src="/assets/vendor/tailwind/tailwindcdn.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        blue: { 50: '#f7f1e8', 100: '#f2e4da', 200: '#e4c9ba', 300: '#d5a28e', 400: '#c96442', 500: '#ad5034', 600: '#9b442d', 700: '#7f3825', 800: '#5e2c20', 900: '#2a2825' },
+                        gray: { 50: '#f7f3eb', 100: '#f5f4ed', 200: '#ece6db', 300: '#ddd5c8', 400: '#aaa39a', 500: '#87867f', 600: '#6b6862', 700: '#5e5d59', 800: '#2f2d29', 900: '#141413' },
+                        green: { 50: '#eef4f0', 100: '#dcebe3', 200: '#bcd8c9', 500: '#3d745b', 600: '#305e49', 700: '#2a5140' },
+                        red: { 50: '#fbf0ef', 100: '#f6dfdc', 200: '#e9c2bd', 400: '#c46e65', 500: '#b54a40', 600: '#9d4038', 700: '#85352f', 900: '#5a241f' },
+                        yellow: { 50: '#fbf5e9', 100: '#f5e7c9', 200: '#ecd6a4', 500: '#a56524', 600: '#8c541d', 700: '#744415' },
+                        purple: { 50: '#f5f1f3', 100: '#ece5e8', 500: '#7a5a73', 600: '#6a4c64' },
+                        indigo: { 50: '#f4f1ee', 100: '#e9e2da', 500: '#a56524', 600: '#8c541d' }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="../common/editorial-theme.css">
+    <style>
+        body.admin-dashboard {
+            min-height: 100vh;
+            font-family: var(--ed-sans, "Aptos", "Segoe UI Variable", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif);
+            color: var(--ed-text, #141413);
+            background-color: var(--ed-bg, #f5f4ed);
+            background-image:
+                linear-gradient(180deg, rgba(245, 244, 237, 0.50), rgba(250, 249, 245, 0.74)),
+                url("../assets/images/patient-classical-care-wash-wide-v2.webp");
+            background-repeat: no-repeat, no-repeat;
+            background-position: center, center;
+            background-size: cover, cover;
+            background-attachment: fixed, fixed;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        @media (max-width: 767px) {
+            body.admin-dashboard {
+                background-image:
+                    linear-gradient(180deg, rgba(245, 244, 237, 0.46), rgba(250, 249, 245, 0.72)),
+                    url("../assets/images/patient-classical-care-wash-portrait-v2.webp");
+                background-position: center, center;
+                background-size: cover, cover;
+                background-attachment: scroll, scroll;
+            }
+        }
+
+        body.admin-dashboard nav.bg-blue-900 {
+            background: rgba(42, 40, 37, 0.94) !important;
+            border-bottom: 1px solid rgba(255, 250, 242, 0.12);
+            box-shadow: 0 10px 30px rgba(20, 19, 17, 0.16) !important;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        body.admin-dashboard nav .font-bold {
+            font-family: var(--ed-serif, "Iowan Old Style", "Songti SC", Georgia, serif);
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+        body.admin-dashboard nav svg.lucide { display: inline-block; width: 1em; height: 1em; vertical-align: -0.15em; flex-shrink: 0; }
+        body.admin-dashboard nav .brand-mark { color: #d98a6f; width: 20px; height: 20px; }
+
+        .ws-sidebar .nav-item span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+        .nav-item {
+            border: 1px solid transparent;
+            border-radius: 10px !important;
+            color: var(--ed-text-2, #5e5d59) !important;
+            transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+        }
+        .nav-item:hover {
+            background: var(--ed-accent-soft, rgba(201, 100, 66, 0.12)) !important;
+            color: var(--ed-text, #141413) !important;
+        }
+        .nav-item.active {
+            background-color: var(--ed-accent-soft, rgba(201, 100, 66, 0.12)) !important;
+            border: 1px solid var(--ed-accent-line, rgba(201, 100, 66, 0.28));
+            border-right: 3px solid var(--ed-accent, #c96442) !important;
+            color: var(--ed-accent-strong, #ad5034) !important;
+            font-weight: 600;
+        }
+
+        main h1 {
+            font-family: var(--ed-serif, "Iowan Old Style", "Palatino Linotype", "Songti SC", Georgia, serif);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--ed-text, #141413);
+        }
+        main h2, main h3 {
+            font-family: var(--ed-serif, "Iowan Old Style", "Songti SC", Georgia, serif);
+            font-weight: 600;
+            letter-spacing: -0.015em;
+        }
+
+        body.admin-dashboard .bg-white {
+            background-color: rgba(250, 249, 245, 0.94) !important;
+            border: 1px solid var(--ed-line, rgba(77, 76, 72, 0.14));
+            border-radius: 16px !important;
+            box-shadow: 0 0 0 1px rgba(77, 76, 72, 0.035), 0 8px 26px rgba(48, 48, 46, 0.055) !important;
+        }
+        .stat-card {
+            transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--ed-accent-line, rgba(201, 100, 66, 0.28)) !important;
+            box-shadow: 0 0 0 1px rgba(77, 76, 72, 0.05), 0 18px 46px rgba(48, 48, 46, 0.10) !important;
+        }
+        .stat-card .text-2xl {
+            font-family: var(--ed-serif, "Iowan Old Style", "Songti SC", Georgia, serif);
+            font-weight: 600;
+        }
+
+        body.admin-dashboard input,
+        body.admin-dashboard select,
+        body.admin-dashboard textarea {
+            color: var(--ed-text, #141413);
+            background-color: rgba(255, 253, 248, 0.94);
+            border-color: var(--ed-line-strong, rgba(77, 76, 72, 0.24));
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 160ms ease, box-shadow 160ms ease;
+        }
+        body.admin-dashboard input::placeholder,
+        body.admin-dashboard textarea::placeholder { color: var(--ed-text-3, #87867f); }
+        body.admin-dashboard input:focus,
+        body.admin-dashboard select:focus,
+        body.admin-dashboard textarea:focus {
+            border-color: var(--ed-accent, #c96442);
+            box-shadow: 0 0 0 3px rgba(201, 100, 66, 0.12);
+        }
+        body.admin-dashboard input[type="checkbox"],
+        body.admin-dashboard input[type="radio"] {
+            box-shadow: none;
+            accent-color: var(--ed-accent-strong, #ad5034);
+        }
+
+        body.admin-dashboard main button {
+            border-radius: 10px;
+        }
+        body.admin-dashboard .bg-blue-500,
+        body.admin-dashboard .bg-green-500,
+        body.admin-dashboard .bg-green-600,
+        body.admin-dashboard .bg-green-600,
+        body.admin-dashboard .bg-indigo-500 {
+            color: #fffaf2 !important;
+            background-color: var(--ed-charcoal, #30302e) !important;
+            border: 1px solid var(--ed-charcoal, #30302e) !important;
+            box-shadow: 0 8px 20px rgba(45, 42, 38, 0.16) !important;
+        }
+        body.admin-dashboard .bg-blue-500:hover,
+        body.admin-dashboard .bg-green-500:hover,
+        body.admin-dashboard .bg-green-600:hover,
+        body.admin-dashboard .bg-indigo-500:hover {
+            background-color: var(--ed-charcoal-hover, #3d3d3a) !important;
+        }
+        body.admin-dashboard .bg-red-500 {
+            background-color: var(--ed-danger, #b54a40) !important;
+        }
+        body.admin-dashboard .bg-red-500:hover { background-color: #9d4038 !important; }
+        body.admin-dashboard .stat-card > div > div:first-child {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px !important;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+        }
+        body.admin-dashboard main button.transition,
+        body.admin-dashboard main button {
+            transition: transform 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+        }
+        body.admin-dashboard main button:active { transform: translateY(1px); }
+
+        body.admin-dashboard table {
+            border-collapse: collapse;
+            font-variant-numeric: tabular-nums;
+        }
+        body.admin-dashboard table thead {
+            background: rgba(236, 230, 219, 0.58) !important;
+        }
+        body.admin-dashboard table th {
+            color: var(--ed-text-2, #5e5d59) !important;
+            font-weight: 600 !important;
+            letter-spacing: 0.04em;
+        }
+        body.admin-dashboard table td,
+        body.admin-dashboard table th {
+            border-bottom-color: var(--ed-line-soft, rgba(77, 76, 72, 0.09)) !important;
+        }
+        body.admin-dashboard table tbody tr:hover {
+            background: rgba(201, 100, 66, 0.06);
+        }
+
+        .modal-overlay {
+            background: rgba(30, 29, 27, 0.48) !important;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+        .msg-content-truncate {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        body.admin-dashboard svg.lucide { display: inline-block; width: 1em; height: 1em; vertical-align: -0.15em; flex-shrink: 0; }
+        @keyframes lucide-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .lucide-spin { animation: lucide-spin 1s linear infinite; }
+        .status-pending { background: var(--ed-warning-soft, rgba(165, 101, 36, 0.13)); color: var(--ed-warning, #a56524); }
+        .status-replied { background: var(--ed-success-soft, rgba(61, 116, 91, 0.12)); color: var(--ed-success, #3d745b); }
+        .status-success { background: var(--ed-success-soft, rgba(61, 116, 91, 0.12)); color: var(--ed-success, #3d745b); }
+        .status-fail { background: var(--ed-danger-soft, rgba(181, 74, 64, 0.12)); color: var(--ed-danger, #b54a40); }
+
+        body.admin-dashboard .modal-overlay :where(h2, h3),
+        body.admin-dashboard [role="dialog"] :where(h2, h3) {
+            font-family: var(--ed-serif, "Iowan Old Style", "Songti SC", Georgia, serif);
+            font-weight: 600;
+            letter-spacing: -0.015em;
+        }
+
+        @media (max-width: 768px) {
+            .ws-sidebar.mobile-open { display: flex !important; flex-direction: column; }
+            body.admin-dashboard main h1 { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 admin-dashboard">
+    <!-- 顶部导航栏 -->
+    <nav class="ws-topbar">
+        <button class="ws-menu-btn" type="button" onclick="toggleSidebar()" aria-label="打开导航">
+            <i data-lucide="menu"></i>
+        </button>
+        <a class="ws-brand" href="../nav.html" aria-label="返回系统导航">
+            <span class="ws-brand-mark"><i data-lucide="heart-pulse"></i></span>
+            <span class="ws-brand-title">血友病管理系统</span>
+            <span class="ws-role">管理端</span>
+        </a>
+        <div class="ws-topbar-right">
+            <span class="ws-user">
+                <i data-lucide="shield-check"></i>
+                <span id="admin-info"><span id="admin-name">管理员</span></span>
+            </span>
+            <button type="button" onclick="logout()" class="ws-logout">
+                <i data-lucide="log-out"></i><span>退出</span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="ws-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
+
+    <div class="ws-workspace">
+        <!-- 侧边栏 -->
+        <aside id="sidebar" class="sidebar ws-sidebar">
+            <h2 class="ws-sidebar-heading">
+                <i data-lucide="layout-dashboard"></i>
+                管理菜单
+            </h2>
+            <nav class="ws-nav" aria-label="管理后台导航">
+                <ul class="space-y-2" style="list-style:none;margin:0;padding:0;">
+                    <li>
+                        <a href="javascript:void(0)" class="nav-item active" onclick="showSection('dashboard', this)">
+                            <i data-lucide="gauge"></i> <span>仪表盘</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="javascript:void(0)" class="nav-item" onclick="showSection('patients', this)">
+                            <i data-lucide="users"></i> <span>患者管理</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="javascript:void(0)" class="nav-item" onclick="showSection('doctors', this)">
+                            <i data-lucide="stethoscope"></i> <span>医生管理</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="javascript:void(0)" class="nav-item" onclick="showSection('messages', this)">
+                            <i data-lucide="mail"></i> <span>消息中心</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="javascript:void(0)" class="nav-item" onclick="showSection('logs', this)">
+                            <i data-lucide="file-text"></i> <span>系统日志</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- 主内容区域 -->
+        <main class="ws-main">
+            <!-- 仪表盘内容 -->
+            <div id="dashboard-section" class="section-content">
+                <h1 class="text-2xl font-bold mb-6">管理仪表盘</h1>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-lg shadow stat-card">
+                        <div class="flex items-center">
+                            <div class="p-3 rounded-full bg-blue-100 text-blue-600 mr-4"><i data-lucide="users" class="text-xl"></i></div>
+                            <div>
+                                <p class="text-gray-500">总患者数</p>
+                                <p class="text-2xl font-bold" id="total-patients">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow stat-card">
+                        <div class="flex items-center">
+                            <div class="p-3 rounded-full bg-green-100 text-green-600 mr-4"><i data-lucide="stethoscope" class="text-xl"></i></div>
+                            <div>
+                                <p class="text-gray-500">医生总数</p>
+                                <p class="text-2xl font-bold" id="total-doctors">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow stat-card">
+                        <div class="flex items-center">
+                            <div class="p-3 rounded-full bg-yellow-100 text-yellow-600 mr-4"><i data-lucide="mail" class="text-xl"></i></div>
+                            <div>
+                                <p class="text-gray-500">待回复留言</p>
+                                <p class="text-2xl font-bold" id="total-pending">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow stat-card">
+                        <div class="flex items-center">
+                            <div class="p-3 rounded-full bg-purple-100 text-purple-600 mr-4"><i data-lucide="log-in" class="text-xl"></i></div>
+                            <div>
+                                <p class="text-gray-500">今日登录</p>
+                                <p class="text-2xl font-bold" id="total-logins">0</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow mb-8">
+                    <h2 class="text-xl font-semibold mb-4">最近活动</h2>
+                    <div id="recent-activity"><p class="text-gray-400"><i data-lucide="loader-circle" class="mr-2 lucide-spin"></i>加载中...</p></div>
+                </div>
+            </div>
+
+            <!-- 患者管理内容 -->
+            <div id="patients-section" class="section-content hidden">
+                <h1 class="text-2xl font-bold mb-6">患者管理</h1>
+                <div class="mb-6 flex flex-wrap justify-between items-center gap-3">
+                    <div class="flex flex-wrap gap-2">
+                        <input type="text" id="patient-search" placeholder="搜索姓名或电话..." class="px-4 py-2 border border-gray-300 rounded-lg" onkeydown="if(event.key==='Enter')searchPatients()">
+                        <button onclick="searchPatients()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg"><i data-lucide="search"></i> 搜索</button>
+                    </div>
+                    <button onclick="showAddPatientModal()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg"><i data-lucide="plus"></i> 添加患者</button>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <div id="patients-list"><p class="text-gray-400"><i data-lucide="loader-circle" class="mr-2 lucide-spin"></i>加载中...</p></div>
+                </div>
+            </div>
+
+            <!-- 医生管理内容 -->
+            <div id="doctors-section" class="section-content hidden">
+                <h1 class="text-2xl font-bold mb-6">医生管理</h1>
+                <div class="mb-6 flex flex-wrap justify-between items-center gap-3">
+                    <div class="flex flex-wrap gap-2">
+                        <input type="text" id="doctor-search" placeholder="搜索姓名或电话..." class="px-4 py-2 border border-gray-300 rounded-lg" onkeydown="if(event.key==='Enter')searchDoctors()">
+                        <button onclick="searchDoctors()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg"><i data-lucide="search"></i> 搜索</button>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="showDoctorInviteModal()" class="bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg"><i data-lucide="link"></i> 邀请注册</button>
+                        <button onclick="showAddDoctorModal()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg"><i data-lucide="plus"></i> 添加医生</button>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <div id="doctors-list"><p class="text-gray-400"><i data-lucide="loader-circle" class="mr-2 lucide-spin"></i>加载中...</p></div>
+                </div>
+            </div>
+
+            <!-- 消息中心内容 -->
+            <div id="messages-section" class="section-content hidden">
+                <h1 class="text-2xl font-bold mb-6">消息中心</h1>
+                <div class="mb-6 flex flex-wrap gap-2">
+                    <select id="msg-status-filter" class="px-4 py-2 border border-gray-300 rounded-lg" onchange="loadMessages()">
+                        <option value="">全部状态</option>
+                        <option value="pending">待回复</option>
+                        <option value="replied">已回复</option>
+                    </select>
+                    <input type="text" id="msg-dept-filter" placeholder="筛选科室..." class="px-4 py-2 border border-gray-300 rounded-lg" onkeydown="if(event.key==='Enter')loadMessages()">
+                    <button onclick="loadMessages()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg"><i data-lucide="filter"></i> 筛选</button>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <div id="messages-list"><p class="text-gray-400"><i data-lucide="loader-circle" class="mr-2 lucide-spin"></i>加载中...</p></div>
+                </div>
+            </div>
+
+            <!-- 系统日志内容 -->
+            <div id="logs-section" class="section-content hidden">
+                <h1 class="text-2xl font-bold mb-6">系统日志</h1>
+                <div class="mb-6 flex flex-wrap gap-2">
+                    <select id="log-user-type" class="px-4 py-2 border border-gray-300 rounded-lg" onchange="loadLogs()">
+                        <option value="">全部用户类型</option>
+                        <option value="patient">患者</option>
+                        <option value="admin">管理员</option>
+                    </select>
+                    <input type="date" id="log-date-from" class="px-4 py-2 border border-gray-300 rounded-lg" onchange="loadLogs()">
+                    <span class="self-center text-gray-500">至</span>
+                    <input type="date" id="log-date-to" class="px-4 py-2 border border-gray-300 rounded-lg" onchange="loadLogs()">
+                    <button onclick="loadLogs()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg"><i data-lucide="filter"></i> 筛选</button>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <div id="logs-list"><p class="text-gray-400"><i data-lucide="loader-circle" class="mr-2 lucide-spin"></i>加载中...</p></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // ============ 配置 ============
+        const API_BASE_URL = (() => {
+            const p = window.location.pathname;
+            return p.includes('/admin-panel/') ? 'api' : '/admin-panel/api';
+        })();
+
+        // ============ 省市数据 ============
+        const CITY_DATA = {
+            '北京市': ['北京市'], '上海市': ['上海市'], '天津市': ['天津市'], '重庆市': ['重庆市'],
+            '河北省': ['石家庄市','唐山市','秦皇岛市','邯郸市','邢台市','保定市','张家口市','承德市','沧州市','廊坊市','衡水市'],
+            '山西省': ['太原市','大同市','阳泉市','长治市','晋城市','朔州市','晋中市','运城市','忻州市','临汾市','吕梁市'],
+            '辽宁省': ['沈阳市','大连市','鞍山市','抚顺市','本溪市','丹东市','锦州市','营口市','阜新市','辽阳市','盘锦市','铁岭市','朝阳市','葫芦岛市'],
+            '吉林省': ['长春市','吉林市','四平市','辽源市','通化市','白山市','松原市','白城市','延边朝鲜族自治州'],
+            '黑龙江省': ['哈尔滨市','齐齐哈尔市','鸡西市','鹤岗市','双鸭山市','大庆市','伊春市','佳木斯市','七台河市','牡丹江市','黑河市','绥化市','大兴安岭地区'],
+            '江苏省': ['南京市','无锡市','徐州市','常州市','苏州市','南通市','连云港市','淮安市','盐城市','扬州市','镇江市','泰州市','宿迁市'],
+            '浙江省': ['杭州市','宁波市','温州市','嘉兴市','湖州市','绍兴市','金华市','衢州市','舟山市','台州市','丽水市'],
+            '安徽省': ['合肥市','芜湖市','蚌埠市','淮南市','马鞍山市','淮北市','铜陵市','安庆市','黄山市','滁州市','阜阳市','宿州市','六安市','亳州市','池州市','宣城市'],
+            '福建省': ['福州市','厦门市','莆田市','三明市','泉州市','漳州市','南平市','龙岩市','宁德市'],
+            '江西省': ['南昌市','景德镇市','萍乡市','九江市','新余市','鹰潭市','赣州市','吉安市','宜春市','抚州市','上饶市'],
+            '山东省': ['济南市','青岛市','淄博市','枣庄市','东营市','烟台市','潍坊市','济宁市','泰安市','威海市','日照市','临沂市','德州市','聊城市','滨州市','菏泽市'],
+            '河南省': ['郑州市','开封市','洛阳市','平顶山市','安阳市','鹤壁市','新乡市','焦作市','濮阳市','许昌市','漯河市','三门峡市','南阳市','商丘市','信阳市','周口市','驻马店市','济源市'],
+            '湖北省': ['武汉市','黄石市','十堰市','宜昌市','襄阳市','鄂州市','荆门市','孝感市','荆州市','黄冈市','咸宁市','随州市','恩施土家族苗族自治州','仙桃市','潜江市','天门市','神农架林区'],
+            '湖南省': ['长沙市','株洲市','湘潭市','衡阳市','邵阳市','岳阳市','常德市','张家界市','益阳市','郴州市','永州市','怀化市','娄底市','湘西土家族苗族自治州'],
+            '广东省': ['广州市','韶关市','深圳市','珠海市','汕头市','佛山市','江门市','湛江市','茂名市','肇庆市','惠州市','梅州市','汕尾市','河源市','阳江市','清远市','东莞市','中山市','潮州市','揭阳市','云浮市'],
+            '海南省': ['海口市','三亚市','三沙市','儋州市','五指山市','琼海市','文昌市','万宁市','东方市','定安县','屯昌县','澄迈县','临高县','白沙黎族自治县','昌江黎族自治县','乐东黎族自治县','陵水黎族自治县','保亭黎族苗族自治县','琼中黎族苗族自治县'],
+            '四川省': ['成都市','自贡市','攀枝花市','泸州市','德阳市','绵阳市','广元市','遂宁市','内江市','乐山市','南充市','眉山市','宜宾市','广安市','达州市','雅安市','巴中市','资阳市','阿坝藏族羌族自治州','甘孜藏族自治州','凉山彝族自治州'],
+            '贵州省': ['贵阳市','六盘水市','遵义市','安顺市','毕节市','铜仁市','黔西南布依族苗族自治州','黔东南苗族侗族自治州','黔南布依族苗族自治州'],
+            '云南省': ['昆明市','曲靖市','玉溪市','保山市','昭通市','丽江市','普洱市','临沧市','楚雄彝族自治州','红河哈尼族彝族自治州','文山壮族苗族自治州','西双版纳傣族自治州','大理白族自治州','德宏傣族景颇族自治州','怒江傈僳族自治州','迪庆藏族自治州'],
+            '陕西省': ['西安市','铜川市','宝鸡市','咸阳市','渭南市','延安市','汉中市','榆林市','安康市','商洛市'],
+            '甘肃省': ['兰州市','嘉峪关市','金昌市','白银市','天水市','武威市','张掖市','平凉市','酒泉市','庆阳市','定西市','陇南市','临夏回族自治州','甘南藏族自治州'],
+            '青海省': ['西宁市','海东市','海北藏族自治州','黄南藏族自治州','海南藏族自治州','果洛藏族自治州','玉树藏族自治州','海西蒙古族藏族自治州'],
+            '内蒙古自治区': ['呼和浩特市','包头市','乌海市','赤峰市','通辽市','鄂尔多斯市','呼伦贝尔市','巴彦淖尔市','乌兰察布市','兴安盟','锡林郭勒盟','阿拉善盟'],
+            '广西壮族自治区': ['南宁市','柳州市','桂林市','梧州市','北海市','防城港市','钦州市','贵港市','玉林市','百色市','贺州市','河池市','来宾市','崇左市'],
+            '西藏自治区': ['拉萨市','日喀则市','昌都市','林芝市','山南市','那曲市','阿里地区'],
+            '宁夏回族自治区': ['银川市','石嘴山市','吴忠市','固原市','中卫市'],
+            '新疆维吾尔自治区': ['乌鲁木齐市','克拉玛依市','吐鲁番市','哈密市','昌吉回族自治州','博尔塔拉蒙古自治州','巴音郭楞蒙古自治州','阿克苏地区','克孜勒苏柯尔克孜自治州','喀什地区','和田地区','伊犁哈萨克自治州','塔城地区','阿勒泰地区'],
+            '香港特别行政区': ['香港特别行政区'],
+            '澳门特别行政区': ['澳门特别行政区'],
+            '台湾省': ['台北市','新北市','桃园市','台中市','台南市','高雄市','基隆市','新竹市','嘉义市','新竹县','苗栗县','彰化县','南投县','云林县','嘉义县','屏东县','宜兰县','花莲县','台东县','澎湖县']
+        };
+
+        const PROVINCE_OPTIONS = Object.keys(CITY_DATA).map(p => '<option value="' + p + '">' + p + '</option>').join('');
+
+        // ============ 初始化 ============
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!sessionStorage.getItem('adminInfo')) {
+                window.location.href = 'admin_login.html';
+                return;
+            }
+            const adminInfo = JSON.parse(sessionStorage.getItem('adminInfo'));
+            document.getElementById('admin-name').textContent = adminInfo.name || adminInfo.username;
+            loadDashboardStats();
+            loadRecentActivity();
+        });
+
+        // ============ 通用 ============
+        function toggleSidebar(open) {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            if (!sidebar) return;
+            if (typeof open === 'boolean') sidebar.classList.toggle('mobile-open', open);
+            else sidebar.classList.toggle('mobile-open');
+            if (backdrop) backdrop.classList.toggle('show', sidebar.classList.contains('mobile-open'));
+        }
+
+        function showSection(name, el) {
+            document.querySelectorAll('.section-content').forEach(s => s.classList.add('hidden'));
+            document.getElementById(name + '-section').classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(n => {
+                n.classList.remove('active', 'text-blue-900');
+                n.classList.add('text-gray-700');
+            });
+            if (el) {
+                el.classList.add('active');
+                el.classList.remove('text-gray-700');
+                el.classList.add('text-blue-900');
+            }
+            if (window.innerWidth <= 768) toggleSidebar(false);
+            switch(name) {
+                case 'dashboard': loadDashboardStats(); loadRecentActivity(); break;
+                case 'patients': loadPatients(); break;
+                case 'doctors': loadDoctors(); break;
+                case 'messages': loadMessages(); break;
+                case 'logs': loadLogs(); break;
+            }
+        }
+
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                sessionStorage.removeItem('adminInfo');
+                window.location.href = 'admin_login.html';
+            }
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            if (m) m.remove();
+        }
+
+        function escHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        function apiFetch(url, options) {
+            return fetch(url, options).then(r => {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            });
+        }
+
+        // ============ 仪表盘 ============
+        function loadDashboardStats() {
+            document.getElementById('total-patients').textContent = '...';
+            document.getElementById('total-doctors').textContent = '...';
+            document.getElementById('total-pending').textContent = '...';
+            document.getElementById('total-logins').textContent = '...';
+
+            apiFetch(API_BASE_URL + '/admin.php?action=stats', { signal: AbortSignal.timeout(8000) })
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('total-patients').textContent = data.data.totalPatients || 0;
+                        document.getElementById('total-doctors').textContent = data.data.totalDoctors || 0;
+                        document.getElementById('total-pending').textContent = data.data.pendingMessages || 0;
+                        document.getElementById('total-logins').textContent = data.data.todayLogins || 0;
+                    } else {
+                        ['total-patients','total-doctors','total-pending','total-logins'].forEach(id => {
+                            document.getElementById(id).textContent = '-';
+                            document.getElementById(id).style.color = '#b54a40';
+                        });
+                    }
+                })
+                .catch(err => {
+                    const msg = err.name === 'TimeoutError' ? '请求超时' : '网络错误';
+                    ['total-patients','total-doctors','total-pending','total-logins'].forEach(id => {
+                        document.getElementById(id).textContent = '-';
+                        document.getElementById(id).style.color = '#b54a40';
+                        document.getElementById(id).title = msg;
+                    });
+                });
+        }
+
+        function loadRecentActivity() {
+            const div = document.getElementById('recent-activity');
+            div.innerHTML = '<p class="text-gray-400"><i data-lucide="loader-circle" class="mr-2 lucide-spin"></i>加载中...</p>';
+            apiFetch(API_BASE_URL + '/admin.php?action=recent-activity', { signal: AbortSignal.timeout(8000) })
+                .then(data => {
+                    if (data.success && data.data && data.data.length > 0) {
+                        let html = '<ul class="space-y-3">';
+                        data.data.forEach(a => {
+                            const sc = a.status === 'success' ? 'status-success' : 'status-fail';
+                            const st = a.status === 'success' ? '成功' : '失败';
+                            html += '<li class="border-b pb-3 last:border-b-0 last:pb-0">'
+                                + '<div class="flex justify-between items-center flex-wrap gap-2">'
+                                + '<span><i data-lucide="circle-user-round" class="mr-1 text-blue-500"></i>'
+                                + '<span class="font-medium">' + escHtml(a.user || '未知用户') + '</span>'
+                                + '<span class="text-gray-500 ml-2">' + escHtml(a.action) + '</span></span>'
+                                + '<div><span class="px-2 py-0.5 rounded text-xs ' + sc + '">' + st + '</span>'
+                                + '<span class="text-gray-500 text-sm ml-2">' + escHtml(a.time) + '</span></div>'
+                                + '</div></li>';
+                        });
+                        html += '</ul>';
+                        div.innerHTML = html;
+                    } else {
+                        div.innerHTML = '<p class="text-gray-500">暂无活动记录</p>';
+                    }
+                })
+                .catch(err => {
+                    div.innerHTML = '<p class="text-red-500"><i data-lucide="circle-alert" class="mr-2"></i>加载失败</p>';
+                });
+        }
+
+        // ============ 省市联动 ============
+        function populateCities(selectId, province, preselectedCity) {
+            const sel = document.getElementById(selectId);
+            sel.innerHTML = '';
+            if (province && CITY_DATA[province]) {
+                CITY_DATA[province].forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c;
+                    opt.textContent = c;
+                    if (c === preselectedCity) opt.selected = true;
+                    sel.appendChild(opt);
+                });
+                sel.disabled = false;
+            } else {
+                sel.innerHTML = '<option value="">请先选择省份</option>';
+                sel.disabled = true;
+            }
+        }
+
+        // ============ 患者管理 ============
+        function loadPatients() {
+            const div = document.getElementById('patients-list');
+            div.innerHTML = '<p class="text-gray-400"><i data-lucide="loader-circle" class="mr-2 lucide-spin"></i>加载中...</p>';
+            apiFetch(API_BASE_URL + '/patients.php?action=list', { signal: AbortSignal.timeout(8000) })
+                .then(data => {
+                    if (data.success) {
+                        renderPatientTable(data.data);
+                    } else {
+                        div.innerHTML = '<p class="text-red-500">加载失败: ' + escHtml(data.message) + '</p>';
+                    }
+                })
+                .catch(err => {
+                    div.innerHTML = '<p class="text-red-500">加载失败，请刷新页面重试</p>';
+                });
+        }
+
+        function searchPatients() {
+            const term = document.getElementById('patient-search').value;
+            const url = API_BASE_URL + '/patients.php?action=list' + (term ? '&search=' + encodeURIComponent(term) : '');
+            const div = document.getElementById('patients-list');
+            div.innerHTML = '<p class="text-gray-400"><i data-lucide="loader-circle" class="mr-2 lucide-spin"></i>搜索中...</p>';
+            apiFetch(url, { signal: AbortSignal.timeout(8000) })
+                .then(data => {
+                    if (data.success) renderPatientTable(data.data);
+                    else div.innerHTML = '<p class="text-red-500">搜索失败: ' + escHtml(data.message) + '</p>';
+                })
+                .catch(() => { div.innerHTML = '<p class="text-red-500">搜索失败</p>'; });
+        }
+
+        function renderPatientTable(patients) {
+            const div = document.getElementById('patients-list');
+            if (!patients || patients.length === 0) {
+                div.innerHTML = '<p class="text-gray-500">暂无患者数据</p>';
+                return;
+            }
+            let html = '<div class="overflow-x-auto"><table class="min-w-full divide-y divide-gray-200">'
+                + '<thead class="bg-gray-50"><tr>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">姓名</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">年龄</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">性别</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">血友病类型</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">地区</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">联系电话</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">操作</th>'
+                + '</tr></thead><tbody class="bg-white divide-y divide-gray-200">';
+            patients.forEach(p => {
+                const region = [p.province, p.city].filter(Boolean).join(' ') || '-';
+                html += '<tr>'
+                    + '<td class="px-4 py-3 whitespace-nowrap">' + p.id + '</td>'
+                    + '<td class="px-4 py-3 whitespace-nowrap">' + escHtml(p.name) + '</td>'
+                    + '<td class="px-4 py-3 whitespace-nowrap">' + p.age + '</td>'
+                    + '<td class="px-4 py-3 whitespace-nowrap">' + (p.gender === 'male' ? '男' : '女') + '</td>'
+                    + '<td class="px-4 py-3 whitespace-nowrap">' + escHtml(p.hemophilia_type) + '</td>'
+                    + '<td class="px-4 py-3 whitespace-nowrap">' + escHtml(region) + '</td>'
+                    + '<td class="px-4 py-3 whitespace-nowrap">' + escHtml(p.phone || 'N/A') + '</td>'
+                    + '<td class="px-4 py-3 whitespace-nowrap">'
+                    + '<button onclick="showEditPatientModal(' + p.id + ')" class="text-blue-600 hover:text-blue-900 mr-3"><i data-lucide="square-pen"></i> 编辑</button>'
+                    + '<button onclick="deletePatient(' + p.id + ')" class="text-red-600 hover:text-red-900"><i data-lucide="trash-2"></i> 删除</button>'
+                    + '</td></tr>';
+            });
+            html += '</tbody></table></div>';
+            div.innerHTML = html;
+        }
+
+        function buildProvinceSelect(id, selected) {
+            return '<select id="' + id + '" class="w-full px-3 py-2 border border-gray-300 rounded" required>'
+                + '<option value="">请选择省份</option>'
+                + Object.keys(CITY_DATA).map(p => '<option value="' + p + '"' + (p === selected ? ' selected' : '') + '>' + p + '</option>').join('')
+                + '</select>';
+        }
+
+        function showAddPatientModal() {
+            const html = '<div id="add-patient-modal" class="fixed inset-0 modal-overlay flex items-center justify-center z-50">'
+                + '<div class="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">'
+                + '<div class="flex justify-between items-center mb-4"><h3 class="text-lg font-semibold">添加患者</h3>'
+                + '<button onclick="closeModal(\'add-patient-modal\')" class="text-gray-500 hover:text-gray-700"><i data-lucide="x"></i></button></div>'
+                + '<form id="add-patient-form"><div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">'
+                + '<div><label class="block text-gray-700 mb-1">姓名 <span class="text-red-500">*</span></label>'
+                + '<input type="text" id="p-name" class="w-full px-3 py-2 border rounded" required></div>'
+                + '<div><label class="block text-gray-700 mb-1">手机号 <span class="text-red-500">*</span></label>'
+                + '<input type="text" id="p-phone" class="w-full px-3 py-2 border rounded" maxlength="11" required></div>'
+                + '<div><label class="block text-gray-700 mb-1">密码 <span class="text-red-500">*</span></label>'
+                + '<input type="password" id="p-password" class="w-full px-3 py-2 border rounded" minlength="6" required></div>'
+                + '<div><label class="block text-gray-700 mb-1">年龄 <span class="text-red-500">*</span></label>'
+                + '<input type="number" id="p-age" class="w-full px-3 py-2 border rounded" min="0" max="120" required></div>'
+                + '<div><label class="block text-gray-700 mb-1">性别</label>'
+                + '<div class="flex space-x-4 mt-1"><label class="inline-flex items-center"><input type="radio" name="p-gender" value="male" checked><span class="ml-2">男</span></label>'
+                + '<label class="inline-flex items-center"><input type="radio" name="p-gender" value="female"><span class="ml-2">女</span></label></div></div>'
+                + '<div><label class="block text-gray-700 mb-1">血友病类型</label>'
+                + '<select id="p-type" class="w-full px-3 py-2 border rounded" onchange="onTypeChange(\'p\')">'
+                + '<option value="A">甲型(A型)</option><option value="B">乙型(B型)</option><option value="VWD">血管性血友病</option></select></div>'
+                + '<div><label class="block text-gray-700 mb-1">省</label>'
+                + buildProvinceSelect('p-province', '') + '</div>'
+                + '<div><label class="block text-gray-700 mb-1">市</label>'
+                + '<select id="p-city" class="w-full px-3 py-2 border rounded" disabled><option value="">请先选择省份</option></select></div>'
+                + '<div><label class="block text-gray-700 mb-1">体重(kg)</label>'
+                + '<input type="number" id="p-weight" step="0.1" class="w-full px-3 py-2 border rounded" min="0" max="300" required></div>'
+                + '<div><label class="block text-gray-700 mb-1">基础活性(%)</label>'
+                + '<input type="number" id="p-activity" step="0.1" class="w-full px-3 py-2 border rounded" min="0" max="100" value="0" required></div>'
+                + '<div><label class="block text-gray-700 mb-1">半衰期(h)</label>'
+                + '<input type="number" id="p-half-life" step="0.1" class="w-full px-3 py-2 border rounded" min="0" max="200"></div>'
+                + '<div><label class="block text-gray-700 mb-1">回收率(%)</label>'
+                + '<input type="number" id="p-recovery" step="0.1" class="w-full px-3 py-2 border rounded" min="0" max="300"></div>'
+                + '<div><label class="block text-gray-700 mb-1">抑制物</label>'
+                + '<div class="flex space-x-4 mt-1"><label class="inline-flex items-center"><input type="radio" name="p-inhibitor" value="1"><span class="ml-2">有</span></label>'
+                + '<label class="inline-flex items-center"><input type="radio" name="p-inhibitor" value="0" checked><span class="ml-2">无</span></label></div></div>'
+                + '</div><div class="flex justify-end space-x-3">'
+                + '<button type="button" onclick="closeModal(\'add-patient-modal\')" class="px-4 py-2 border rounded text-gray-700">取消</button>'
+                + '<button type="submit" class="px-4 py-2 bg-blue-500 text-white rounded">添加</button></div></form></div></div>';
+            document.body.insertAdjacentHTML('beforeend', html);
+            document.getElementById('p-province').addEventListener('change', function() { populateCities('p-city', this.value, ''); });
+            document.getElementById('add-patient-form').onsubmit = function(e) { e.preventDefault(); addPatient(); };
+        }
+
+        function onTypeChange(prefix) {
+            const type = document.getElementById(prefix + '-type').value;
+            const hlInput = document.getElementById(prefix + '-half-life');
+            const rrInput = document.getElementById(prefix + '-recovery');
+            if (type === 'A' && !hlInput.value) hlInput.value = 12;
+            if (type === 'A' && !rrInput.value) rrInput.value = 200;
+            if (type === 'B' && !hlInput.value) hlInput.value = 24;
+            if (type === 'B' && !rrInput.value) rrInput.value = 100;
+        }
+
+        function addPatient() {
+            const data = {
+                name: document.getElementById('p-name').value,
+                phone: document.getElementById('p-phone').value,
+                password: document.getElementById('p-password').value,
+                age: parseInt(document.getElementById('p-age').value),
+                gender: document.querySelector('input[name="p-gender"]:checked').value,
+                hemophilia_type: document.getElementById('p-type').value,
+                province: document.getElementById('p-province').value,
+                city: document.getElementById('p-city').value,
+                weight: parseFloat(document.getElementById('p-weight').value) || 0,
+                baseline_activity: parseFloat(document.getElementById('p-activity').value) || 0,
+                half_life: document.getElementById('p-half-life').value ? parseFloat(document.getElementById('p-half-life').value) : null,
+                recovery_rate: document.getElementById('p-recovery').value ? parseFloat(document.getElementById('p-recovery').value) : null,
+                inhibitor: parseInt(document.querySelector('input[name="p-inhibitor"]:checked').value)
+            };
+            apiFetch(API_BASE_URL + '/patients.php?action=create', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+            }).then(r => {
+                if (r.success) { closeModal('add-patient-modal'); loadPatients(); alert('患者添加成功'); }
+                else alert('添加失败: ' + r.message);
+            }).catch(() => alert('添加失败，网络错误'));
+        }
+
+        function showEditPatientModal(patientId) {
+            apiFetch(API_BASE_URL + '/patients.php?action=detail&id=' + patientId)
+                .then(data => {
+                    if (!data.success) { alert('获取患者详情失败: ' + data.message); return; }
+                    const p = data.data;
+                    const gM = p.gender === 'male' ? ' checked' : '';
+                    const gF = p.gender === 'female' ? ' checked' : '';
+                    const inh1 = p.inhibitor == 1 ? ' checked' : '';
+                    const inh0 = p.inhibitor != 1 ? ' checked' : '';
+                    const html = '<div id="edit-patient-modal" class="fixed inset-0 modal-overlay flex items-center justify-center z-50">'
+                        + '<div class="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">'
+                        + '<div class="flex justify-between items-center mb-4"><h3 class="text-lg font-semibold">编辑患者</h3>'
+                        + '<button onclick="closeModal(\'edit-patient-modal\')" class="text-gray-500 hover:text-gray-700"><i data-lucide="x"></i></button></div>'
+                        + '<form id="edit-patient-form"><input type="hidden" id="ep-id" value="' + p.id + '">'
+                        + '<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">'
+                        + '<div><label class="block text-gray-700 mb-1">姓名 <span class="text-red-500">*</span></label>'
+                        + '<input type="text" id="ep-name" class="w-full px-3 py-2 border rounded" value="' + escHtml(p.name) + '" required></div>'
+                        + '<div><label class="block text-gray-700 mb-1">手机号 <span class="text-red-500">*</span></label>'
+                        + '<input type="text" id="ep-phone" class="w-full px-3 py-2 border rounded" value="' + escHtml(p.phone) + '" maxlength="11" required></div>'
+                        + '<div><label class="block text-gray-700 mb-1">年龄</label>'
+                        + '<input type="number" id="ep-age" class="w-full px-3 py-2 border rounded" min="0" max="120" value="' + (p.age || 0) + '"></div>'
+                        + '<div><label class="block text-gray-700 mb-1">性别</label>'
+                        + '<div class="flex space-x-4 mt-1"><label class="inline-flex items-center"><input type="radio" name="ep-gender" value="male"' + gM + '><span class="ml-2">男</span></label>'
+                        + '<label class="inline-flex items-center"><input type="radio" name="ep-gender" value="female"' + gF + '><span class="ml-2">女</span></label></div></div>'
+                        + '<div><label class="block text-gray-700 mb-1">血友病类型</label>'
+                        + '<select id="ep-type" class="w-full px-3 py-2 border rounded" onchange="onTypeChange(\'ep\')">'
+                        + '<option value="A"' + (p.hemophilia_type === 'A' ? ' selected' : '') + '>甲型(A型)</option>'
+                        + '<option value="B"' + (p.hemophilia_type === 'B' ? ' selected' : '') + '>乙型(B型)</option>'
+                        + '<option value="VWD"' + (p.hemophilia_type === 'VWD' ? ' selected' : '') + '>血管性血友病</option></select></div>'
+                        + '<div><label class="block text-gray-700 mb-1">省</label>'
+                        + buildProvinceSelect('ep-province', p.province) + '</div>'
+                        + '<div><label class="block text-gray-700 mb-1">市</label>'
+                        + '<select id="ep-city" class="w-full px-3 py-2 border rounded" disabled><option value="">请先选择省份</option></select></div>'
+                        + '<div><label class="block text-gray-700 mb-1">体重(kg)</label>'
+                        + '<input type="number" id="ep-weight" step="0.1" class="w-full px-3 py-2 border rounded" min="0" max="300" value="' + (p.weight || 0) + '"></div>'
+                        + '<div><label class="block text-gray-700 mb-1">基础活性(%)</label>'
+                        + '<input type="number" id="ep-activity" step="0.1" class="w-full px-3 py-2 border rounded" min="0" max="100" value="' + (p.baseline_activity || 0) + '"></div>'
+                        + '<div><label class="block text-gray-700 mb-1">半衰期(h)</label>'
+                        + '<input type="number" id="ep-half-life" step="0.1" class="w-full px-3 py-2 border rounded" min="0" max="200" value="' + (p.half_life || '') + '"></div>'
+                        + '<div><label class="block text-gray-700 mb-1">回收率(%)</label>'
+                        + '<input type="number" id="ep-recovery" step="0.1" class="w-full px-3 py-2 border rounded" min="0" max="300" value="' + (p.recovery_rate || '') + '"></div>'
+                        + '<div><label class="block text-gray-700 mb-1">抑制物</label>'
+                        + '<div class="flex space-x-4 mt-1"><label class="inline-flex items-center"><input type="radio" name="ep-inhibitor" value="1"' + inh1 + '><span class="ml-2">有</span></label>'
+                        + '<label class="inline-flex items-center"><input type="radio" name="ep-inhibitor" value="0"' + inh0 + '><span class="ml-2">无</span></label></div></div>'
+                        + '</div><div class="flex justify-end space-x-3">'
+                        + '<button type="button" onclick="closeModal(\'edit-patient-modal\')" class="px-4 py-2 border rounded text-gray-700">取消</button>'
+                        + '<button type="submit" class="px-4 py-2 bg-blue-500 text-white rounded">更新</button></div></form></div></div>';
+                    document.body.insertAdjacentHTML('beforeend', html);
+                    populateCities('ep-city', p.province, p.city || '');
+                    document.getElementById('ep-province').addEventListener('change', function() { populateCities('ep-city', this.value, ''); });
+                    document.getElementById('edit-patient-form').onsubmit = function(e) { e.preventDefault(); updatePatient(); };
+                })
+                .catch(() => alert('获取患者详情失败'));
+        }
+
+        function updatePatient() {
+            const id = document.getElementById('ep-id').value;
+            const data = {
+                name: document.getElementById('ep-name').value,
+                phone: document.getElementById('ep-phone').value,
+                age: parseInt(document.getElementById('ep-age').value),
+                gender: document.querySelector('input[name="ep-gender"]:checked').value,
+                hemophilia_type: document.getElementById('ep-type').value,
+                province: document.getElementById('ep-province').value,
+                city: document.getElementById('ep-city').value,
+                weight: parseFloat(document.getElementById('ep-weight').value) || 0,
+                baseline_activity: parseFloat(document.getElementById('ep-activity').value) || 0,
+                half_life: document.getElementById('ep-half-life').value ? parseFloat(document.getElementById('ep-half-life').value) : null,
+                recovery_rate: document.getElementById('ep-recovery').value ? parseFloat(document.getElementById('ep-recovery').value) : null,
+                inhibitor: parseInt(document.querySelector('input[name="ep-inhibitor"]:checked').value)
+            };
+            apiFetch(API_BASE_URL + '/patients.php?action=update&id=' + id, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+            }).then(r => {
+                if (r.success) { closeModal('edit-patient-modal'); loadPatients(); alert('更新成功'); }
+                else alert('更新失败: ' + r.message);
+            }).catch(() => alert('更新失败，网络错误'));
+        }
+
+        function deletePatient(id) {
+            if (!confirm('确定要删除此患者吗？此操作不可撤销。')) return;
+            apiFetch(API_BASE_URL + '/patients.php?id=' + id, { method: 'DELETE' })
+                .then(r => { if (r.success) { loadPatients(); alert('删除成功'); } else alert('删除失败: ' + r.message); })
+                .catch(() => alert('删除失败，网络错误'));
+        }
+
+        // ============ 医生管理 ============
+        function loadDoctors() {
+            const div = document.getElementById('doctors-list');
+            div.innerHTML = '<p class="text-gray-400"><i data-lucide="loader-circle" class="mr-2 lucide-spin"></i>加载中...</p>';
+            apiFetch(API_BASE_URL + '/doctors.php?action=list', { signal: AbortSignal.timeout(8000) })
+                .then(data => {
+                    if (data.success) renderDoctorTable(data.data);
+                    else div.innerHTML = '<p class="text-red-500">加载失败: ' + escHtml(data.message) + '</p>';
+                })
+                .catch(() => { div.innerHTML = '<p class="text-red-500">加载失败，请刷新页面重试</p>'; });
+        }
+
+        function searchDoctors() {
+            const term = document.getElementById('doctor-search').value;
+            const url = API_BASE_URL + '/doctors.php?action=list' + (term ? '&search=' + encodeURIComponent(term) : '');
+            const div = document.getElementById('doctors-list');
+            div.innerHTML = '<p class="text-gray-400"><i data-lucide="loader-circle" class="mr-2 lucide-spin"></i>搜索中...</p>';
+            apiFetch(url, { signal: AbortSignal.timeout(8000) })
+                .then(data => { if (data.success) renderDoctorTable(data.data); else div.innerHTML = '<p class="text-red-500">搜索失败</p>'; })
+                .catch(() => { div.innerHTML = '<p class="text-red-500">搜索失败</p>'; });
+        }
+
+        function renderDoctorTable(doctors) {
+            const div = document.getElementById('doctors-list');
+            if (!doctors || doctors.length === 0) {
+                div.innerHTML = '<p class="text-gray-500">暂无医生数据</p>';
+                return;
+            }
+            let html = '<div class="overflow-x-auto"><table class="min-w-full divide-y divide-gray-200">'
+                + '<thead class="bg-gray-50"><tr>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">姓名</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">医院</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">科室</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">联系电话</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">状态</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">操作</th>'
+                + '</tr></thead><tbody class="bg-white divide-y divide-gray-200">';
+            doctors.forEach(d => {
+                const stClass = d.status == 1 ? 'status-replied' : 'status-pending';
+                const stText = d.status == 1 ? '启用' : '禁用';
+                html += '<tr>'
+                    + '<td class="px-4 py-3">' + d.id + '</td>'
+                    + '<td class="px-4 py-3">' + escHtml(d.name) + '</td>'
+                    + '<td class="px-4 py-3">' + escHtml(d.hospital || '') + '</td>'
+                    + '<td class="px-4 py-3">' + escHtml(d.department || '') + '</td>'
+                    + '<td class="px-4 py-3">' + escHtml(d.phone || 'N/A') + '</td>'
+                    + '<td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-xs ' + stClass + '">' + stText + '</span></td>'
+                    + '<td class="px-4 py-3">'
+                    + '<button onclick="showEditDoctorModal(' + d.id + ')" class="text-blue-600 hover:text-blue-900 mr-3"><i data-lucide="square-pen"></i> 编辑</button>'
+                    + '<button onclick="deleteDoctor(' + d.id + ')" class="text-red-600 hover:text-red-900"><i data-lucide="trash-2"></i> 删除</button>'
+                    + '</td></tr>';
+            });
+            html += '</tbody></table></div>';
+            div.innerHTML = html;
+        }
+
+        function showAddDoctorModal() {
+            const html = '<div id="add-doctor-modal" class="fixed inset-0 modal-overlay flex items-center justify-center z-50">'
+                + '<div class="bg-white rounded-lg p-6 w-full max-w-md">'
+                + '<div class="flex justify-between items-center mb-4"><h3 class="text-lg font-semibold">添加医生</h3>'
+                + '<button onclick="closeModal(\'add-doctor-modal\')" class="text-gray-500 hover:text-gray-700"><i data-lucide="x"></i></button></div>'
+                + '<form id="add-doctor-form">'
+                + '<div class="mb-4"><label class="block text-gray-700 mb-1">姓名 <span class="text-red-500">*</span></label>'
+                + '<input type="text" id="d-name" class="w-full px-3 py-2 border rounded" required></div>'
+                + '<div class="mb-4"><label class="block text-gray-700 mb-1">手机号 <span class="text-red-500">*</span></label>'
+                + '<input type="text" id="d-phone" class="w-full px-3 py-2 border rounded" required></div>'
+                + '<div class="mb-4"><label class="block text-gray-700 mb-1">医院 <span class="text-red-500">*</span></label>'
+                + '<input type="text" id="d-hospital" class="w-full px-3 py-2 border rounded" required></div>'
+                + '<div class="mb-4"><label class="block text-gray-700 mb-1">科室 <span class="text-red-500">*</span></label>'
+                + '<input type="text" id="d-department" class="w-full px-3 py-2 border rounded" required></div>'
+                + '<div class="mb-4"><label class="block text-gray-700 mb-1">密码 <span class="text-red-500">*</span></label>'
+                + '<input type="password" id="d-password" class="w-full px-3 py-2 border rounded" minlength="6" required></div>'
+                + '<div class="flex justify-end space-x-3">'
+                + '<button type="button" onclick="closeModal(\'add-doctor-modal\')" class="px-4 py-2 border rounded text-gray-700">取消</button>'
+                + '<button type="submit" class="px-4 py-2 bg-blue-500 text-white rounded">添加</button></div>'
+                + '</form></div></div>';
+            document.body.insertAdjacentHTML('beforeend', html);
+            document.getElementById('add-doctor-form').onsubmit = function(e) { e.preventDefault(); addDoctor(); };
+        }
+
+        function addDoctor() {
+            const data = {
+                name: document.getElementById('d-name').value,
+                phone: document.getElementById('d-phone').value,
+                hospital: document.getElementById('d-hospital').value,
+                department: document.getElementById('d-department').value,
+                password: document.getElementById('d-password').value
+            };
+            apiFetch(API_BASE_URL + '/doctors.php?action=create', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+            }).then(r => {
+                if (r.success) { closeModal('add-doctor-modal'); loadDoctors(); alert('医生添加成功'); }
+                else alert('添加失败: ' + r.message);
+            }).catch(() => alert('添加失败，网络错误'));
+        }
+
+        function showEditDoctorModal(doctorId) {
+            apiFetch(API_BASE_URL + '/doctors.php?action=detail&id=' + doctorId)
+                .then(data => {
+                    if (!data.success) { alert('获取医生详情失败'); return; }
+                    const d = data.data;
+                    const html = '<div id="edit-doctor-modal" class="fixed inset-0 modal-overlay flex items-center justify-center z-50">'
+                        + '<div class="bg-white rounded-lg p-6 w-full max-w-md">'
+                        + '<div class="flex justify-between items-center mb-4"><h3 class="text-lg font-semibold">编辑医生</h3>'
+                        + '<button onclick="closeModal(\'edit-doctor-modal\')" class="text-gray-500 hover:text-gray-700"><i data-lucide="x"></i></button></div>'
+                        + '<form id="edit-doctor-form"><input type="hidden" id="ed-id" value="' + d.id + '">'
+                        + '<div class="mb-4"><label class="block text-gray-700 mb-1">姓名</label>'
+                        + '<input type="text" id="ed-name" class="w-full px-3 py-2 border rounded" value="' + escHtml(d.name) + '" required></div>'
+                        + '<div class="mb-4"><label class="block text-gray-700 mb-1">手机号</label>'
+                        + '<input type="text" id="ed-phone" class="w-full px-3 py-2 border rounded" value="' + escHtml(d.phone) + '" required></div>'
+                        + '<div class="mb-4"><label class="block text-gray-700 mb-1">医院</label>'
+                        + '<input type="text" id="ed-hospital" class="w-full px-3 py-2 border rounded" value="' + escHtml(d.hospital || '') + '" required></div>'
+                        + '<div class="mb-4"><label class="block text-gray-700 mb-1">科室</label>'
+                        + '<input type="text" id="ed-department" class="w-full px-3 py-2 border rounded" value="' + escHtml(d.department || '') + '" required></div>'
+                        + '<div class="mb-4"><label class="block text-gray-700 mb-1">状态</label>'
+                        + '<select id="ed-status" class="w-full px-3 py-2 border rounded">'
+                        + '<option value="1"' + (d.status == 1 ? ' selected' : '') + '>启用</option>'
+                        + '<option value="0"' + (d.status != 1 ? ' selected' : '') + '>禁用</option></select></div>'
+                        + '<div class="mb-4"><label class="block text-gray-700 mb-1">重置密码</label>'
+                        + '<input type="password" id="ed-password" class="w-full px-3 py-2 border rounded" placeholder="留空则不修改密码"></div>'
+                        + '<div class="flex justify-end space-x-3">'
+                        + '<button type="button" onclick="closeModal(\'edit-doctor-modal\')" class="px-4 py-2 border rounded text-gray-700">取消</button>'
+                        + '<button type="submit" class="px-4 py-2 bg-blue-500 text-white rounded">更新</button></div>'
+                        + '</form></div></div>';
+                    document.body.insertAdjacentHTML('beforeend', html);
+                    document.getElementById('edit-doctor-form').onsubmit = function(e) { e.preventDefault(); updateDoctor(); };
+                })
+                .catch(() => alert('获取医生详情失败'));
+        }
+
+        function updateDoctor() {
+            const id = document.getElementById('ed-id').value;
+            const data = {
+                name: document.getElementById('ed-name').value,
+                phone: document.getElementById('ed-phone').value,
+                hospital: document.getElementById('ed-hospital').value,
+                department: document.getElementById('ed-department').value,
+                status: parseInt(document.getElementById('ed-status').value)
+            };
+            const pw = document.getElementById('ed-password').value;
+            if (pw) data.password = pw;
+            apiFetch(API_BASE_URL + '/doctors.php?action=update&id=' + id, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+            }).then(r => {
+                if (r.success) { closeModal('edit-doctor-modal'); loadDoctors(); alert('更新成功'); }
+                else alert('更新失败: ' + r.message);
+            }).catch(() => alert('更新失败，网络错误'));
+        }
+
+        function deleteDoctor(id) {
+            if (!confirm('确定要删除此医生吗？此操作不可撤销。')) return;
+            apiFetch(API_BASE_URL + '/doctors.php?id=' + id, { method: 'DELETE' })
+                .then(r => { if (r.success) { loadDoctors(); alert('删除成功'); } else alert('删除失败: ' + r.message); })
+                .catch(() => alert('删除失败，网络错误'));
+        }
+
+        function showDoctorInviteModal() {
+            const html = '<div id="doctor-invite-modal" class="fixed inset-0 modal-overlay flex items-center justify-center z-50">'
+                + '<div class="bg-white rounded-lg p-6 w-full max-w-lg">'
+                + '<div class="flex justify-between items-center mb-4"><h3 class="text-lg font-semibold">生成一次性邀请注册页面</h3>'
+                + '<button onclick="closeModal(\'doctor-invite-modal\')" class="text-gray-500 hover:text-gray-700"><i data-lucide="x"></i></button></div>'
+                + '<div class="mb-3 text-sm text-gray-600">该链接仅用于医生注册，且只能注册一次。注册成功后链接立即失效。</div>'
+                + '<div class="mb-4"><label class="block text-gray-700 mb-1">医院（可选，自动填入注册页）</label>'
+                + '<input type="text" id="invite-hospital" class="w-full px-3 py-2 border rounded" value=""></div>'
+                + '<div class="mb-4"><label class="block text-gray-700 mb-1">科室（可选，自动填入注册页）</label>'
+                + '<input type="text" id="invite-department" class="w-full px-3 py-2 border rounded" value=""></div>'
+                + '<div class="mb-4"><label class="block text-gray-700 mb-1">有效期（小时）</label>'
+                + '<input type="number" id="invite-expire-hours" class="w-full px-3 py-2 border rounded" value="24" min="1" max="168"></div>'
+                + '<div class="mb-4"><label class="block text-gray-700 mb-1">注册表单链接</label>'
+                + '<input type="text" id="invite-url" class="w-full px-3 py-2 border rounded bg-gray-100 text-gray-500" readonly placeholder="点击“生成注册链接”后显示"></div>'
+                + '<div class="flex justify-end space-x-3">'
+                + '<button type="button" onclick="closeModal(\'doctor-invite-modal\')" class="px-4 py-2 border rounded text-gray-700">关闭</button>'
+                + '<button type="button" onclick="generateDoctorInviteLink()" class="px-4 py-2 bg-green-600 text-white rounded">生成注册链接</button>'
+                + '<button type="button" onclick="copyInviteLink()" class="px-4 py-2 bg-blue-500 text-white rounded">复制链接</button>'
+                + '</div></div></div>';
+            document.body.insertAdjacentHTML('beforeend', html);
+        }
+
+        function generateDoctorInviteLink() {
+            const payload = {
+                hospital: document.getElementById('invite-hospital').value.trim(),
+                department: document.getElementById('invite-department').value.trim(),
+                expires_hours: parseInt(document.getElementById('invite-expire-hours').value || '24', 10)
+            };
+            apiFetch(API_BASE_URL + '/doctors.php?action=create_invite', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).then(r => {
+                if (!r.success) {
+                    alert('生成失败: ' + r.message);
+                    return;
+                }
+                const inviteUrl = r.data.invite_url || '';
+                document.getElementById('invite-url').value = inviteUrl;
+                alert('邀请链接已生成');
+            }).catch(() => alert('生成失败，网络错误'));
+        }
+
+        function copyInviteLink() {
+            const input = document.getElementById('invite-url');
+            if (!input || !input.value) {
+                alert('请先生成邀请链接');
+                return;
+            }
+            input.select();
+            input.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            alert('已复制邀请链接');
+        }
+
+        // ============ 消息管理 ============
+        function loadMessages() {
+            const div = document.getElementById('messages-list');
+            div.innerHTML = '<p class="text-gray-400"><i data-lucide="loader-circle" class="mr-2 lucide-spin"></i>加载中...</p>';
+            const status = document.getElementById('msg-status-filter').value;
+            const dept = document.getElementById('msg-dept-filter').value;
+            let url = API_BASE_URL + '/messages.php?action=list';
+            const params = [];
+            if (status) params.push('status=' + encodeURIComponent(status));
+            if (dept) params.push('department=' + encodeURIComponent(dept));
+            if (params.length) url += '&' + params.join('&');
+
+            apiFetch(url, { signal: AbortSignal.timeout(8000) })
+                .then(data => {
+                    if (data.success) renderMessages(data.data);
+                    else div.innerHTML = '<p class="text-red-500">加载失败: ' + escHtml(data.message) + '</p>';
+                })
+                .catch(() => { div.innerHTML = '<p class="text-red-500">加载失败，请刷新页面重试</p>'; });
+        }
+
+        function renderMessages(messages) {
+            const div = document.getElementById('messages-list');
+            if (!messages || messages.length === 0) {
+                div.innerHTML = '<p class="text-gray-500">暂无消息数据</p>';
+                return;
+            }
+            let html = '<div class="overflow-x-auto"><table class="min-w-full divide-y divide-gray-200">'
+                + '<thead class="bg-gray-50"><tr>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">发送者</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">科室</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">内容</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">附件</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">时间</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">状态</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">操作</th>'
+                + '</tr></thead><tbody class="bg-white divide-y divide-gray-200">';
+            messages.forEach(m => {
+                const stClass = m.status === 'replied' ? 'status-replied' : 'status-pending';
+                const stText = m.status === 'replied' ? '已回复' : '待回复';
+                const contentPreview = (m.content || '').length > 30 ? (m.content || '').substring(0, 30) + '...' : (m.content || '');
+                const hasImages = m.images && m.images !== 'null' && m.images !== '';
+                const hasDicom = !!m.dicom_batch_id;
+                let attachBadge = '';
+                if (hasImages) attachBadge += '<span class="inline-block bg-blue-100 text-blue-700 text-xs px-1.5 py-0.5 rounded mr-1"><i data-lucide="image"></i> 图</span>';
+                if (hasDicom) attachBadge += '<span class="inline-block bg-purple-100 text-purple-700 text-xs px-1.5 py-0.5 rounded"><i data-lucide="scan-line"></i> 影像</span>';
+                html += '<tr>'
+                    + '<td class="px-4 py-3">' + m.id + '</td>'
+                    + '<td class="px-4 py-3">' + escHtml(m.patient_name || '访客') + '</td>'
+                    + '<td class="px-4 py-3">' + escHtml(m.department || '-') + '</td>'
+                    + '<td class="px-4 py-3 msg-content-truncate" title="' + escHtml(m.content || '') + '">' + escHtml(contentPreview) + '</td>'
+                    + '<td class="px-4 py-3">' + (attachBadge || '<span class="text-gray-400">-</span>') + '</td>'
+                    + '<td class="px-4 py-3 whitespace-nowrap">' + escHtml(m.created_at || '') + '</td>'
+                    + '<td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-xs ' + stClass + '">' + stText + '</span></td>'
+                    + '<td class="px-4 py-3 whitespace-nowrap">'
+                    + '<button onclick="viewMessage(' + m.id + ')" class="text-blue-600 hover:text-blue-900 mr-3"><i data-lucide="eye"></i> 查看</button>'
+                    + '<button onclick="deleteMessage(' + m.id + ')" class="text-red-600 hover:text-red-900"><i data-lucide="trash-2"></i> 删除</button>'
+                    + '</td></tr>';
+            });
+            html += '</tbody></table></div>';
+            div.innerHTML = html;
+        }
+
+        function viewMessage(msgId) {
+            apiFetch(API_BASE_URL + '/messages.php?action=detail&id=' + msgId)
+                .then(data => {
+                    if (!data.success) { alert('获取消息详情失败'); return; }
+                    const m = data.data;
+                    const stClass = m.status === 'replied' ? 'status-replied' : 'status-pending';
+                    const stText = m.status === 'replied' ? '已回复' : '待回复';
+
+                    // 解析图片
+                    let imagesHtml = '';
+                    try {
+                        const imgs = m.images ? (typeof m.images === 'string' ? JSON.parse(m.images) : m.images) : [];
+                        if (Array.isArray(imgs) && imgs.length > 0) {
+                            imagesHtml = '<div class="border-t pt-3"><span class="text-gray-500 font-medium">附带图片：</span>'
+                                + '<div class="flex flex-wrap gap-2 mt-2">';
+                            imgs.forEach(img => {
+                                const src = typeof img === 'string' ? img : img.url || img.src || '';
+                                if (src) {
+                                    imagesHtml += '<img src="' + escHtml(src) + '" class="w-24 h-24 object-cover rounded border cursor-pointer hover:opacity-80" onclick="window.open(this.src,\'_blank\')" alt="图片">';
+                                }
+                            });
+                            imagesHtml += '</div></div>';
+                        }
+                    } catch(e) {}
+
+                    // DICOM 影像提示
+                    let dicomHtml = '';
+                    if (m.dicom_batch_id) {
+                        dicomHtml = '<div class="border-t pt-3"><span class="text-gray-500 font-medium"><i data-lucide="scan-line"></i> DICOM影像：</span>'
+                            + '<span class="text-purple-600 ml-2">批次 ' + escHtml(m.dicom_batch_id) + '</span></div>';
+                    }
+
+                    // 删除提示
+                    const hasAttachments = (m.images && m.images !== 'null' && m.images !== '') || m.dicom_batch_id;
+
+                    const html = '<div id="view-msg-modal" class="fixed inset-0 modal-overlay flex items-center justify-center z-50">'
+                        + '<div class="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">'
+                        + '<div class="flex justify-between items-center mb-4"><h3 class="text-lg font-semibold">留言详情 #' + m.id + '</h3>'
+                        + '<button onclick="closeModal(\'view-msg-modal\')" class="text-gray-500 hover:text-gray-700"><i data-lucide="x"></i></button></div>'
+                        + '<div class="space-y-3">'
+                        + '<div><span class="text-gray-500">发送者：</span>' + escHtml(m.patient_name || '访客') + '</div>'
+                        + '<div><span class="text-gray-500">联系电话：</span>' + escHtml(m.phone || '-') + '</div>'
+                        + '<div><span class="text-gray-500">年龄：</span>' + (m.age || '-') + '</div>'
+                        + '<div><span class="text-gray-500">地区：</span>' + escHtml([m.province, m.city].filter(Boolean).join(' ') || '-') + '</div>'
+                        + '<div><span class="text-gray-500">咨询科室：</span>' + escHtml(m.department || '-') + '</div>'
+                        + '<div><span class="text-gray-500">状态：</span><span class="px-2 py-0.5 rounded text-xs ' + stClass + '">' + stText + '</span></div>'
+                        + '<div><span class="text-gray-500">留言时间：</span>' + escHtml(m.created_at || '-') + '</div>'
+                        + '<div class="border-t pt-3"><span class="text-gray-500 font-medium">留言内容：</span>'
+                        + '<p class="mt-2 bg-gray-50 p-3 rounded">' + escHtml(m.content || '') + '</p></div>'
+                        + (m.reply_content ? '<div class="border-t pt-3"><span class="text-gray-500 font-medium">医生回复（' + escHtml(m.doctor_name || '') + '）：</span>'
+                        + '<p class="mt-2 bg-green-50 p-3 rounded">' + escHtml(m.reply_content) + '</p>'
+                        + '<p class="text-xs text-gray-400 mt-1">回复时间：' + escHtml(m.reply_time || '') + '</p></div>' : '')
+                        + imagesHtml
+                        + dicomHtml
+                        + '</div>'
+                        + '<div class="flex justify-end space-x-3 mt-6">'
+                        + '<button type="button" onclick="closeModal(\'view-msg-modal\')" class="px-4 py-2 border rounded text-gray-700">关闭</button>'
+                        + '<button onclick="deleteMessage(' + m.id + ');closeModal(\'view-msg-modal\')" class="px-4 py-2 bg-red-500 text-white rounded">'
+                        + '<i data-lucide="trash-2"></i> 删除留言' + (hasAttachments ? '及附件' : '') + '</button>'
+                        + '</div></div></div>';
+                    document.body.insertAdjacentHTML('beforeend', html);
+                })
+                .catch(() => alert('获取消息详情失败'));
+        }
+
+        function deleteMessage(id) {
+            if (!confirm('确定要删除此留言吗？删除后将同时清理关联的图片和影像文件，此操作不可撤销。')) return;
+            apiFetch(API_BASE_URL + '/messages.php?id=' + id, { method: 'DELETE' })
+                .then(r => { if (r.success) { loadMessages(); alert(r.message || '删除成功'); } else alert('删除失败: ' + r.message); })
+                .catch(() => alert('删除失败，网络错误'));
+        }
+
+        // ============ 系统日志 ============
+        function loadLogs() {
+            const div = document.getElementById('logs-list');
+            div.innerHTML = '<p class="text-gray-400"><i data-lucide="loader-circle" class="mr-2 lucide-spin"></i>加载中...</p>';
+            const userType = document.getElementById('log-user-type').value;
+            const dateFrom = document.getElementById('log-date-from').value;
+            const dateTo = document.getElementById('log-date-to').value;
+            let url = API_BASE_URL + '/logs.php?action=list';
+            const params = [];
+            if (userType) params.push('userType=' + encodeURIComponent(userType));
+            if (dateFrom) params.push('dateFrom=' + encodeURIComponent(dateFrom));
+            if (dateTo) params.push('dateTo=' + encodeURIComponent(dateTo));
+            if (params.length) url += '&' + params.join('&');
+
+            apiFetch(url, { signal: AbortSignal.timeout(8000) })
+                .then(data => {
+                    if (data.success) renderLogs(data.data);
+                    else div.innerHTML = '<p class="text-red-500">加载失败: ' + escHtml(data.message) + '</p>';
+                })
+                .catch(() => { div.innerHTML = '<p class="text-red-500">加载失败，请刷新页面重试</p>'; });
+        }
+
+        function renderLogs(logs) {
+            const div = document.getElementById('logs-list');
+            if (!logs || logs.length === 0) {
+                div.innerHTML = '<p class="text-gray-500">暂无日志数据</p>';
+                return;
+            }
+            let html = '<div class="overflow-x-auto"><table class="min-w-full divide-y divide-gray-200">'
+                + '<thead class="bg-gray-50"><tr>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">用户</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">用户类型</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">IP地址</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">User-Agent</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">登录时间</th>'
+                + '<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">状态</th>'
+                + '</tr></thead><tbody class="bg-white divide-y divide-gray-200">';
+            logs.forEach(l => {
+                const typeMap = { patient: '患者', admin: '管理员', doctor: '医生' };
+                const stClass = l.status === 'success' ? 'status-success' : 'status-fail';
+                const stText = l.status === 'success' ? '成功' : '失败';
+                html += '<tr>'
+                    + '<td class="px-4 py-3">' + l.id + '</td>'
+                    + '<td class="px-4 py-3">' + escHtml(l.user_name || 'ID:' + l.user_id) + '</td>'
+                    + '<td class="px-4 py-3">' + escHtml(typeMap[l.user_type] || l.user_type || '-') + '</td>'
+                    + '<td class="px-4 py-3">' + escHtml(l.ip_address || '-') + '</td>'
+                    + '<td class="px-4 py-3 msg-content-truncate" title="' + escHtml(l.user_agent || '') + '">' + escHtml((l.user_agent || '').substring(0, 40)) + '</td>'
+                    + '<td class="px-4 py-3 whitespace-nowrap">' + escHtml(l.login_time || '') + '</td>'
+                    + '<td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-xs ' + stClass + '">' + stText + '</span></td>'
+                    + '</tr>';
+            });
+            html += '</tbody></table></div>';
+            div.innerHTML = html;
+        }
+    </script>
+</body>
+</html>

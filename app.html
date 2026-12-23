@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-patient-theme="anthropic" data-patient-page="shell">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>血友病管理系统</title>
+    <script src="/assets/vendor/lucide/lucide.min.js"></script>
+    <script src="common/data-sync.js?v=20260726sync2"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Aptos', 'Segoe UI Variable', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+            background:
+                radial-gradient(circle at 82% -10%, rgba(201, 100, 66, 0.10), transparent 34%),
+                linear-gradient(180deg, #faf9f5 0%, #f5f4ed 100%);
+            -webkit-overflow-scrolling: touch;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 页面主体 */
+        .app-shell {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* iframe 容器层 - 所有 iframe 叠放，只显示当前 tab */
+        .frame-stack {
+            flex: 1 1 auto;
+            position: relative;
+            min-height: 0;
+            background: #f5f4ed;
+        }
+
+        .frame-stack iframe {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            border: none;
+            background: #f5f4ed;
+            display: none;
+        }
+        .frame-stack iframe.active {
+            display: block;
+        }
+
+        /* 底部导航栏 */
+        .shell-nav {
+            flex: 0 0 auto;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: linear-gradient(180deg, rgba(250, 249, 245, 0.88), rgba(250, 249, 245, 0.98));
+            backdrop-filter: blur(20px) saturate(1.35);
+            -webkit-backdrop-filter: blur(20px) saturate(1.35);
+            border-top: 1px solid rgba(77, 76, 72, 0.14);
+            z-index: 9999;
+            padding: 6px 0;
+            padding-bottom: calc(6px + env(safe-area-inset-bottom, 8px));
+            min-height: 58px;
+            box-shadow:
+                0 -12px 32px rgba(48, 48, 46, 0.07),
+                inset 0 1px 0 rgba(255, 255, 255, 0.88);
+        }
+
+        .shell-nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 4px 6px;
+            flex: 1;
+            max-width: 72px;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            color: #87867f;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 500;
+            line-height: 1.1;
+            transition: all 0.25s cubic-bezier(0.22, 0.61, 0.36, 1);
+            -webkit-tap-highlight-color: transparent;
+            text-decoration: none;
+            position: relative;
+            letter-spacing: 0.02em;
+            overflow: hidden;
+        }
+
+        .shell-nav-btn i {
+            font-size: 20px;
+            display: block;
+            transition: transform 0.25s cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+
+        .shell-nav-btn.active {
+            color: #141413;
+            font-weight: 600;
+            background: rgba(201, 100, 66, 0.10);
+            border-color: rgba(201, 100, 66, 0.20);
+            box-shadow: 0 8px 18px rgba(48, 48, 46, 0.06);
+        }
+
+        .shell-nav-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 16px;
+            height: 2px;
+            border-radius: 8px;
+            background: linear-gradient(90deg, #ad5034, #c96442);
+            animation: navDotIn 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+
+        .shell-nav-btn.active i {
+            transform: scale(1.1);
+        }
+
+        .shell-nav-btn:not(.active):active {
+            transform: scale(0.9);
+            opacity: 0.6;
+        }
+
+        @keyframes navDotIn {
+            from { width: 0; opacity: 0; }
+            to { width: 16px; opacity: 1; }
+        }
+    </style>
+<link rel="stylesheet" href="common/patient-anthropic-overrides.css?v=20260810bookframe4">
+    <script defer src="common/patient-anthropic-ui.js?v=20260726a"></script>
+</head>
+<body>
+    <div class="app-shell">
+    <!-- iframe 容器层：每个 tab 一个 iframe，切换时隐藏/显示 -->
+    <div class="frame-stack" id="frameStack"></div>
+
+    <!-- 底部导航栏 -->
+    <nav class="shell-nav" id="shellNav">
+        <button class="shell-nav-btn active" data-tab="ai" onclick="switchTab('ai', this)">
+            <i data-lucide="bot"></i><span>AI</span>
+        </button>
+        <button class="shell-nav-btn" data-tab="message" onclick="switchTab('message', this)">
+            <i data-lucide="stethoscope"></i><span>留言</span>
+        </button>
+        <button class="shell-nav-btn" data-tab="injection" onclick="switchTab('injection', this)">
+            <i data-lucide="syringe"></i><span>注射</span>
+        </button>
+        <button class="shell-nav-btn" data-tab="mymessage" onclick="switchTab('mymessage', this)">
+            <i data-lucide="message-square"></i><span>消息</span>
+        </button>
+        <button class="shell-nav-btn" data-tab="surgery" onclick="switchTab('surgery', this)">
+            <i data-lucide="hospital"></i><span>手术</span>
+        </button>
+        <button class="shell-nav-btn" data-tab="joint" onclick="switchTab('joint', this)">
+            <i data-lucide="bone"></i><span>关节</span>
+        </button>
+        <button class="shell-nav-btn" data-tab="profile" onclick="switchTab('profile', this)">
+            <i data-lucide="user-circle"></i><span>我的</span>
+        </button>
+    </nav>
+    </div>
+
+    <script>
+        // ========== Tab 路由映射 ==========
+        var TAB_ROUTES = {
+    ai:        'hemophilia-ai/index.html?theme=20260810bookframe4',
+    message:   'patient-messages/patient_dashboard.html?theme=20260810bookframe4',
+    injection: 'injection-activity/activity_mobile.html?theme=20260810bookframe4',
+    mymessage: 'patient-messages/my_messages.html?theme=20260810bookframe4',
+    surgery:   'injection-activity/surgery_monitor_v2.html?v=20260409_1&theme=20260810bookframe4',
+    joint:     'injection-activity/target_joint_management.html?theme=20260810bookframe4',
+    profile:   'patient-profile/profile_mobile.html?theme=20260810bookframe4'
+        };
+
+        var currentTab = '';
+        var frameStack = document.getElementById('frameStack');
+        var frames = {}; // tab -> iframe 元素的缓存映射
+        var pendingTabRefreshes = {}; // tab -> 尚未成功投递的数据刷新
+        var MESSAGE_TARGET_ORIGIN = (
+            window.location.origin && window.location.origin !== 'null'
+        ) ? window.location.origin : '*';
+
+        // 需要在切换时刷新数据的页面（这些页面不会自动感知数据变化）
+        var REFRESH_ON_SWITCH = {
+            mymessage: true,
+            message: true,
+            injection: true,
+            surgery: true,
+            joint: true,
+            profile: true
+        };
+
+        // 数据域到业务 Tab 的映射。AI 助手写库成功后会立即刷新已加载页面；
+        // 尚未加载的页面首次打开时仍会直接读取数据库最新值。
+        var DATA_SCOPE_TABS = {
+            injection: ['injection'],
+            marstacimab: ['injection'],
+            messages: ['message', 'mymessage'],
+            surgery: ['surgery'],
+            joints: ['joint'],
+            profile: ['profile'],
+            patient: ['ai', 'profile'],
+            risk: ['injection', 'surgery', 'joint']
+        };
+
+        function mergeScopes(existing, incoming) {
+            var merged = Array.isArray(existing) ? existing.slice() : [];
+            (Array.isArray(incoming) ? incoming : []).forEach(function(scope) {
+                if (merged.indexOf(scope) === -1) merged.push(scope);
+            });
+            return merged;
+        }
+
+        function flushPendingTabRefresh(tab) {
+            var iframe = frames[tab];
+            var pending = pendingTabRefreshes[tab];
+            if (!pending || !iframe || iframe.dataset.loaded !== '1' || !iframe.contentWindow) {
+                return false;
+            }
+
+            try {
+                iframe.contentWindow.postMessage({
+                    type: 'refreshData',
+                    realtime: !!pending.realtime,
+                    scopes: pending.scopes || [],
+                    eventId: pending.eventId || ''
+                }, MESSAGE_TARGET_ORIGIN);
+                delete pendingTabRefreshes[tab];
+                return true;
+            } catch (error) {
+                return false;
+            }
+        }
+
+        function queueTabRefresh(tab, payload) {
+            var existing = pendingTabRefreshes[tab] || {};
+            var next = payload || {};
+            pendingTabRefreshes[tab] = {
+                realtime: !!(existing.realtime || next.realtime),
+                scopes: mergeScopes(existing.scopes, next.scopes),
+                eventId: next.eventId || existing.eventId || ''
+            };
+            flushPendingTabRefresh(tab);
+        }
+
+        function refreshTabsForDataEvent(event) {
+            var tabs = {};
+            var scopes = event && Array.isArray(event.scopes) ? event.scopes : [];
+
+            scopes.forEach(function(scope) {
+                var mapped = DATA_SCOPE_TABS[scope] || [];
+                mapped.forEach(function(tab) { tabs[tab] = true; });
+            });
+
+            // 未知数据域按兼容策略刷新所有业务页，避免新增工具后出现静默陈旧数据。
+            if (!Object.keys(tabs).length) {
+                Object.keys(REFRESH_ON_SWITCH).forEach(function(tab) { tabs[tab] = true; });
+            }
+
+            Object.keys(tabs).forEach(function(tab) {
+                queueTabRefresh(tab, {
+                    realtime: true,
+                    scopes: scopes,
+                    eventId: event && event.id ? event.id : ''
+                });
+            });
+        }
+
+        if (window.AppDataSync) {
+            window.AppDataSync.subscribe('*', refreshTabsForDataEvent);
+        }
+
+        // ========== 获取或创建 iframe（懒加载，首次切换时才创建） ==========
+        function getFrame(tab) {
+            if (frames[tab]) return frames[tab];
+
+            var iframe = document.createElement('iframe');
+            iframe.setAttribute('allow', 'clipboard-read; clipboard-write');
+            iframe.dataset.tab = tab;
+            frameStack.appendChild(iframe);
+            frames[tab] = iframe;
+
+            // 先挂 load 监听，再由 switchTab 设置 src，避免本地缓存页面过快加载时漏掉状态。
+            iframe.addEventListener('load', function() {
+                iframe.dataset.loaded = '1';
+                flushPendingTabRefresh(tab);
+
+                setTimeout(function() {
+                    if (iframe.contentWindow) {
+                        var h = iframe.clientHeight;
+                        iframe.contentWindow.postMessage({ type: 'frameHeight', height: h }, '*');
+                    }
+                }, 150);
+            });
+
+            return iframe;
+        }
+
+        // ========== 初始化 ==========
+        function init() {
+            var params = new URLSearchParams(window.location.search);
+            var startTab = params.get('tab') || 'ai';
+            if (!TAB_ROUTES[startTab]) startTab = 'ai';
+            switchTab(startTab, document.querySelector('[data-tab="' + startTab + '"]'));
+
+            // 监听子页面 postMessage
+            window.addEventListener('message', handleMessage);
+
+            // resize 时通知当前活跃 iframe
+            window.addEventListener('resize', function() {
+                setTimeout(function() {
+                    var activeFrame = frames[currentTab];
+                    if (activeFrame && activeFrame.contentWindow) {
+                        var h = activeFrame.clientHeight;
+                        activeFrame.contentWindow.postMessage({ type: 'frameHeight', height: h }, '*');
+                    }
+                }, 50);
+            });
+        }
+
+        // ========== 切换 Tab ==========
+        function switchTab(tab, btnEl) {
+            if (!TAB_ROUTES[tab]) return;
+            if (tab === currentTab) {
+                if (REFRESH_ON_SWITCH[tab]) {
+                    queueTabRefresh(tab, { realtime: false, scopes: [] });
+                }
+                return;
+            }
+
+            // 隐藏旧 tab 的 iframe
+            if (currentTab && frames[currentTab]) {
+                frames[currentTab].classList.remove('active');
+            }
+
+            currentTab = tab;
+
+            // 更新按钮高亮
+            document.querySelectorAll('.shell-nav-btn').forEach(function(b) {
+                b.classList.remove('active');
+            });
+            if (btnEl) btnEl.classList.add('active');
+
+            // 更新 URL（不刷新）
+            var newUrl = window.location.pathname + '?tab=' + tab;
+            history.replaceState(null, '', newUrl);
+
+            // 获取或创建 iframe
+            var iframe = getFrame(tab);
+
+            // 懒加载：首次显示时才设置 src
+            if (!iframe.src || iframe.src === 'about:blank' || iframe.src === location.href) {
+                var src = TAB_ROUTES[tab];
+                iframe.src = src + (src.indexOf('?') > -1 ? '&' : '?') + 'embed=1';
+            }
+
+            // 显示当前 tab
+            iframe.classList.add('active');
+
+            // 通知子页面刷新数据（非首次加载时）
+            if (REFRESH_ON_SWITCH[tab] && iframe.dataset.loaded === '1') {
+                setTimeout(function() {
+                    queueTabRefresh(tab, { realtime: false, scopes: [] });
+                }, 100);
+            }
+        }
+
+        // ========== 接收子页面消息 ==========
+        function handleMessage(event) {
+            var data = event.data;
+            if (!data || typeof data !== 'object') return;
+
+            switch (data.type) {
+                case 'switchTab':
+                    var tab = data.tab;
+                    var btnEl = document.querySelector('[data-tab="' + tab + '"]');
+                    if (btnEl) switchTab(tab, btnEl);
+                    break;
+
+                case 'logout':
+                    localStorage.removeItem('currentUser');
+                    localStorage.removeItem('loginType');
+                    localStorage.removeItem('loginTime');
+                    localStorage.removeItem('sessionExpire');
+                    window.location.href = 'patient-messages/patient_login.html';
+                    break;
+
+                case 'navigate':
+                    if (data.url) {
+                        // 非标准 tab 页面：在当前 iframe 中加载
+                        document.querySelectorAll('.shell-nav-btn').forEach(function(b) {
+                            b.classList.remove('active');
+                        });
+                        var activeFrame = frames[currentTab];
+                        if (activeFrame) {
+                            var url = data.url;
+                            activeFrame.src = url + (url.indexOf('?') > -1 ? '&' : '?') + 'embed=1';
+                        }
+                        currentTab = '';
+                    }
+                    break;
+            }
+        }
+
+        // ========== 启动 ==========
+        init();
+    </script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<div class="site-app site-disclosure">
+    <header class="site-nav">
+        <div class="nav-inner">
+            <a class="brand" href="index.html">
+                <span class="brand-logo" aria-hidden="true"><i data-lucide="heart-pulse"></i></span>
+                <span class="brand-title">血友病管理系统</span>
+            </a>
+            <nav class="nav-links" aria-label="主要导航">
+                <a
+                    v-for="link in navLinks"
+                    :key="link.key"
+                    :href="link.href"
+                    class="nav-link"
+                    :class="{ active: isActive(link.key) }"
+                    :aria-current="isActive(link.key) ? 'page' : null"
+                    :aria-label="link.label"
+                >
+                    <i :data-lucide="link.icon" aria-hidden="true"></i>
+                    <span>{{ link.label }}</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="site-wrap">
+        <section class="hero hero-split fade-up">
+            <div class="hero-copy">
+                <span class="badge"><i data-lucide="scale" aria-hidden="true"></i>{{ page.badge }}</span>
+                <h1>{{ page.title }}</h1>
+                <p>{{ page.subtitle }}</p>
+                <div class="quick-row">
+                    <span v-for="item in page.pills" :key="item" class="quick-pill">{{ item }}</span>
+                </div>
+            </div>
+            <div class="hero-art" aria-hidden="true"></div>
+        </section>
+
+        <section class="section disclosure-grid fade-up d2">
+            <article v-for="section in page.sections" :key="section.title" class="info-card">
+                <h3><i :data-lucide="section.icon" aria-hidden="true"></i>{{ section.title }}</h3>
+                <p v-for="paragraph in section.paragraphs" :key="paragraph">{{ paragraph }}</p>
+            </article>
+        </section>
+
+        <section class="section fade-up d3">
+            <article class="info-card">
+                <h3>声明补充</h3>
+                <ul>
+                    <li>平台内容用于健康管理辅助，不替代专业医疗诊疗。</li>
+                    <li>涉及紧急症状时，请直接联系线下医院与医生。</li>
+                    <li>平台将持续更新披露内容，以保证信息透明与可审计。</li>
+                </ul>
+                <a class="info-link" href="index.html">返回首页 <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+            </article>
+        </section>
+
+        <footer class="footer">
+            <p>&copy; {{ footerYear }} 血友病管理系统 <span aria-hidden="true">·</span> 公益医疗辅助平台</p>
+        </footer>
+    </main>
+</div>

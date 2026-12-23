@@ -1,0 +1,44 @@
+# Node.js 依赖
+node_modules/
+
+# 缓存文件
+cache/*.cache
+cache/tmp_*
+
+# 用户上传（生产数据不应纳入版本控制）
+uploads/dicom/*
+uploads/messages/*
+uploads/reports/*
+uploads/ocr_temp/*
+!uploads/.gitkeep
+
+# DSH Web UI 任意文件上传的中转目录（由 dsh-web-file-bridge 在会话工作区创建）
+.dsh-uploads/
+
+# IDE 配置
+.idea/
+*.iml
+.vscode/
+
+# 日志文件
+*.log
+
+# 操作系统
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 临时文件
+*.tmp
+*.bak
+*.old
+*.swp
+*~
+
+# Nginx 运行时
+nginx/*.pid
+nginx/logs/
+
+# 环境配置（敏感信息）
+.env
+.env.local

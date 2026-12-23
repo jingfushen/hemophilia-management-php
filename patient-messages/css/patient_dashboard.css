@@ -1,0 +1,374 @@
+/* ============================================
+   医生留言 - 与AI助手统一的浅色主题（移动端适配）
+   ============================================ */
+
+/* 自定义变量（theme.css 中不存在） */
+:root {
+  --radius-xl: 24px;
+}
+
+/* === 全局重置 === */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: var(--font-stack, -apple-system, 'SF Pro Text', 'PingFang SC', sans-serif);
+    background:
+        radial-gradient(circle at 18px 18px, rgba(201,100,66,0.045) 1px, transparent 1px),
+        var(--bg);
+    background-size: 26px 26px;
+    color: var(--text); font-size: 15px;
+    line-height: 1.5; -webkit-font-smoothing: antialiased;
+}
+
+.lucide,
+svg.lucide {
+    width: 1em;
+    height: 1em;
+    stroke-width: 2.15;
+}
+
+/* ==================== 移动端容器 ==================== */
+.mobile-container { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 70px; }
+
+/* ==================== 主布局（移动端） ==================== */
+.main-container { display: block !important; }
+.sidebar { display: none; }
+.header { display: none !important; }
+
+/* 内容区域 */
+.content-area { flex: 1; padding: 10px 14px 14px; }
+
+/* 页面切换 */
+.page-content { display: none; animation: fadeIn 0.25s ease; }
+.page-content.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ==================== 卡片样式 ==================== */
+.card {
+    background: var(--card); border-radius: var(--radius-lg);
+    padding: 16px 17px; margin-bottom: 14px;
+    box-shadow: var(--shadow-sm); border: 1px solid rgba(255,255,255,0.76);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+.card-title {
+    font-size: 0.88rem; font-weight: 700; color: var(--text);
+    margin-bottom: 14px; display: flex; align-items: center; gap: 7px;
+}
+.card-title i,
+.card-title svg {
+    width: 30px;
+    height: 30px;
+    padding: 7px;
+    border-radius: 10px;
+    color: var(--primary);
+    background: var(--icon-bg);
+    border: 1px solid var(--icon-border);
+    flex-shrink: 0;
+}
+
+/* ==================== 表单样式 ==================== */
+.form-group { margin-bottom: 14px; }
+.form-label {
+    display: block; font-size: 0.8rem; font-weight: 600;
+    color: var(--text2); margin-bottom: 6px;
+}
+.form-label i,
+.form-label svg {
+    width: 16px;
+    height: 16px;
+    margin-right: 5px;
+    color: var(--primary) !important;
+    vertical-align: -3px;
+}
+.form-input,
+.form-select,
+.form-textarea {
+    width: 100%; padding: 11px 14px;
+    border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+    font-size: 0.86rem; background: var(--bg-input); color: var(--text);
+    outline: none; font-family: inherit; appearance: auto;
+    transition: all 0.2s ease;
+}
+.form-textarea { min-height: 110px; resize: vertical; }
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+    outline: none;
+    border-color: var(--primary, #ad5034);
+    box-shadow: 0 0 0 4px var(--primary-light, rgba(201,100,66,0.08));
+    background: #fff;
+}
+
+/* 单选按钮组 */
+.radio-group { display: flex; gap: 16px; flex-wrap: wrap; }
+.radio-item { display: flex; align-items: center; gap: 7px; cursor: pointer; font-size: 0.84rem; }
+.radio-item input[type="radio"] { accent-color: var(--primary); width: 18px; height: 18px; }
+
+/* ==================== 上传区域 ==================== */
+.upload-area {
+    border: 1.5px dashed var(--border-strong); border-radius: var(--radius-md);
+    padding: 28px 20px; text-align: center; cursor: pointer;
+    transition: all 0.2s ease; background: linear-gradient(180deg, var(--bg-soft), #fff);
+}
+.upload-area:hover { border-color: var(--primary); background: var(--primary-light); transform: translateY(-1px); }
+.upload-area i,
+.upload-area svg { width: 34px; height: 34px; color: var(--primary) !important; margin-bottom: 8px; }
+.upload-text { color: var(--text2); font-size: 0.84rem; }
+.upload-hint { color: var(--text3); font-size: 0.72rem; margin-top: 4px; }
+
+/* 图片预览 */
+.image-preview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+.preview-item { position: relative; aspect-ratio: 1; }
+.preview-item img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-sm); }
+.preview-remove {
+    position: absolute; top: -5px; right: -5px;
+    width: 22px; height: 22px; background: #b54a40; color: #fff;
+    border: none; border-radius: 50%; font-size: 0.72rem;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+
+/* ==================== 提交按钮 ==================== */
+.submit-btn {
+    width: 100%; padding: 13px; background: linear-gradient(135deg, var(--primary), var(--primary-hover, #c96442));
+    color: #fff; border: none; border-radius: var(--radius-sm);
+    font-size: 0.9rem; font-weight: 600; cursor: pointer;
+    box-shadow: var(--shadow-accent);
+    transition: all 0.18s ease; margin-top: 8px; font-family: inherit;
+}
+.submit-btn:hover { transform: translateY(-1px); }
+.submit-btn:active { transform: scale(0.97); opacity: 0.9; box-shadow: 0 2px 8px rgba(201,100,66,0.22); }
+
+/* ==================== 留言列表 ==================== */
+.message-item {
+    background: var(--card); border-radius: var(--radius-lg);
+    padding: 16px 17px; margin-bottom: 11px;
+    box-shadow: var(--shadow-sm); border: 1px solid rgba(255,255,255,0.76);
+}
+.message-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.message-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag { padding: 3px 10px; border-radius: 16px; font-size: 0.7rem; font-weight: 600; }
+.tag-hema { background: rgba(248,113,113,0.1); color: #b54a40; }
+.tag-hemb { background: rgba(201,100,66,0.1); color: #c96442; }
+.tag-internal { background: var(--primary-light); color: var(--primary); }
+.tag-surgery { background: var(--accent-soft); color: var(--accent); }
+.tag-pending { background: var(--warning-soft); color: var(--warning); }
+.tag-replied { background: var(--success-soft); color: var(--success); }
+.tag-department { background: var(--primary-light); color: var(--primary); }
+.tag-dicom { background: var(--accent-soft); color: var(--accent); }
+.tag-dicom i { margin-right: 3px; }
+.message-time { font-size: 0.72rem; color: var(--text3); }
+.message-content { color: var(--text); font-size: 0.87rem; line-height: 1.6; margin-bottom: 10px; }
+.message-images { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+.message-images img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-sm); cursor: pointer; }
+
+/* 医生回复 */
+.message-reply {
+    background: linear-gradient(135deg, rgba(201,100,66,0.06), rgba(201,100,66,0.045));
+    border: 1px solid rgba(201,100,66,0.12); border-radius: var(--radius-md);
+    padding: 13px 15px; margin-top: 10px;
+}
+.reply-header { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
+.reply-header i { color: var(--primary); }
+.reply-header span { font-weight: 700; font-size: 0.82rem; color: var(--primary); }
+.reply-time { font-size: 0.7rem; color: var(--text3); margin-left: auto; }
+.reply-content { color: var(--text2); font-size: 0.84rem; line-height: 1.5; }
+.reply-doctor { text-align: right; font-size: 0.75rem; color: var(--text3); margin-top: 6px; }
+
+/* 影像信息 */
+.message-dicom-info {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--primary-light); color: var(--primary);
+    padding: 6px 12px; border-radius: var(--radius-sm);
+    font-size: 0.78rem; margin-top: 8px; font-weight: 500;
+}
+.dicom-view-btn {
+    padding: 4px 10px; background: var(--primary); color: #fff; border: none;
+    border-radius: 8px; font-size: 0.7rem; cursor: pointer; margin-left: 8px;
+}
+
+/* ==================== 过滤器 ==================== */
+.filter-bar { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 4px; }
+.filter-btn {
+    padding: 7px 16px; border-radius: 20px; border: none; font-size: 0.8rem;
+    font-weight: 500; cursor: pointer; white-space: nowrap; transition: all 0.18s ease;
+    font-family: inherit; flex-shrink: 0;
+}
+.filter-btn.active { background: var(--primary-gradient); color: #fff; }
+.filter-btn:not(.active) { background: var(--card); color: var(--text2); box-shadow: var(--shadow-sm); }
+
+/* ==================== 空状态 ==================== */
+.empty-state { text-align: center; padding: 50px 20px; }
+.empty-state i,
+.empty-state svg { width: 48px; height: 48px; color: var(--primary); margin-bottom: 12px; opacity: 0.78; }
+.empty-state p { color: var(--text3); margin-bottom: 16px; font-size: 0.85rem; }
+.empty-state button {
+    background: var(--primary-gradient); color: #fff;
+    border: none; padding: 11px 28px; border-radius: 24px;
+    font-size: 0.85rem; cursor: pointer; font-family: inherit;
+}
+
+/* ==================== 个人信息 ==================== */
+.profile-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 13px 0; border-bottom: 1px solid var(--border-light);
+}
+.profile-item:last-child { border-bottom: none; }
+.profile-label { display: flex; align-items: center; gap: 8px; color: var(--text2); font-size: 0.84rem; }
+.profile-label i { color: var(--primary); font-size: 0.82rem; }
+.profile-value { font-weight: 600; color: var(--text); font-size: 0.84rem; }
+
+/* Toast */
+#toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.82);color:#fff;padding:12px 24px;border-radius:12px;font-size:14px;z-index:9999;display:none;pointer-events:none;text-align:center;max-width:80vw;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#toast.show{display:flex!important;align-items:center;animation:toastIn .2s ease}
+#toast.success{background:rgba(61,116,91,.9)}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,-50%) scale(.9)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+
+/* ==================== DICOM上传样式 ==================== */
+.dicom-upload-area {
+    padding: 32px 18px; min-height: 180px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+}
+.upload-buttons { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
+.upload-btn-select {
+    padding: 9px 18px; border: 1.5px solid var(--primary);
+    background: var(--card); color: var(--primary);
+    border-radius: 20px; font-size: 0.83rem; font-weight: 500;
+    cursor: pointer; transition: all 0.18s ease;
+    display: flex; align-items: center; gap: 7px; font-family: inherit;
+}
+.upload-btn-select:hover { background: var(--primary); color: #fff; transform: translateY(-1px); }
+.upload-btn-select.folder-btn { border-color: var(--success); color: var(--success); }
+.upload-btn-select.folder-btn:hover { background: var(--success); color: #fff; }
+
+.dicom-file-summary {
+    background: var(--primary-light); padding: 10px 14px;
+    border-radius: var(--radius-sm); font-size: 0.82rem;
+    color: var(--primary); font-weight: 500; margin-bottom: 10px;
+}
+.dicom-file-list {
+    max-height: 260px; overflow-y: auto;
+    border: 1px solid var(--border-light); border-radius: var(--radius-sm); margin-bottom: 10px;
+}
+.dicom-file-item {
+    display: flex; align-items: center; padding: 9px 11px;
+    border-bottom: 1px solid var(--border-light); gap: 8px;
+}
+.dicom-file-item:last-child { border-bottom: none; }
+.dicom-file-item i { color: var(--primary); font-size: 0.82rem; flex-shrink: 0; }
+.dicom-file-item .file-name { flex: 1; font-size: 0.81rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dicom-file-item .file-size { font-size: 0.72rem; color: var(--text3); flex-shrink: 0; }
+.dicom-file-item .remove-file-btn {
+    width: 22px; height: 22px; border: none; background: rgba(239,68,68,0.08);
+    color: #b54a40; border-radius: 50%; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.clear-files-btn {
+    padding: 7px 14px; border: 1.5px solid rgba(239,68,68,0.2);
+    background: var(--bg); color: #b54a40; border-radius: 18px;
+    font-size: 0.78rem; cursor: pointer; font-family: inherit;
+}
+
+/* 上传进度 */
+.upload-progress {
+    background: var(--primary-light); padding: 12px 14px;
+    border-radius: var(--radius-sm); margin-bottom: 12px;
+}
+.progress-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.8rem; }
+#progress-text { color: var(--primary); }
+#progress-percent { font-weight: 600; color: var(--primary); }
+.progress-bar { height: 6px; background: rgba(0,0,0,0.04); border-radius: 6px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--primary-hover, #c96442)); border-radius: 6px; transition: width 0.3s; }
+
+/* DICOM批次列表 */
+.dicom-batch-item {
+    background: var(--card); border: 1px solid var(--border-light);
+    border-radius: var(--radius-md); padding: 14px; margin-bottom: 10px;
+}
+.batch-header { display: flex; align-items: flex-start; gap: 10px; }
+.batch-icon {
+    width: 42px; height: 42px; background: var(--primary-gradient);
+    border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.batch-icon i { font-size: 1.1rem; color: #fff; }
+.batch-info { flex: 1; min-width: 0; }
+.batch-name { font-weight: 600; color: var(--text); font-size: 0.86rem; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.batch-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.73rem; color: var(--text3); }
+.batch-meta .tag-modality { background: var(--primary-light); color: var(--primary); padding: 2px 7px; border-radius: 6px; font-size: 0.69rem; }
+.batch-notes { margin-top: 8px; padding: 8px 10px; background: var(--bg); border-radius: var(--radius-sm); font-size: 0.78rem; color: var(--text2); }
+.batch-notes i { color: #a56524; margin-right: 5px; }
+
+.card-title .batch-delete-btn {
+    margin-left: auto; padding: 5px 11px;
+    background: rgba(181,74,64,.08); color: #b54a40; border: none;
+    border-radius: 8px; cursor: pointer; font-size: 0.76rem; font-family: inherit;
+}
+.card-title .batch-delete-btn:active { background: rgba(181,74,64,.12); }
+
+/* 复选框 */
+.checkbox-label { cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.checkbox-label input[type="checkbox"] { display: none; }
+.checkbox-label .checkmark {
+    width: 17px; height: 17px; border: 2px solid var(--primary);
+    border-radius: 5px; position: relative; transition: all 0.15s;
+}
+.checkbox-label input:checked + .checkmark { background: var(--primary); border-color: var(--primary); }
+.checkbox-label .checkmark::after {
+    content: '\2713'; position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%,-50%); color: #fff; font-size: 11px; font-weight: bold; display: none;
+}
+.checkbox-label input:checked + .checkmark::after { display: block; }
+
+
+/* ==================== 响应式 ==================== */
+@media (max-width: 480px) {
+    .card { padding: 15px; }
+    .form-input, .form-select { padding: 10px 13px; }
+    .upload-buttons { flex-direction: column; width: 100%; }
+    .upload-btn-select { width: 100%; justify-content: center; }
+}
+
+@media (min-width: 1024px) {
+    .sidebar { display: block; width: 240px; background: var(--card); box-shadow: var(--shadow-md); padding: 16px 0; }
+    .sidebar-nav-item { display: flex; align-items: center; padding: 12px 20px; color: var(--text2); text-decoration: none; transition: all 0.15s; cursor: pointer; border: none; background: none; width: 100%; font-size: 0.9rem; font-family: inherit; }
+    .sidebar-nav-item:hover { background: var(--primary-light); }
+    .sidebar-nav-item.active { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+    .sidebar-nav-item i { width: 20px; margin-right: 10px; }
+    .module-bar { display: none !important; }
+    .content-area { padding: 24px; padding-bottom: 30px; }
+    .main-container { max-width: 1400px; }
+    .page-content { max-width: 900px; }
+    .card { padding: 24px; }
+    .message-item { padding: 20px; }
+    .submit-btn { width: auto; min-width: 180px; display: inline-block; }
+}
+
+/* 覆盖页面内旧的内联颜色 */
+#tabNewMsg {
+    color: var(--primary) !important;
+    border-bottom-color: var(--primary) !important;
+}
+
+.msg-filter-btn {
+    border-color: var(--border-light) !important;
+    color: var(--text3) !important;
+    background: #fff !important;
+}
+
+.msg-filter-btn.active {
+    border-color: transparent !important;
+    color: #fff !important;
+    background: var(--primary-gradient) !important;
+    box-shadow: 0 6px 14px rgba(201,100,66,0.18) !important;
+}
+
+.clear-files-btn svg,
+.upload-btn-select svg,
+.submit-btn svg,
+.dicom-view-btn svg {
+    width: 16px;
+    height: 16px;
+    vertical-align: -3px;
+}

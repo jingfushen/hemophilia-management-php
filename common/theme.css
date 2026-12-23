@@ -1,0 +1,186 @@
+/* ==========================================================================
+   患者端统一主题 · Editorial Book（与 common/editorial-theme.css 同一套 token）
+   所有移动端患者页面共用；具体组件覆盖见 patient-anthropic-overrides.css。
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 纸面与表面 */
+  --bg: #f5f4ed;
+  --bg-soft: #faf9f5;
+  --bg-tint: #e8e6dc;
+  --bg-deep: #eee9df;
+  --bg-base: var(--bg);
+  --bg-warm: var(--bg-soft);
+  --bg-surface: var(--bg-tint);
+  --bg-elevated: var(--bg-soft);
+  --bg-card: var(--card);
+  --bg-card-hover: #f1ece2;
+  --bg-input: rgba(255, 253, 248, 0.94);
+  --bg-hover: rgba(201, 100, 66, 0.08);
+  --card: #faf9f5;
+  --surface: #faf9f5;
+
+  /* 赤陶强调色 */
+  --primary: #c96442;
+  --primary-hover: #ad5034;
+  --primary-dark: #30302e;
+  --primary-soft: rgba(201, 100, 66, 0.15);
+  --primary-light: rgba(201, 100, 66, 0.08);
+  --primary-bg: rgba(201, 100, 66, 0.08);
+  --primary-bg-solid: #f3e6df;
+  --primary-gradient: var(--primary-dark);
+  --accent: #c96442;
+
+  /* 语义色 */
+  --success: #3d745b;
+  --success-soft: rgba(61, 116, 91, 0.12);
+  --warning: #a56524;
+  --warning-soft: rgba(165, 101, 36, 0.13);
+  --danger: #b54a40;
+  --danger-soft: rgba(181, 74, 64, 0.12);
+
+  /* 文字 */
+  --text: #141413;
+  --text2: #5e5d59;
+  --text3: #87867f;
+  --text4: #aaa39a;
+  --text-inverse: #fffaf2;
+  --text-primary: var(--text);
+  --text-secondary: var(--text2);
+  --text-dim: var(--text3);
+  --text-muted: var(--text4);
+
+  /* 边框 */
+  --border: rgba(77, 76, 72, 0.14);
+  --border-light: rgba(77, 76, 72, 0.09);
+  --border-strong: rgba(77, 76, 72, 0.24);
+  --border-focus: #c96442;
+
+  /* 圆角 */
+  --radius-xs: 8px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --radius-full: 999px;
+
+  /* 阴影 */
+  --shadow-sm: 0 0 0 1px rgba(77, 76, 72, 0.035), 0 8px 26px rgba(48, 48, 46, 0.055);
+  --shadow-md: 0 0 0 1px rgba(77, 76, 72, 0.05), 0 18px 46px rgba(48, 48, 46, 0.10);
+  --shadow-lg: 0 24px 58px rgba(48, 48, 46, 0.13);
+  --shadow-accent: 0 12px 28px rgba(45, 42, 38, 0.18);
+  --shadow-card: var(--shadow-sm);
+  --shadow-glow: 0 0 24px rgba(201, 100, 66, 0.12);
+
+  /* 图标 */
+  --icon-bg: rgba(201, 100, 66, 0.10);
+  --icon-border: rgba(201, 100, 66, 0.16);
+  --icon-size: 38px;
+
+  /* 旧页面变量别名与兼容渐变 */
+  --accent-green: var(--success);
+  --accent-green-bg: var(--success-soft);
+  --accent-blue: #5d6f7e;
+  --accent-blue-bg: rgba(93, 111, 126, 0.12);
+  --accent-purple: #7a5a73;
+  --accent-purple-bg: rgba(122, 90, 115, 0.12);
+  --accent-red: var(--danger);
+  --accent-red-bg: var(--danger-soft);
+  --accent-amber: var(--warning);
+  --accent-amber-bg: var(--warning-soft);
+  --accent-teal: var(--primary);
+  --accent-teal-bg: var(--primary-soft);
+  --accent-orange: var(--warning);
+  --accent-orange-bg: var(--warning-soft);
+  --gradient-primary: var(--primary-gradient);
+  --gradient-green: linear-gradient(135deg, #3d745b, #6fa088);
+  --gradient-blue: linear-gradient(135deg, #5d6f7e, #8a9ca9);
+  --gradient-purple: linear-gradient(135deg, #7a5a73, #a88b9f);
+  --gradient-red: linear-gradient(135deg, #b54a40, #d7877f);
+  --gradient-amber: linear-gradient(135deg, #a56524, #d29a5e);
+  --gradient-teal: var(--primary-gradient);
+  --gradient-orange: linear-gradient(135deg, #a56524, #d29a5e);
+  --gradient-bg: var(--bg);
+  --gradient-login:
+    linear-gradient(rgba(245, 244, 237, 0.66), rgba(250, 249, 245, 0.86)),
+    url("../assets/images/patient-classical-care-atlas-portrait-v2.webp") center / cover no-repeat;
+
+  /* 字体 */
+  --font-stack: "Aptos", "Segoe UI Variable", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font: var(--font-stack);
+  --font-mono: "SF Mono", "Cascadia Code", Consolas, monospace;
+
+  /* 安全区 */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  color: var(--text);
+  background: var(--bg);
+  font-family: var(--font-stack);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  letter-spacing: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+input,
+select,
+textarea {
+  border-color: var(--border);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid rgba(201, 100, 66, 0.45);
+  outline-offset: 2px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  box-shadow: 0 0 0 4px rgba(201, 100, 66, 0.12);
+}
+
+::selection {
+  background: rgba(201, 100, 66, 0.18);
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

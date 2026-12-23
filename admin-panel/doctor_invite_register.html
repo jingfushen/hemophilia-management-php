@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>医生邀请注册 - 血友病管理系统</title>
+    <script src="/assets/vendor/lucide/lucide.min.js"></script>
+    <link rel="stylesheet" href="../common/editorial-theme.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            font-family: var(--ed-sans, "Aptos", "Segoe UI Variable", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif);
+            color: var(--ed-text, #141413);
+            background-color: var(--ed-bg, #f5f4ed);
+            background-image:
+                linear-gradient(180deg, rgba(245, 244, 237, 0.68), rgba(250, 249, 245, 0.88)),
+                url("../assets/images/patient-classical-care-atlas-wide-v2.webp");
+            background-repeat: no-repeat, no-repeat;
+            background-position: center, center;
+            background-size: cover, cover;
+            background-attachment: fixed, fixed;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        @media (max-width: 767px) {
+            body {
+                background-image:
+                    linear-gradient(180deg, rgba(245, 244, 237, 0.62), rgba(250, 249, 245, 0.85)),
+                    url("../assets/images/patient-classical-care-atlas-portrait-v2.webp");
+                background-position: center, center;
+                background-size: cover, cover;
+                background-attachment: scroll, scroll;
+            }
+        }
+
+        .invite-card {
+            width: 100%;
+            max-width: 620px;
+            padding: 36px 32px 30px;
+            background: rgba(250, 249, 245, 0.95);
+            border: 1px solid var(--ed-line, rgba(77, 76, 72, 0.14));
+            border-image-source: url("../assets/images/patient-classical-book-frame-light-v1.svg");
+            border-image-slice: 60;
+            border-image-width: 18px;
+            border-image-outset: 0;
+            border-image-repeat: stretch;
+            border-radius: 18px;
+            box-shadow: 0 0 0 1px rgba(77, 76, 72, 0.035), 0 24px 58px rgba(48, 48, 46, 0.13);
+        }
+
+        .invite-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 8px;
+        }
+
+        .invite-icon {
+            width: 46px;
+            height: 46px;
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #fffaf2;
+            background: var(--ed-accent-strong, #ad5034);
+            border-radius: 13px;
+            box-shadow: 0 10px 22px rgba(173, 80, 52, 0.22);
+        }
+
+        .invite-icon svg { width: 22px; height: 22px; }
+
+        .invite-header h1 {
+            font-family: var(--ed-serif, "Iowan Old Style", "Palatino Linotype", "Songti SC", Georgia, serif);
+            font-size: 1.55rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--ed-text, #141413);
+        }
+
+        .invite-header p {
+            margin-top: 4px;
+            color: var(--ed-text-2, #5e5d59);
+            font-size: 0.88rem;
+        }
+
+        .invite-status {
+            margin: 16px 0;
+            padding: 10px 13px;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            border: 1px solid transparent;
+        }
+
+        .invite-status:empty { display: none; }
+        .invite-status.ok { color: var(--ed-success, #3d745b); background: var(--ed-success-soft, rgba(61, 116, 91, 0.12)); border-color: rgba(61, 116, 91, 0.22); }
+        .invite-status.err { color: var(--ed-danger, #b54a40); background: var(--ed-danger-soft, rgba(181, 74, 64, 0.12)); border-color: rgba(181, 74, 64, 0.22); }
+
+        .invite-info {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin: 16px 0 20px;
+        }
+
+        .invite-info-item {
+            padding: 12px 14px;
+            background: rgba(236, 230, 219, 0.52);
+            border: 1px solid var(--ed-line-soft, rgba(77, 76, 72, 0.09));
+            border-radius: 12px;
+        }
+
+        .invite-info-item .label { color: var(--ed-text-3, #87867f); font-size: 0.75rem; }
+        .invite-info-item .value { margin-top: 3px; color: var(--ed-text, #141413); font-size: 0.92rem; font-weight: 600; }
+
+        .field { margin-bottom: 16px; }
+
+        .field label {
+            display: block;
+            margin-bottom: 7px;
+            color: var(--ed-text-2, #5e5d59);
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .field label .required { color: var(--ed-danger, #b54a40); }
+
+        .field input {
+            width: 100%;
+            min-height: 44px;
+            padding: 11px 13px;
+            color: var(--ed-text, #141413);
+            background: rgba(255, 253, 248, 0.94);
+            border: 1px solid var(--ed-line-strong, rgba(77, 76, 72, 0.24));
+            border-radius: 10px;
+            font-size: 0.94rem;
+            outline: none;
+            transition: border-color 160ms ease, box-shadow 160ms ease;
+        }
+
+        .field input::placeholder { color: var(--ed-text-3, #87867f); }
+        .field input:focus { border-color: var(--ed-accent, #c96442); box-shadow: 0 0 0 3px rgba(201, 100, 66, 0.12); }
+
+        .submit-btn {
+            width: 100%;
+            min-height: 46px;
+            margin-top: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #fffaf2;
+            background: var(--ed-charcoal, #30302e);
+            border: 1px solid var(--ed-charcoal, #30302e);
+            border-radius: 11px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(45, 42, 38, 0.16);
+            transition: background-color 160ms ease, transform 160ms ease;
+        }
+
+        .submit-btn svg { width: 18px; height: 18px; }
+        .submit-btn:hover { background: var(--ed-charcoal-hover, #3d3d3a); }
+        .submit-btn:active { transform: translateY(1px); }
+        .submit-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+        @media (max-width: 520px) {
+            .invite-card { padding: 28px 20px 24px; }
+            .invite-info { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="invite-card">
+        <div class="invite-header">
+            <div class="invite-icon"><i data-lucide="user-plus"></i></div>
+            <div>
+                <h1>医生邀请注册</h1>
+                <p>该注册链接仅可使用一次，注册成功后立即失效。</p>
+            </div>
+        </div>
+
+        <div id="invite-status" class="invite-status"></div>
+
+        <div class="invite-info">
+            <div class="invite-info-item">
+                <div class="label">医院</div>
+                <div id="invite-hospital" class="value">--</div>
+            </div>
+            <div class="invite-info-item">
+                <div class="label">科室</div>
+                <div id="invite-department" class="value">--</div>
+            </div>
+        </div>
+
+        <form id="register-form">
+            <div class="field">
+                <label for="name">姓名 <span class="required">*</span></label>
+                <input id="name" type="text" required placeholder="请输入姓名">
+            </div>
+            <div class="field">
+                <label for="phone">手机号 <span class="required">*</span></label>
+                <input id="phone" type="text" required placeholder="请输入手机号">
+            </div>
+            <div class="field">
+                <label for="password">设置密码 <span class="required">*</span></label>
+                <input id="password" type="password" required placeholder="至少6位">
+            </div>
+            <button id="submit-btn" type="submit" class="submit-btn">
+                <i data-lucide="check"></i> 确认注册
+            </button>
+        </form>
+    </div>
+
+    <script>
+        const API_BASE_URL = (() => {
+            const p = window.location.pathname;
+            return p.includes('/admin-panel/') ? 'api' : '/admin-panel/api';
+        })();
+        const token = new URLSearchParams(window.location.search).get('token') || '';
+        const statusEl = document.getElementById('invite-status');
+        const formEl = document.getElementById('register-form');
+        const submitBtn = document.getElementById('submit-btn');
+
+        function setStatus(message, ok) {
+            statusEl.className = 'invite-status ' + (ok ? 'ok' : 'err');
+            statusEl.textContent = message;
+        }
+
+        function disableForm(disabled) {
+            Array.from(formEl.querySelectorAll('input,button')).forEach(function(el) {
+                el.disabled = disabled;
+            });
+        }
+
+        function apiFetch(url, options) {
+            return fetch(url, options).then(function(res) {
+                return res.text().then(function(text) {
+                    try { return JSON.parse(text); } catch (e) { return { success: false, message: '返回解析失败' }; }
+                });
+            });
+        }
+
+        function loadInviteDetail() {
+            if (!token) {
+                setStatus('邀请链接无效：缺少token参数', false);
+                disableForm(true);
+                return;
+            }
+            apiFetch(API_BASE_URL + '/doctors.php?action=invite_detail&token=' + encodeURIComponent(token))
+                .then(function(r) {
+                    if (!r.success) {
+                        setStatus(r.message || '邀请链接不可用', false);
+                        disableForm(true);
+                        return;
+                    }
+                    const data = r.data || {};
+                    document.getElementById('invite-hospital').textContent = data.hospital || '--';
+                    document.getElementById('invite-department').textContent = data.department || '--';
+                    setStatus('邀请有效，请填写信息完成注册。有效期至：' + (data.expires_at || '--'), true);
+                })
+                .catch(function() {
+                    setStatus('读取邀请信息失败，请稍后重试', false);
+                    disableForm(true);
+                });
+        }
+
+        formEl.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!token) return;
+
+            const name = document.getElementById('name').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const password = document.getElementById('password').value;
+            if (!name || !phone || !password) {
+                setStatus('请完整填写注册信息', false);
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i data-lucide="loader-2" class="lucide-spin"></i>提交中...';
+            if (window.lucide) lucide.createIcons();
+
+            apiFetch(API_BASE_URL + '/doctors.php?action=register_by_invite', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    token: token,
+                    name: name,
+                    phone: phone,
+                    password: password
+                })
+            }).then(function(r) {
+                if (r.success) {
+                    setStatus('注册成功！该邀请链接已失效，请前往医生登录页登录。', true);
+                    disableForm(true);
+                    return;
+                }
+                setStatus(r.message || '注册失败', false);
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i data-lucide="check"></i>确认注册';
+                if (window.lucide) lucide.createIcons();
+            }).catch(function() {
+                setStatus('注册失败，请检查网络后重试', false);
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i data-lucide="check"></i>确认注册';
+                if (window.lucide) lucide.createIcons();
+            });
+        });
+
+        loadInviteDetail();
+        if (window.lucide) lucide.createIcons();
+    </script>
+</body>
+</html>

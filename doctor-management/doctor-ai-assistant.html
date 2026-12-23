@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>医生AI助手 - 临床决策支持</title>
+    <link rel="stylesheet" href="../common/editorial-theme.css">
+    <script src="../common/auth-interceptor.js"></script>
+    <script src="/assets/vendor/lucide/lucide.min.js"></script>
+    <link rel="stylesheet" href="css/doctor-ai.css?v=20260526">
+<style>
+@keyframes lucide-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+.lucide-spin { animation: lucide-spin 2s linear infinite; }
+</style>
+
+</head>
+<body>
+    <div class="app-container">
+        <!-- Chat Panel -->
+        <div class="chat-panel" id="chatPanel">
+            <div class="chat-header">
+                <h2><i data-lucide="bot"></i> AI 助手</h2>
+                <div class="patient-search">
+                    <input type="text" id="patientSearch" placeholder="搜索患者 (姓名/手机号/ID)..."
+                           autocomplete="off">
+                    <div class="patient-search-results" id="searchResults"></div>
+                </div>
+                <div class="selected-patient-badge" id="selectedBadge" style="display:none;">
+                    <span id="badgeText"></span>
+                    <span class="clear-btn" onclick="clearPatient()">&times;</span>
+                </div>
+                <button class="quick-chip" onclick="toggleSidePanel()" title="数据面板">
+                    <i data-lucide="chart-bar"></i>
+                </button>
+            </div>
+
+            <div class="quick-actions">
+                <span class="quick-chip" onclick="sendQuick('分析当前患者的出血模式')">
+                    <i data-lucide="trending-up"></i> 出血模式
+                </span>
+                <span class="quick-chip" onclick="sendQuick('推荐预防方案')">
+                    <i data-lucide="pill"></i> 方案推荐
+                </span>
+                <span class="quick-chip" onclick="sendQuick('筛选高频出血患者')">
+                    <i data-lucide="users"></i> 风险筛查
+                </span>
+                <span class="quick-chip" onclick="sendQuick('查看待处理预警')">
+                    <i data-lucide="bell"></i> 待处理预警
+                </span>
+            </div>
+
+            <div class="chat-messages" id="messages">
+                <div class="message message-ai">
+                    <div class="msg-bubble">
+                        <strong>您好，我是临床决策支持助手。</strong><br><br>
+                        我可以帮您：<br>
+                        &bull; 查看和分析患者数据（请先搜索选择患者）<br>
+                        &bull; 分析出血模式和风险趋势<br>
+                        &bull; 推荐个体化预防方案<br>
+                        &bull; 跨患者风险筛查<br>
+                        &bull; 审查和处理预警<br><br>
+                        <em style="color:#5e5d59;">请从上方搜索框选择一个患者开始，或直接提问。</em>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="input-row">
+                    <textarea id="userInput" rows="1" placeholder="输入您的问题..."
+                              onkeydown="handleKeyDown(event)"></textarea>
+                    <button class="send-btn" onclick="sendMessage()" id="sendBtn">
+                        <i data-lucide="send"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Side Panel -->
+        <div class="side-panel" id="sidePanel">
+            <div class="overview-card" id="overviewCard">
+                <h3><i data-lucide="hospital"></i> 科室概览</h3>
+                <div id="overviewContent" class="empty-state">
+                    <i data-lucide="loader-2"></i> 加载中...
+                </div>
+            </div>
+            <div class="patient-card" id="patientCard" style="display:none;">
+                <h3><i data-lucide="user"></i> 患者数据 <span id="cardPatientId"></span></h3>
+                <div id="patientDataContent"></div>
+            </div>
+            <div class="patient-card" id="emptyCard">
+                <div class="empty-state">
+                    <i data-lucide="search"></i>
+                    <p>搜索并选择患者后<br>此处显示脱敏临床数据</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // ── Globals ──
+    const API_BASE = (() => {
+        const p = window.location.pathname;
+        return p.includes('/doctor-management/') ? './api' : '/doctor-management/api';
+    })();
+
+    let currentDoctor = null;
+    let selectedPatientId = null;
+    let selectedPatientName = null;
+    let conversationHistory = [];
+    let isStreaming = false;
+
+    // ── Init ──
+    document.addEventListener('DOMContentLoaded', () => {
+        loadDoctorInfo();
+        loadDeptOverview();
+        setupSearchInput();
+    });
+
+    function loadDoctorInfo() {
+        try {
+            const raw = localStorage.getItem('doctorInfo') || sessionStorage.getItem('doctorInfo');
+            if (raw) {
+                currentDoctor = JSON.parse(raw);
+            }
+        } catch(e) {}
+        if (!currentDoctor || !currentDoctor.id) {
+            try {
+                const parentDoctor = window.parent.currentDoctor;
+                if (parentDoctor && parentDoctor.id) currentDoctor = parentDoctor;
+            } catch(e) {}
+        }
+        if (!currentDoctor || !currentDoctor.id) {
+            document.getElementById('messages').innerHTML +=
+                '<div class="message message-ai"><div class="msg-bubble" style="color:#b54a40;">请先登录医生账号</div></div>';
+        }
+    }
+
+    // ── Patient Search ──
+    let searchTimeout;
+    function setupSearchInput() {
+        const input = document.getElementById('patientSearch');
+        input.addEventListener('input', () => {
+            clearTimeout(searchTimeout);
+            const q = input.value.trim();
+            if (q.length < 1) {
+                document.getElementById('searchResults').classList.remove('show');
+                return;
+            }
+            searchTimeout = setTimeout(() => doSearch(q), 300);
+        });
+        input.addEventListener('focus', () => {
+            if (document.getElementById('searchResults').children.length > 0) {
+                document.getElementById('searchResults').classList.add('show');
+            }
+        });
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.patient-search')) {
+                document.getElementById('searchResults').classList.remove('show');
+            }
+        });
+    }
+
+    async function doSearch(q) {
+        const container = document.getElementById('searchResults');
+        try {
+            const resp = await fetch(`${API_BASE}/doctor_ai_context.php?action=search_patients&q=${encodeURIComponent(q)}&doctor_id=${currentDoctor.id}`);
+            const data = await resp.json();
+            if (!data.success || !data.data.length) {
+                container.innerHTML = '<div class="patient-search-item" style="color:#87867f;">未找到匹配患者</div>';
+            } else {
+                container.innerHTML = data.data.map(p =>
+                    `<div class="patient-search-item" onclick="selectPatient('${p.id}','${escapeHtml(p.name)}')">
+                        <span><span class="pid">#${p.id}</span> <span class="pname">${escapeHtml(p.name)}</span></span>
+                        <span class="pmeta">${escapeHtml(p.phone)} &middot; ${escapeHtml(p.hemophilia_type || '')}</span>
+                    </div>`
+                ).join('');
+            }
+            container.classList.add('show');
+        } catch(e) {
+            container.innerHTML = '<div class="patient-search-item" style="color:#b54a40;">搜索失败</div>';
+            container.classList.add('show');
+        }
+    }
+
+    function selectPatient(id, name) {
+        selectedPatientId = id;
+        selectedPatientName = name;
+        document.getElementById('searchResults').classList.remove('show');
+        document.getElementById('patientSearch').value = '';
+        document.getElementById('selectedBadge').style.display = 'flex';
+        document.getElementById('badgeText').textContent = '#' + id + ' ' + name;
+        document.getElementById('emptyCard').style.display = 'none';
+        document.getElementById('patientCard').style.display = 'block';
+        loadPatientData(id);
+        addSystemMessage('已选择患者 #' + id + ' ' + name + '，现在可以针对该患者进行分析。');
+    }
+
+    function clearPatient() {
+        selectedPatientId = null;
+        selectedPatientName = null;
+        document.getElementById('selectedBadge').style.display = 'none';
+        document.getElementById('patientCard').style.display = 'none';
+        document.getElementById('emptyCard').style.display = 'block';
+        addSystemMessage('已取消患者选择。可以筛选全局数据或选择其他患者。');
+    }
+
+    async function loadPatientData(patientId) {
+        try {
+            const resp = await fetch(`${API_BASE}/doctor_ai_context.php?action=patient_data&patient_id=${patientId}&doctor_id=${currentDoctor.id}`);
+            const data = await resp.json();
+            if (!data.success) {
+                document.getElementById('patientDataContent').innerHTML = '<p style="color:#b54a40;">加载失败</p>';
+                return;
+            }
+            const p = data.data;
+            const recoveryDisplay = p.recovery_rate ? (p.recovery_rate * 100).toFixed(0) + '%' : '标准值';
+            const bleed30Class = p.bleeding_30d > 4 ? 'risk-high' : (p.bleeding_30d > 2 ? 'risk-medium' : 'risk-normal');
+
+            let html = '';
+            html += row('血友病类型', escapeHtml(p.hemophilia_type || '未知'));
+            html += row('体重', p.weight ? p.weight + ' kg' : '未知');
+            html += row('回收率', recoveryDisplay);
+            html += row('半衰期', p.half_life ? p.half_life + ' h' : '未知');
+            html += row('基线活性', p.baseline_activity + '%');
+            html += row('抑制物', p.inhibitor ? '<span class="risk-high">阳性</span>' : '<span class="risk-normal">阴性</span>');
+            html += row('近30天出血', '<span class="risk-indicator ' + bleed30Class + '">' + p.bleeding_30d + '次</span>');
+            html += row('近180天出血', p.bleeding_180d + '次');
+            if (p.target_joints && p.target_joints.length) {
+                html += row('靶关节', p.target_joints.map(j => j.joint_name + (j.joint_side||'')).join(', '));
+            }
+            if (p.current_activity !== null && p.current_activity !== undefined) {
+                html += row('当前活性(估算)', p.current_activity + '%');
+            }
+            if (p.latest_injection) {
+                html += row('最近注射', p.latest_injection.injection_time + '<br>' + p.latest_injection.dosage + 'IU &middot; ' + (p.latest_injection.injection_reason || ''));
+            }
+            document.getElementById('patientDataContent').innerHTML = html;
+            document.getElementById('cardPatientId').textContent = '(脱敏)';
+        } catch(e) {
+            document.getElementById('patientDataContent').innerHTML = '<p style="color:#b54a40;">加载失败</p>';
+        }
+    }
+
+    function row(label, value) {
+        return '<div class="data-row"><span class="label">' + label + '</span><span class="value">' + value + '</span></div>';
+    }
+
+    async function loadDeptOverview() {
+        try {
+            const resp = await fetch(`${API_BASE}/doctor_ai_context.php?action=dept_overview&doctor_id=${currentDoctor.id}`);
+            const data = await resp.json();
+            if (!data.success) return;
+            const d = data.data;
+            document.getElementById('overviewContent').innerHTML =
+                '<div class="overview-stat"><span>总患者</span><span class="stat-value">' + d.total_patients + '</span></div>' +
+                '<div class="overview-stat"><span>待处理预警</span><span class="stat-value" style="color:#b54a40;">' + d.open_alerts + '</span></div>' +
+                '<div class="overview-stat"><span>高频出血(30d&gt;4)</span><span class="stat-value" style="color:#a56524;">' + d.high_bleeders_30d + '</span></div>' +
+                '<div class="overview-stat"><span>活动靶关节</span><span class="stat-value">' + d.active_target_joints + '</span></div>' +
+                '<div class="overview-stat"><span>抑制物阳性</span><span class="stat-value">' + d.inhibitor_patients + '</span></div>' +
+                '<div class="overview-stat"><span>低依从(&gt;14d)</span><span class="stat-value" style="color:#a56524;">' + d.low_compliance_patients + '</span></div>';
+        } catch(e) {}
+    }
+
+    // ── Chat ──
+    function sendQuick(text) {
+        document.getElementById('userInput').value = text;
+        sendMessage();
+    }
+
+    function handleKeyDown(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+        }
+    }
+
+    async function sendMessage() {
+        if (isStreaming) return;
+
+        const input = document.getElementById('userInput');
+        const text = input.value.trim();
+        if (!text) return;
+
+        if (!currentDoctor || !currentDoctor.id) {
+            addMessage('ai', '<span style="color:#b54a40;">请先登录医生账号</span>');
+            return;
+        }
+
+        input.value = '';
+        input.style.height = 'auto';
+        addMessage('user', text);
+
+        const sendBtn = document.getElementById('sendBtn');
+        sendBtn.disabled = true;
+        isStreaming = true;
+
+        const aiBubble = addMessage('ai', '<span class="typing-indicator"><i data-lucide="loader-2"></i> 分析中...</span>');
+        let aiContent = '';
+
+        try {
+            const body = {
+                doctor_id: String(currentDoctor.id),
+                message: text,
+                patient_id: selectedPatientId || '',
+                conversation_history: conversationHistory.slice(-10),
+            };
+
+            const resp = await fetch(`${API_BASE}/doctor_ai_stream.php`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
+            });
+
+            const reader = resp.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '';
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                buffer += decoder.decode(value, { stream: true });
+                const lines = buffer.split('\n');
+                buffer = lines.pop() || '';
+
+                for (const line of lines) {
+                    if (!line.startsWith('data: ')) continue;
+                    try {
+                        const event = JSON.parse(line.substring(6));
+                        switch (event.type) {
+                            case 'token':
+                                aiContent += event.content;
+                                aiBubble.innerHTML = markedContent(aiContent);
+                                scrollToBottom();
+                                break;
+                            case 'text':
+                                aiContent = event.content;
+                                aiBubble.innerHTML = markedContent(aiContent);
+                                scrollToBottom();
+                                break;
+                            case 'done':
+                                break;
+                            case 'error':
+                                aiContent += '\n\n<span style="color:#b54a40;">错误: ' + escapeHtml(event.message) + '</span>';
+                                aiBubble.innerHTML = markedContent(aiContent);
+                                break;
+                        }
+                    } catch(e) {}
+                }
+            }
+
+            if (!aiContent) {
+                aiBubble.innerHTML = '<span style="color:#87867f;">（AI未返回内容，请重试）</span>';
+            }
+
+        } catch(e) {
+            aiBubble.innerHTML = '<span style="color:#b54a40;">请求失败: ' + escapeHtml(e.message) + '</span>';
+        }
+
+        conversationHistory.push({ role: 'user', content: text });
+        if (aiContent) conversationHistory.push({ role: 'assistant', content: aiContent });
+        if (conversationHistory.length > 20) conversationHistory = conversationHistory.slice(-20);
+
+        if (selectedPatientId) {
+            loadPatientData(selectedPatientId);
+            loadDeptOverview();
+        }
+
+        isStreaming = false;
+        sendBtn.disabled = false;
+    }
+
+    function addMessage(role, content) {
+        const container = document.getElementById('messages');
+        const div = document.createElement('div');
+        div.className = 'message message-' + (role === 'user' ? 'user' : 'ai');
+        div.innerHTML = '<div class="msg-bubble">' + content + '</div>';
+        container.appendChild(div);
+        scrollToBottom();
+        return div.querySelector('.msg-bubble');
+    }
+
+    function addSystemMessage(text) {
+        const container = document.getElementById('messages');
+        const div = document.createElement('div');
+        div.className = 'message message-ai';
+        div.innerHTML = '<div class="msg-bubble" style="font-size:12px;color:#87867f;font-style:italic;">' + escapeHtml(text) + '</div>';
+        container.appendChild(div);
+        scrollToBottom();
+    }
+
+    function scrollToBottom() {
+        const el = document.getElementById('messages');
+        el.scrollTop = el.scrollHeight;
+    }
+
+    function toggleSidePanel() {
+        document.getElementById('sidePanel').classList.toggle('show');
+    }
+
+    // ── Simple markdown rendering ──
+    function markedContent(text) {
+        let html = escapeHtml(text);
+        html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+        html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+        html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+        html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+        html = html.replace(/\n/g, '<br>');
+        return html;
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    </script>
+<script>lucide.createIcons();</script>
+</body>
+</html>
+

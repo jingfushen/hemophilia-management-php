@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+  <title id="title">Classical book frame for light surfaces</title>
+  <desc id="desc">A restrained double-rule frame with engraved botanical corner flourishes.</desc>
+  <defs>
+    <g id="corner" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g stroke="#5e5d59" stroke-width="1" opacity=".36">
+        <path d="M8 43V8h35"/>
+        <path d="M13 48V13h35" opacity=".58"/>
+        <path d="M17 37c7-12 15-19 27-23"/>
+        <path d="M20 31c7 0 12 3 15 9-7 1-12-2-15-9Z"/>
+        <path d="M30 21c1 7-2 12-8 15-2-7 1-12 8-15Z"/>
+        <path d="M39 15c5 1 9 4 11 9-6 1-10-2-11-9Z"/>
+      </g>
+      <g stroke="#c96442" stroke-width="1.05" opacity=".48">
+        <path d="M15 45c3-13 12-23 27-30"/>
+        <path d="M20 17c3 3 3 6 0 8-4-2-4-5 0-8Z"/>
+        <path d="M26 21c-1 5-3 7-7 5 1-4 3-6 7-5Z"/>
+        <circle cx="21" cy="22" r="1.5" fill="#c96442" stroke="none"/>
+      </g>
+    </g>
+  </defs>
+  <g fill="none" vector-effect="non-scaling-stroke">
+    <rect x="4.5" y="4.5" width="231" height="231" rx="4" stroke="#5e5d59" stroke-width="1" opacity=".34"/>
+    <rect x="11.5" y="11.5" width="217" height="217" rx="2" stroke="#5e5d59" stroke-width="1" opacity=".18"/>
+    <path d="M76 8h88M76 232h88M8 76v88M232 76v88" stroke="#c96442" stroke-width="1" opacity=".34"/>
+  </g>
+  <use href="#corner"/>
+  <use href="#corner" transform="translate(240 0) scale(-1 1)"/>
+  <use href="#corner" transform="translate(0 240) scale(1 -1)"/>
+  <use href="#corner" transform="translate(240 240) scale(-1 -1)"/>
+</svg>

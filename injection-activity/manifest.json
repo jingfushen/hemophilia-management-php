@@ -1,0 +1,24 @@
+{
+  "name": "血友病活性监测",
+  "short_name": "活性监测",
+  "description": "血友病患者活性监测与注射记录管理",
+  "start_url": "/injection-activity/activity_mobile.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#667eea",
+  "background_color": "#ffffff",
+  "categories": ["medical", "health"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj48cmVjdCB4PSIyNCIgeT0iMjQiIHdpZHRoPSIxNDQiIGhlaWdodD0iMTQ0IiByeD0iMzIiIGZpbGw9IiM2NjdlZWEiLz48cGF0aCBkPSJNOTYgNzJjLTEzLjIgMC0yNCAxMC44LTI0IDI0czEwLjggMjQgMjQgMjQgMjQtMTAuOCAyNC0yNC0xMC44LTI0LTI0LTI0em0tMzYgNDhjLTEzLjIgMC0yNCAxMC44LTI0IDI0czEwLjggMjQgMjQgMjQgMjQtMTAuOCAyNC0yNC0xMC44LTI0LTI0LTI0em03MiAwYy0xMy4yIDAtMjQgMTAuOC0yNCAyNHMxMC44IDI0IDI0IDI0IDI0LTEwLjggMjQtMjQtMTAuOC0yNC0yNC0yNHoiIGZpbGw9IndoaXRlIi8+PC9zdmc+",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMiAxMiI+PHJlY3QgeD0iMS41IiB5PSIxLjUiIHdpZHRoPSI5IiBoZWlnaHQ9IjkiIHJ4PSIyIiBmaWxsPSIjNjY3ZWVhIi8+PHBhdGggZD0iTTUgNS41Yy0uOCAwLTEuNS43LTEuNSAxLjVzLjcgMS41IDEuNSAxLjUgMS41LS43IDEuNS0xLjUtLjctMS41LTEuNS0xLjV6bS0yLjI1IDNjLS44IDAtMS41LjctMS41IDEuNXMuNyAxLjUgMS41IDEuNSAxLjUtLjcgMS41LTEuNS0uNy0xLjUtMS41LTEuNXptNC41IDBjLS44IDAtMS41LjctMS41IDEuNXMuNyAxLjUgMS41IDEuNSAxLjUtLjcgMS41LTEuNS0uNy0xLjUtMS41LTEuNXoiIGZpbGw9IndoaXRlIi8+PC9zdmc+",
+      "sizes": "72x72",
+      "type": "image/svg+xml"
+    }
+  ]
+}

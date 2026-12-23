@@ -1,0 +1,89 @@
+<div class="site-app site-about">
+    <header class="site-nav">
+        <div class="nav-inner">
+            <a class="brand" href="index.html">
+                <span class="brand-logo" aria-hidden="true"><i data-lucide="heart-pulse"></i></span>
+                <span class="brand-title">血友病管理系统</span>
+            </a>
+            <nav class="nav-links" aria-label="主要导航">
+                <a
+                    v-for="link in navLinks"
+                    :key="link.key"
+                    :href="link.href"
+                    class="nav-link"
+                    :class="{ active: isActive(link.key) }"
+                    :aria-current="isActive(link.key) ? 'page' : null"
+                    :aria-label="link.label"
+                >
+                    <i :data-lucide="link.icon" aria-hidden="true"></i>
+                    <span>{{ link.label }}</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="site-wrap">
+        <section class="hero hero-split fade-up">
+            <div class="hero-copy">
+                <span class="badge"><i data-lucide="book-open-text" aria-hidden="true"></i>{{ page.badge }}</span>
+                <h1>{{ page.title }}</h1>
+                <p>{{ page.subtitle }}</p>
+                <div class="quick-row">
+                    <span v-for="item in page.pills" :key="item" class="quick-pill">{{ item }}</span>
+                </div>
+            </div>
+            <div class="hero-art" aria-hidden="true"></div>
+        </section>
+
+        <section class="section editorial-grid fade-up d2">
+            <article v-for="item in page.milestones" :key="item.title" class="info-card">
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.text }}</p>
+            </article>
+        </section>
+
+        <section class="section editorial-grid fade-up d3">
+            <article v-for="group in page.capabilityGroups" :key="group.title" class="info-card">
+                <h3>{{ group.title }}</h3>
+                <ul>
+                    <li v-for="entry in group.items" :key="entry">{{ entry }}</li>
+                </ul>
+            </article>
+        </section>
+
+        <section class="section editorial-grid fade-up d4">
+            <article v-for="person in page.team" :key="person.name" class="info-card">
+                <h3>{{ person.role }}</h3>
+                <p>{{ person.name }}</p>
+                <p style="margin-top:6px;color:var(--text-soft);">{{ person.org }}</p>
+            </article>
+        </section>
+
+        <section class="section fade-up d4">
+            <article class="info-card human-rights-card">
+                <h3><i data-lucide="scale" aria-hidden="true"></i> {{ page.udhr.title }}</h3>
+                <div class="quote udhr-quote">{{ page.udhr.quote }}</div>
+                <p class="udhr-source">{{ page.udhr.source }}</p>
+                <p class="udhr-note">{{ page.udhr.note }}</p>
+            </article>
+        </section>
+
+        <section class="section fade-up d4">
+            <article class="info-card">
+                <h3>项目理念</h3>
+                <div class="quote">{{ page.quote }}</div>
+                <a class="info-link" href="index.html">返回首页 <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+            </article>
+        </section>
+
+        <footer class="footer">
+            <p>&copy; {{ footerYear }} 血友病管理系统 <span aria-hidden="true">·</span> 公益医疗辅助平台</p>
+            <p class="footer-links">
+                <a href="index.html">首页</a>
+                <a href="indexdetail.html">项目介绍</a>
+                <a href="../docs.html">技术文档</a>
+                <a href="indexdetail.html#section-disclosure">利益披露</a>
+            </p>
+        </footer>
+    </main>
+</div>

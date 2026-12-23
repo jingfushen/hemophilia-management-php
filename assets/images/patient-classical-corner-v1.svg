@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title desc">
+  <title id="title">Classical engraved corner</title>
+  <desc id="desc">A faint botanical corner flourish designed for warm ivory cards.</desc>
+  <g fill="none" stroke="#5e5d59" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" opacity=".22">
+    <path d="M9 88C10 47 34 15 87 9"/>
+    <path d="M17 88C18 54 39 24 87 17" opacity=".55"/>
+    <path d="M25 66c11-2 18 1 23 9-11 3-18 0-23-9Z"/>
+    <path d="M38 43c3 11 1 18-7 24-4-10-2-18 7-24Z"/>
+    <path d="M48 35c11-1 18 3 22 11-11 2-18-2-22-11Z"/>
+    <path d="M64 20c2 10-1 17-9 22-3-10 0-17 9-22Z"/>
+    <path d="M72 17c8 1 13 5 16 12-8 1-14-3-16-12Z"/>
+  </g>
+  <g fill="none" stroke="#c96442" stroke-linecap="round" stroke-width="1" opacity=".28">
+    <path d="M10 76c13-4 23-12 30-24"/>
+    <path d="M58 25c8-7 17-11 28-12"/>
+    <circle cx="44" cy="48" r="2.3"/>
+    <path d="M44 43c3 3 3 5 0 7-3-2-3-4 0-7Zm5 5c-4 2-6 1-6-2 3-2 5-1 6 2Zm-10 0c4 2 6 1 6-2-3-2-5-1-6 2Z"/>
+  </g>
+</svg>

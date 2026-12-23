@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手术病历报告</title>
+    <script src="/assets/vendor/lucide/lucide.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--ed-sans, 'Aptos', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif); padding: 32px; color: #141413; background: #fffdf8; line-height: 1.8; }
+        .report-header { text-align: center; border-bottom: 3px double #8c8378; padding-bottom: 16px; margin-bottom: 24px; }
+        .report-header h1 { font-size: 22px; letter-spacing: 8px; margin-bottom: 4px; }
+        .report-header .sub { font-size: 13px; color: #5e5d59; }
+        .patient-info { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; background: #f3eee4; padding: 14px 18px; border-radius: 6px; margin-bottom: 20px; border-left: 4px solid #ad5034; }
+        .patient-info .item { font-size: 14px; }
+        .patient-info .item .label { color: #87867f; font-size: 12px; }
+        .patient-info .item .value { font-weight: 600; }
+        .section { margin-bottom: 20px; }
+        .section-title { font-size: 16px; font-weight: 700; color: #ad5034; border-left: 3px solid #ad5034; padding-left: 10px; margin-bottom: 12px; }
+        .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; }
+        .field { font-size: 14px; }
+        .field .label { color: #5e5d59; font-size: 13px; }
+        .field .value { font-weight: 500; padding: 2px 0; border-bottom: 1px dotted #d8d1c5; min-height: 22px; }
+        .field.full { grid-column: 1 / -1; }
+        .field.full .value { min-height: 60px; white-space: pre-wrap; }
+        .ai-badge { display: inline-block; background: #30302e; color: #fffaf2; font-size: 11px; padding: 2px 8px; border-radius: 10px; vertical-align: middle; margin-left: 6px; }
+        .manual-badge { display: inline-block; background: #ece6db; color: #5e5d59; font-size: 11px; padding: 2px 8px; border-radius: 10px; vertical-align: middle; margin-left: 6px; }
+        .source-note { font-size: 12px; color: #87867f; margin-top: 4px; font-style: italic; }
+        .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #ddd5c8; display: flex; justify-content: space-between; font-size: 12px; color: #87867f; }
+        .monitor-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+        .monitor-badge.active { background: rgba(181,74,64,.12); color: #b54a40; }
+        .monitor-badge.normal { background: rgba(61,116,91,.12); color: #3d745b; }
+        @media print { body { padding: 20px; } .report-header h1 { font-size: 24px; } }
+    </style>
+</head>
+<body>
+    <div id="reportContent">
+        <!-- 动态填充 -->
+    </div>
+
+    <script>
+    /**
+     * 手术记录模板渲染函数
+     * @param {Object} patient - 患者信息 { id, name, age, hemophilia_type, ... }
+     * @param {Object} surgery - 手术记录 { surgery_date, hospital_name, surgeon_name, surgery_name, ... }
+     * @param {Object} options - 附加选项 { source_type, ai_confidence, ocr_raw_text }
+     */
+    function renderSurgeryReport(patient, surgery, options = {}) {
+        const sourceType = options.source_type || 'manual';
+        const aiConfidence = options.ai_confidence || 0;
+        const now = new Date().toLocaleString('zh-CN');
+
+        // 监测状态
+        const highRiskUntil = surgery.high_risk_until || '';
+        const isMonitoring = surgery.is_high_risk == 1 && highRiskUntil && new Date(highRiskUntil) > new Date();
+
+        const content = document.getElementById('reportContent');
+        content.innerHTML = `
+            <div class="report-header">
+                <h1>手术病历报告</h1>
+                <div class="sub">${sourceType === 'ocr' ? '<span class="ai-badge">AI 图像识别整理</span>' : '<span class="manual-badge">手动录入</span>'}</div>
+            </div>
+
+            <div class="patient-info">
+                <div class="item">
+                    <div class="label">患者姓名</div>
+                    <div class="value">${patient.name || '--'}</div>
+                </div>
+                <div class="item">
+                    <div class="label">年龄</div>
+                    <div class="value">${patient.age ? patient.age + ' 岁' : '--'}</div>
+                </div>
+                <div class="item">
+                    <div class="label">患者ID</div>
+                    <div class="value">${patient.id || '--'}</div>
+                </div>
+                <div class="item">
+                    <div class="label">血友病类型</div>
+                    <div class="value">${patient.hemophilia_type ? '血友病' + patient.hemophilia_type + '型' : '--'}</div>
+                </div>
+                <div class="item">
+                    <div class="label">体重</div>
+                    <div class="value">${patient.weight ? patient.weight + ' kg' : '--'}</div>
+                </div>
+                <div class="item">
+                    <div class="label">监测状态</div>
+                    <div class="value">
+                        ${isMonitoring
+                            ? '<span class="monitor-badge active"><i data-lucide="alert-circle"></i> 高风险监测中</span>'
+                            : '<span class="monitor-badge normal"><i data-lucide="check-circle"></i> 常规</span>'}
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">一、手术基本信息</div>
+                <div class="field-grid">
+                    <div class="field">
+                        <div class="label">手术日期</div>
+                        <div class="value">${surgery.surgery_date || '--'}</div>
+                    </div>
+                    <div class="field">
+                        <div class="label">手术名称</div>
+                        <div class="value">${surgery.surgery_name || '--'}</div>
+                    </div>
+                    <div class="field">
+                        <div class="label">手术医院</div>
+                        <div class="value">${surgery.hospital_name || '--'}</div>
+                    </div>
+                    <div class="field">
+                        <div class="label">主刀医生</div>
+                        <div class="value">${surgery.surgeon_name || '--'}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">二、术后评估</div>
+                <div class="field-grid">
+                    <div class="field">
+                        <div class="label">疼痛等级</div>
+                        <div class="value">${surgery.pain_level || '--'}</div>
+                    </div>
+                    <div class="field">
+                        <div class="label">高风险监测截止</div>
+                        <div class="value">${highRiskUntil || '--'}</div>
+                    </div>
+                    <div class="field full">
+                        <div class="label">术后感受</div>
+                        <div class="value">${surgery.post_op_feeling || '未记录'}</div>
+                    </div>
+                </div>
+            </div>
+
+            ${surgery.diagnosis ? `
+            <div class="section">
+                <div class="section-title">三、诊断信息</div>
+                <div class="field full">
+                    <div class="label">术前诊断</div>
+                    <div class="value">${surgery.diagnosis}</div>
+                </div>
+            </div>` : ''}
+
+            ${surgery.anesthesia_method ? `
+            <div class="section">
+                <div class="section-title">四、麻醉信息</div>
+                <div class="field-grid">
+                    <div class="field">
+                        <div class="label">麻醉方式</div>
+                        <div class="value">${surgery.anesthesia_method}</div>
+                    </div>
+                    <div class="field">
+                        <div class="label">麻醉医生</div>
+                        <div class="value">${surgery.anesthesia_doctor || '--'}</div>
+                    </div>
+                </div>
+            </div>` : ''}
+
+            ${surgery.factor_replacement ? `
+            <div class="section">
+                <div class="section-title">五、因子替代治疗</div>
+                <div class="field-grid">
+                    <div class="field">
+                        <div class="label">因子类型</div>
+                        <div class="value">${surgery.factor_type || '--'}</div>
+                    </div>
+                    <div class="field">
+                        <div class="label">使用剂量</div>
+                        <div class="value">${surgery.factor_dosage || '--'}</div>
+                    </div>
+                    <div class="field full">
+                        <div class="label">替代方案</div>
+                        <div class="value">${surgery.factor_replacement}</div>
+                    </div>
+                </div>
+            </div>` : ''}
+
+            ${surgery.surgery_findings ? `
+            <div class="section">
+                <div class="section-title">六、术中所见</div>
+                <div class="field full">
+                    <div class="label">手术发现</div>
+                    <div class="value">${surgery.surgery_findings}</div>
+                </div>
+            </div>` : ''}
+
+            ${surgery.post_op_plan ? `
+            <div class="section">
+                <div class="section-title">七、术后计划</div>
+                <div class="field full">
+                    <div class="label">术后康复方案</div>
+                    <div class="value">${surgery.post_op_plan}</div>
+                </div>
+            </div>` : ''}
+
+            ${surgery.notes ? `
+            <div class="section">
+                <div class="section-title">八、备注</div>
+                <div class="field full">
+                    <div class="value">${surgery.notes}</div>
+                </div>
+            </div>` : ''}
+
+            ${sourceType === 'ocr' ? `
+            <div class="section" style="background:#fafafa;padding:12px;border-radius:8px;">
+                <div class="source-note">
+                    <strong>AI 识别说明：</strong>本报告由 AI 图像识别系统自动整理生成，置信度 ${aiConfidence}%。
+                    ${options.ocr_raw_text ? '原始识别文本已附，请核对修正。' : ''}
+                </div>
+                ${options.ocr_raw_text ? `
+                <details style="margin-top:8px;">
+                    <summary style="cursor:pointer;font-size:13px;color:#5e5d59;">查看原始OCR识别文本</summary>
+                    <pre style="margin-top:6px;font-size:12px;color:#87867f;white-space:pre-wrap;background:#fff;padding:10px;border-radius:4px;border:1px solid #eee;max-height:200px;overflow-y:auto;">${options.ocr_raw_text}</pre>
+                </details>` : ''}
+            </div>` : ''}
+
+            <div class="footer">
+                <span>报告生成时间：${now}</span>
+                <span>血友病管理系统 - 手术监测模块</span>
+            </div>
+        `;
+
+        return document.documentElement.outerHTML;
+    }
+
+    // 如果从 URL 参数读取数据直接渲染（用于查看已保存的报告）
+    (function() {
+        const params = new URLSearchParams(window.location.search);
+        const data = params.get('data');
+        if (data) {
+            try {
+                const parsed = JSON.parse(decodeURIComponent(data));
+                renderSurgeryReport(parsed.patient || {}, parsed.surgery || {}, parsed.options || {});
+            } catch(e) {
+                document.getElementById('reportContent').innerHTML = '<p style="color:red;">报告数据解析失败</p>';
+            }
+        }
+    })();
+    </script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>
+

@@ -1,0 +1,396 @@
+/* ── Doctor AI Assistant · Editorial 统一配色 ── */
+
+:root {
+    --teal: #ad5034;
+    --teal-light: #c96442;
+    --teal-bg: rgba(201, 100, 66, 0.10);
+    --red: #b54a40;
+    --orange: #a56524;
+    --text: #141413;
+    --text-secondary: #5e5d59;
+    --border: rgba(77, 76, 72, 0.14);
+    --bg: #f5f4ed;
+    --white: #faf9f5;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+    height: 100%;
+    font-family: var(--ed-sans, "Aptos", "Segoe UI Variable", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif);
+    color: var(--text);
+    background-color: var(--bg, #f5f4ed);
+    background-image:
+        linear-gradient(180deg, rgba(245, 244, 237, 0.52), rgba(250, 249, 245, 0.78)),
+        url("../../assets/images/patient-classical-care-wash-wide-v2.webp");
+    background-repeat: no-repeat, no-repeat;
+    background-position: center, center;
+    background-size: cover, cover;
+    background-attachment: fixed, fixed;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ── Layout ── */
+.app-container {
+    display: flex;
+    height: 100vh;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.chat-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-right: 1px solid var(--border);
+    background: rgba(250, 249, 245, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.chat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: rgba(250, 249, 245, 0.94);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+}
+
+.chat-header h2 {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--ed-serif, "Iowan Old Style", "Songti SC", Georgia, serif);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+}
+
+.chat-header h2 svg { color: var(--ed-accent-strong, #ad5034); width: 19px; height: 19px; }
+
+.patient-search {
+    flex: 1;
+    position: relative;
+}
+
+.patient-search input {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 12px;
+    color: var(--text);
+    background: rgba(255, 253, 248, 0.94);
+    border: 1px solid rgba(77, 76, 72, 0.24);
+    border-radius: 10px;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.patient-search input::placeholder { color: #87867f; }
+
+.patient-search input:focus {
+    border-color: var(--teal-light);
+    box-shadow: 0 0 0 3px rgba(201, 100, 66, 0.12);
+}
+
+.patient-search-results {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 100;
+    max-height: 240px;
+    overflow-y: auto;
+    background: var(--ed-surface-strong, #fffdf8);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    box-shadow: 0 18px 46px rgba(48, 48, 46, 0.14);
+}
+
+.patient-search-results.show { display: block; }
+
+.patient-search-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(77, 76, 72, 0.09);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.patient-search-item:hover { background: var(--teal-bg); }
+.patient-search-item:last-child { border-bottom: none; }
+.patient-search-item .pid { color: var(--teal); font-weight: 600; }
+.patient-search-item .pname { color: var(--text); }
+.patient-search-item .pmeta { color: var(--text-secondary); font-size: 12px; }
+
+.selected-patient-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    color: var(--teal);
+    background: var(--teal-bg);
+    border: 1px solid rgba(201, 100, 66, 0.22);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.selected-patient-badge .clear-btn { cursor: pointer; opacity: 0.6; }
+.selected-patient-badge .clear-btn:hover { opacity: 1; }
+
+/* ── Messages ── */
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px;
+}
+
+.message {
+    margin-bottom: 16px;
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.message-user { display: flex; justify-content: flex-end; }
+
+.message-user .msg-bubble {
+    max-width: 75%;
+    padding: 10px 14px;
+    color: #fffaf2;
+    background: var(--ed-charcoal, #30302e);
+    border-radius: 14px 14px 4px 14px;
+    font-size: 14px;
+    line-height: 1.55;
+    box-shadow: 0 8px 20px rgba(45, 42, 38, 0.12);
+}
+
+.message-ai .msg-bubble {
+    max-width: 85%;
+    padding: 13px 16px;
+    color: var(--text);
+    background: rgba(250, 249, 245, 0.96);
+    border: 1px solid var(--border);
+    border-radius: 14px 14px 14px 4px;
+    box-shadow: 0 0 0 1px rgba(77, 76, 72, 0.03), 0 8px 24px rgba(48, 48, 46, 0.05);
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.msg-bubble h2 { font-family: var(--ed-serif, "Iowan Old Style", "Songti SC", Georgia, serif); font-size: 16px; margin: 12px 0 6px; }
+.msg-bubble h3 { font-size: 14px; margin: 10px 0 4px; }
+.msg-bubble table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 13px; }
+.msg-bubble th, .msg-bubble td { padding: 6px 8px; border: 1px solid var(--border); text-align: left; }
+.msg-bubble th { background: #ece6db; font-weight: 600; }
+.msg-bubble code { background: #ece6db; padding: 2px 6px; border-radius: 5px; font-family: var(--ed-mono, monospace); font-size: 12.5px; }
+.msg-bubble pre { background: #f1ece2; padding: 12px; border: 1px solid rgba(77, 76, 72, 0.09); border-radius: 10px; overflow-x: auto; font-size: 13px; }
+
+.typing-indicator { color: var(--text-secondary); font-size: 13px; padding: 8px 16px; }
+
+/* ── Input ── */
+.chat-input-area {
+    padding: 12px 16px;
+    background: rgba(250, 249, 245, 0.94);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+}
+
+.input-row { display: flex; gap: 8px; align-items: flex-end; }
+
+.input-row textarea {
+    flex: 1;
+    min-height: 44px;
+    max-height: 120px;
+    padding: 11px 14px;
+    color: var(--text);
+    background: rgba(255, 253, 248, 0.94);
+    border: 1px solid rgba(77, 76, 72, 0.24);
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.45;
+    resize: none;
+    outline: none;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.input-row textarea::placeholder { color: #87867f; }
+
+.input-row textarea:focus {
+    border-color: var(--teal-light);
+    box-shadow: 0 0 0 3px rgba(201, 100, 66, 0.12);
+}
+
+.send-btn {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #fffaf2;
+    background: var(--ed-charcoal, #30302e);
+    border: 1px solid var(--ed-charcoal, #30302e);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.send-btn svg { width: 18px; height: 18px; }
+.send-btn:hover { background: var(--ed-accent-strong, #ad5034); border-color: var(--ed-accent-strong, #ad5034); }
+.send-btn:active { transform: scale(0.95); }
+.send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── Quick Actions ── */
+.quick-actions {
+    display: flex;
+    gap: 8px;
+    padding: 9px 16px;
+    flex-wrap: wrap;
+}
+
+.quick-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 13px;
+    color: var(--text-secondary);
+    background: rgba(255, 253, 248, 0.86);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 160ms ease;
+}
+
+.quick-chip svg { width: 14px; height: 14px; color: var(--ed-accent-strong, #ad5034); }
+
+.quick-chip:hover {
+    color: var(--teal);
+    background: var(--teal-bg);
+    border-color: rgba(201, 100, 66, 0.28);
+}
+
+/* ── Side Panel ── */
+.side-panel {
+    width: 320px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    background: rgba(250, 249, 245, 0.88);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.patient-card,
+.overview-card {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.patient-card h3,
+.overview-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 10px;
+    font-family: var(--ed-serif, "Iowan Old Style", "Songti SC", Georgia, serif);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.patient-card h3 { color: var(--teal); }
+.patient-card h3 svg,
+.overview-card h3 svg { width: 17px; height: 17px; color: var(--ed-accent-strong, #ad5034); }
+
+.patient-card .data-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(77, 76, 72, 0.08);
+    font-size: 13px;
+}
+
+.patient-card .data-row .label { color: var(--text-secondary); }
+.patient-card .data-row .value { font-weight: 600; }
+
+.patient-card .risk-indicator {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.risk-high { background: rgba(181, 74, 64, 0.12); color: var(--red); }
+.risk-medium { background: rgba(165, 101, 36, 0.13); color: var(--orange); }
+.risk-normal { background: rgba(61, 116, 91, 0.12); color: #3d745b; }
+
+.overview-stat {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    font-size: 13px;
+}
+
+.overview-stat .stat-value { font-weight: 700; color: var(--teal); }
+
+.empty-state {
+    padding: 40px 16px;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.empty-state i,
+.empty-state svg {
+    width: 30px;
+    height: 30px;
+    display: block;
+    margin: 0 auto 8px;
+    opacity: 0.4;
+}
+
+@media (max-width: 768px) {
+    .side-panel {
+        display: none;
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 300px;
+        z-index: 200;
+        background: var(--ed-surface, #faf9f5);
+        box-shadow: -8px 0 30px rgba(48, 48, 46, 0.16);
+    }
+    .side-panel.show { display: flex; }
+    .chat-panel { border-right: none; }
+    .chat-header h2 { display: none; }
+}
+
+
+@media (max-width: 767px) {
+    html, body {
+        background-image:
+            linear-gradient(180deg, rgba(245, 244, 237, 0.48), rgba(250, 249, 245, 0.75)),
+            url("../../assets/images/patient-classical-care-wash-portrait-v2.webp");
+        background-position: center, center;
+        background-size: cover, cover;
+        background-attachment: scroll, scroll;
+    }
+}

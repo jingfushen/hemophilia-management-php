@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-patient-theme="anthropic" data-patient-page="mpr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+    <title>医学影像 MPR 重建</title>
+    <script src="../common/auth-interceptor.js"></script>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#080b10">
+    <script src="/assets/vendor/medical-imaging/cornerstone.js"></script>
+    <script src="/assets/vendor/medical-imaging/cornerstoneWADOImageLoader.bundle.min.js"></script>
+    <script src="/assets/vendor/medical-imaging/dicomParser.js"></script>
+    <script src="/assets/vendor/medical-imaging/jszip.min.js"></script>
+    <script src="mpr-storage.js"></script>
+    <link rel="stylesheet" href="viewer.css">
+    <style>
+        /* ============================================
+           MPR 专用样式 - 与 viewer.css 保持一致
+           ============================================ */
+        
+        :root {
+            --mpr-sidebar-w: 240px;
+        }
+
+        /* --- Header --- */
+        .header {
+            height: var(--header-h);
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            flex-shrink: 0;
+        }
+        .header h1 {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text);
+        }
+        .header .nav-links {
+            display: flex;
+            gap: 8px;
+        }
+        .header .nav-links a {
+            color: var(--text-sec);
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            background: var(--bg-elevated);
+            transition: var(--transition);
+        }
+        .header .nav-links a:hover {
+            background: var(--bg-hover);
+            color: var(--text);
+        }
+
+        /* --- Main Layout --- */
+        .mpr-main {
+            display: flex;
+            height: calc(100vh - var(--header-h));
+            overflow: hidden;
+        }
+
+        /* --- Sidebar --- */
+        .mpr-sidebar {
+            width: var(--mpr-sidebar-w);
+            background: var(--bg-surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+        .mpr-sidebar-section {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .mpr-sidebar-section:last-child {
+            border-bottom: none;
+        }
+        .mpr-sidebar-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-sec);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        /* Upload buttons */
+        .upload-btn-row {
+            display: flex;
+            gap: 6px;
+        }
+        .upload-btn {
+            flex: 1;
+            padding: 10px 8px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: var(--transition);
+        }
+        .upload-btn:hover {
+            background: var(--accent-hover);
+        }
+        .upload-btn-secondary {
+            background: var(--bg-elevated);
+            color: var(--text);
+        }
+        .upload-btn-secondary:hover {
+            background: var(--bg-hover);
+        }
+
+        /* Series list */
+        .mpr-series-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+        }
+        .mpr-series-item {
+            padding: 10px;
+            background: var(--bg-elevated);
+            border-radius: var(--radius-sm);
+            margin-bottom: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .mpr-series-item:hover {
+            background: var(--bg-hover);
+        }
+        .mpr-series-item.active {
+            background: var(--accent-bg);
+            border: 1px solid rgba(233, 69, 96, 0.3);
+        }
+        .mpr-series-name {
+            font-size: 12px;
+            color: var(--text);
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .mpr-series-meta {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        /* Series info */
+        .series-info-card {
+            background: var(--bg-elevated);
+            border-radius: var(--radius-sm);
+            padding: 10px;
+        }
+        .series-info-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            padding: 4px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .series-info-row:last-child {
+            border-bottom: none;
+        }
+        .series-info-label {
+            color: var(--text-muted);
+        }
+        .series-info-value {
+            color: var(--text);
+        }
+
+        /* Slice controls */
+        .slice-control {
+            margin-bottom: 12px;
+        }
+        .slice-control:last-child {
+            margin-bottom: 0;
+        }
+        .slice-control label {
+            display: block;
+            font-size: 11px;
+            color: var(--text-sec);
+            margin-bottom: 6px;
+        }
+        .slice-control input[type="range"] {
+            width: 100%;
+            height: 4px;
+            -webkit-appearance: none;
+            background: var(--bg-elevated);
+            border-radius: 2px;
+            outline: none;
+        }
+        .slice-control input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            background: var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        .slice-value {
+            font-size: 11px;
+            color: var(--text);
+            text-align: center;
+            margin-top: 4px;
+        }
+
+        /* --- MPR Grid --- */
+        .mpr-viewer {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 2px;
+            background: var(--bg-base);
+            min-width: 0;
+        }
+
+        .view-panel {
+            position: relative;
+            background: var(--bg-base);
+            overflow: hidden;
+            min-height: 0;
+        }
+        .view-panel.active {
+            outline: 2px solid var(--accent);
+            outline-offset: -2px;
+        }
+        
+        .view-header {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            z-index: 10;
+            background: rgba(22, 27, 34, 0.9);
+            backdrop-filter: blur(4px);
+            padding: 5px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .view-header span {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .crosshair-info {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            z-index: 10;
+            background: rgba(22, 27, 34, 0.9);
+            backdrop-filter: blur(4px);
+            padding: 5px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 10px;
+            color: var(--text-sec);
+            font-family: var(--font-mono);
+        }
+
+        .mpr-canvas {
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+        }
+        .mpr-canvas.pan-mode {
+            cursor: grab;
+        }
+        .mpr-canvas.pan-mode:active {
+            cursor: grabbing;
+        }
+
+        /* View toolbar */
+        .view-toolbar {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 4px;
+            z-index: 10;
+            background: rgba(22, 27, 34, 0.9);
+            backdrop-filter: blur(4px);
+            padding: 4px;
+            border-radius: var(--radius-sm);
+        }
+        .view-toolbar .tool-btn {
+            padding: 5px 8px;
+            background: transparent;
+            color: var(--text-sec);
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 11px;
+            transition: var(--transition);
+        }
+        .view-toolbar .tool-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text);
+        }
+        .view-toolbar .tool-btn.active {
+            background: var(--accent-bg);
+            color: var(--accent);
+        }
+
+        /* Empty state */
+        .empty-state {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+        .empty-state svg {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 8px;
+            opacity: 0.4;
+        }
+        .empty-state p {
+            font-size: 12px;
+        }
+
+        /* Loading */
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(13, 17, 23, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+        .loading-overlay.show {
+            display: flex;
+        }
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Log panel */
+        .log-panel {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            width: 300px;
+            max-height: 120px;
+            background: rgba(22, 27, 34, 0.95);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 8px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            overflow-y: auto;
+            z-index: 100;
+        }
+        .log-entry {
+            padding: 2px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+        .log-error { color: #ff6b6b; }
+        .log-success { color: #3fb950; }
+        .log-info { color: #58a6ff; }
+
+        /* --- Responsive --- */
+        @media screen and (max-width: 768px) {
+            .mpr-sidebar {
+                display: none;
+            }
+            .mpr-main {
+                flex-direction: column;
+            }
+            .mpr-viewer {
+                grid-template-columns: 1fr;
+                grid-template-rows: repeat(4, 1fr);
+            }
+        }
+
+        @media screen and (min-width: 768px) and (max-width: 1024px) {
+            .mpr-sidebar {
+                width: 200px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="../common/patient-anthropic-overrides.css?v=20260810bookframe4">
+</head>
+<body>
+    <!-- ====== Header ====== -->
+    <div class="header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <h1>MPR 多平面重建</h1>
+        </div>
+        <div class="nav-links">
+            <a href="index.html">单张查看</a>
+            <a href="../index.html">返回主页</a>
+        </div>
+    </div>
+
+    <!-- ====== Main Layout ====== -->
+    <div class="mpr-main">
+        <!-- Sidebar -->
+        <div class="mpr-sidebar">
+            <!-- Upload Section -->
+            <div class="mpr-sidebar-section">
+                <div class="upload-btn-row">
+                    <button class="upload-btn" onclick="document.getElementById('file-input').click()">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        文件
+                    </button>
+                    <button class="upload-btn upload-btn-secondary" onclick="document.getElementById('folder-input').click()">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                        文件夹
+                    </button>
+                </div>
+                <input type="file" id="file-input" accept=".dcm,.dicom" multiple style="display: none;">
+                <input type="file" id="folder-input" webkitdirectory directory multiple style="display: none;">
+                
+                <div style="margin-top: 8px;">
+                    <button class="upload-btn upload-btn-secondary" style="width: 100%;" onclick="loadFromShared()">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                        加载主浏览器序列
+                    </button>
+                </div>
+            </div>
+
+            <!-- Series List -->
+            <div class="mpr-series-list" id="series-list">
+                <div class="empty-state" style="position: static; transform: none;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    <p>请选择 DICOM 序列</p>
+                </div>
+            </div>
+
+            <!-- Series Info -->
+            <div class="mpr-sidebar-section" id="series-info-section" style="display: none;">
+                <div class="mpr-sidebar-title">序列信息</div>
+                <div class="series-info-card">
+                    <div class="series-info-row">
+                        <span class="series-info-label">患者</span>
+                        <span class="series-info-value" id="patient-name">-</span>
+                    </div>
+                    <div class="series-info-row">
+                        <span class="series-info-label">模态</span>
+                        <span class="series-info-value" id="modality">-</span>
+                    </div>
+                    <div class="series-info-row">
+                        <span class="series-info-label">切片数</span>
+                        <span class="series-info-value" id="slice-count">-</span>
+                    </div>
+                    <div class="series-info-row">
+                        <span class="series-info-label">体素</span>
+                        <span class="series-info-value" id="voxel-size">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slice Controls -->
+            <div class="mpr-sidebar-section" id="mpr-controls" style="display: none;">
+                <div class="mpr-sidebar-title">切片导航</div>
+                <div class="slice-control">
+                    <label>横断面 (Axial) - Z轴</label>
+                    <input type="range" id="axial-slider" min="0" max="100" value="0" oninput="updateSlice('axial', this.value)">
+                    <div class="slice-value" id="axial-value">0 / 0</div>
+                </div>
+                <div class="slice-control">
+                    <label>矢状面 (Sagittal) - X轴</label>
+                    <input type="range" id="sagittal-slider" min="0" max="100" value="0" oninput="updateSlice('sagittal', this.value)">
+                    <div class="slice-value" id="sagittal-value">0 / 0</div>
+                </div>
+                <div class="slice-control">
+                    <label>冠状面 (Coronal) - Y轴</label>
+                    <input type="range" id="coronal-slider" min="0" max="100" value="0" oninput="updateSlice('coronal', this.value)">
+                    <div class="slice-value" id="coronal-value">0 / 0</div>
+                </div>
+            </div>
+
+            <!-- 窗口/级别控制 -->
+            <div class="mpr-sidebar-section" id="window-controls" style="display: none;">
+                <div class="mpr-sidebar-title">窗口/级别</div>
+                <div class="slice-control">
+                    <label>窗宽 (WW): <span id="ww-value">400</span></label>
+                    <input type="range" id="ww-slider" min="1" max="2000" value="400" oninput="updateWindow(this.value, null)">
+                </div>
+                <div class="slice-control">
+                    <label>窗位 (WC): <span id="wc-value">40</span></label>
+                    <input type="range" id="wc-slider" min="-1000" max="3000" value="40" oninput="updateWindow(null, this.value)">
+                </div>
+                <div class="preset-buttons" id="preset-buttons" style="display: flex; gap: 4px; flex-wrap: wrap; margin-top: 8px;">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- MPR Viewer Grid -->
+        <div class="mpr-viewer" id="mpr-viewer">
+            <!-- Axial View -->
+            <div class="view-panel" id="axial-panel">
+                <div class="view-header"><span>横断面</span> Axial</div>
+                <div class="crosshair-info" id="axial-info">X: - Y: -</div>
+                <div class="empty-state" id="axial-empty">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    <p>等待加载序列...</p>
+                </div>
+                <canvas class="mpr-canvas" id="axial-canvas"></canvas>
+                <div class="loading-overlay" id="axial-loading">
+                    <div class="spinner"></div>
+                </div>
+                <div class="view-toolbar">
+                    <button class="tool-btn" onclick="resetView('axial')">重置</button>
+                    <button class="tool-btn" onclick="invertView('axial')">反色</button>
+                    <button class="tool-btn" id="axial-pan-btn" onclick="togglePan('axial')">平移</button>
+                    <button class="tool-btn" onclick="zoomIn('axial')">+</button>
+                    <button class="tool-btn" onclick="zoomOut('axial')">-</button>
+                </div>
+            </div>
+
+            <!-- Sagittal View -->
+            <div class="view-panel" id="sagittal-panel">
+                <div class="view-header"><span>矢状面</span> Sagittal</div>
+                <div class="crosshair-info" id="sagittal-info">Z: - Y: -</div>
+                <div class="empty-state" id="sagittal-empty">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                </div>
+                <canvas class="mpr-canvas" id="sagittal-canvas"></canvas>
+                <div class="loading-overlay" id="sagittal-loading">
+                    <div class="spinner"></div>
+                </div>
+                <div class="view-toolbar">
+                    <button class="tool-btn" onclick="resetView('sagittal')">重置</button>
+                    <button class="tool-btn" onclick="invertView('sagittal')">反色</button>
+                    <button class="tool-btn" id="sagittal-pan-btn" onclick="togglePan('sagittal')">平移</button>
+                    <button class="tool-btn" onclick="zoomIn('sagittal')">+</button>
+                    <button class="tool-btn" onclick="zoomOut('sagittal')">-</button>
+                </div>
+            </div>
+
+            <!-- Coronal View -->
+            <div class="view-panel" id="coronal-panel">
+                <div class="view-header"><span>冠状面</span> Coronal</div>
+                <div class="crosshair-info" id="coronal-info">X: - Z: -</div>
+                <div class="empty-state" id="coronal-empty">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                </div>
+                <canvas class="mpr-canvas" id="coronal-canvas"></canvas>
+                <div class="loading-overlay" id="coronal-loading">
+                    <div class="spinner"></div>
+                </div>
+                <div class="view-toolbar">
+                    <button class="tool-btn" onclick="resetView('coronal')">重置</button>
+                    <button class="tool-btn" onclick="invertView('coronal')">反色</button>
+                    <button class="tool-btn" id="coronal-pan-btn" onclick="togglePan('coronal')">平移</button>
+                    <button class="tool-btn" onclick="zoomIn('coronal')">+</button>
+                    <button class="tool-btn" onclick="zoomOut('coronal')">-</button>
+                </div>
+            </div>
+
+            <!-- 3D Preview -->
+            <div class="view-panel" id="preview-panel">
+                <div class="view-header"><span>3D 预览</span></div>
+                <div class="empty-state" id="preview-empty">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                        <path d="M2 17l10 5 10-5"></path>
+                        <path d="M2 12l10 5 10-5"></path>
+                    </svg>
+                    <p>体积渲染</p>
+                </div>
+                <canvas class="mpr-canvas" id="preview-canvas"></canvas>
+                <div class="loading-overlay" id="preview-loading">
+                    <div class="spinner"></div>
+                </div>
+                <div class="view-toolbar">
+                    <button class="tool-btn" onclick="resetView('preview')">重置</button>
+                    <button class="tool-btn" onclick="toggleRotation()">旋转</button>
+                    <button class="tool-btn" onclick="zoomIn('preview')">+</button>
+                    <button class="tool-btn" onclick="zoomOut('preview')">-</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== Log Panel ====== -->
+    <div class="log-panel" id="log-panel"></div>
+
+    <script>
+        // ============================================
+        // 日志功能
+        // ============================================
+        const logPanel = document.getElementById('log-panel');
+        function addLog(message, type = 'info') {
+            const entry = document.createElement('div');
+            entry.className = 'log-entry log-' + type;
+            entry.textContent = new Date().toLocaleTimeString() + ' - ' + message;
+            logPanel.appendChild(entry);
+            logPanel.scrollTop = logPanel.scrollHeight;
+        }
+
+        // ============================================
+        // 初始化
+        // ============================================
+        addLog('MPR 系统初始化...', 'info');
+        
+        if (typeof cornerstone === 'undefined') {
+            addLog('Cornerstone 未加载', 'error');
+        } else {
+            addLog('Cornerstone 已加载', 'success');
+        }
+
+        if (typeof cornerstoneWADOImageLoader !== 'undefined') {
+            cornerstoneWADOImageLoader.external.cornerstone = cornerstone;
+            cornerstoneWADOImageLoader.external.dicomParser = dicomParser;
+            cornerstoneWADOImageLoader.configure({
+                beforeSend: function(xhr) {
+                    var token = localStorage.getItem('authToken');
+                    if (token) {
+                        xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+                    }
+                }
+            });
+        }
+
+        function getDicomNumber(dataSet, tag, fallback) {
+            if (!dataSet) return fallback;
+            const value = dataSet.string(tag);
+            if (value === undefined || value === null || value === '') return fallback;
+            const firstValue = String(value).split('\\')[0];
+            const parsed = parseFloat(firstValue);
+            return Number.isFinite(parsed) ? parsed : fallback;
+        }
+
+        function getImagePositionZ(image, fallback) {
+            const pos = image && image.data ? image.data.string('x00200032') : null;
+            if (!pos) return fallback;
+            const parts = pos.split('\\').map(v => parseFloat(v));
+            return Number.isFinite(parts[2]) ? parts[2] : fallback;
+        }
+
+        function getSliceSortValue(entry, fallback) {
+            const dataSet = entry.image.data;
+            const z = getImagePositionZ(entry.image, NaN);
+            if (Number.isFinite(z)) return z;
+            const sliceLocation = getDicomNumber(dataSet, 'x00201041', NaN);
+            if (Number.isFinite(sliceLocation)) return sliceLocation;
+            return getDicomNumber(dataSet, 'x00200013', fallback);
+        }
+
+        function getPixelSpacing(dataSet, images) {
+            const pixelSpacing = dataSet ? dataSet.string('x00280030') : null;
+            let spacingX = 1;
+            let spacingY = 1;
+
+            if (pixelSpacing) {
+                const parts = pixelSpacing.split('\\').map(v => parseFloat(v));
+                if (Number.isFinite(parts[0]) && parts[0] > 0) spacingY = parts[0];
+                if (Number.isFinite(parts[1]) && parts[1] > 0) spacingX = parts[1];
+            }
+
+            let spacingZ = getDicomNumber(dataSet, 'x00180050', 1);
+            const zPositions = images
+                .map(entry => getImagePositionZ(entry.image, NaN))
+                .filter(value => Number.isFinite(value))
+                .sort((a, b) => a - b);
+
+            if (zPositions.length > 1) {
+                const diffs = [];
+                for (let i = 1; i < zPositions.length; i++) {
+                    const diff = Math.abs(zPositions[i] - zPositions[i - 1]);
+                    if (diff > 0) diffs.push(diff);
+                }
+                if (diffs.length > 0) {
+                    spacingZ = diffs.reduce((sum, value) => sum + value, 0) / diffs.length;
+                }
+            }
+
+            return { x: spacingX, y: spacingY, z: spacingZ || 1 };
+        }
+
+        function getArrayRange(values) {
+            let min = Infinity;
+            let max = -Infinity;
+            for (let i = 0; i < values.length; i++) {
+                const value = values[i];
+                if (value < min) min = value;
+                if (value > max) max = value;
+            }
+            return {
+                min: Number.isFinite(min) ? min : 0,
+                max: Number.isFinite(max) ? max : 0
+            };
+        }
+
+        // ============================================
+        // 窗口/级别预设
+        // ============================================
+        const windowPresets = {
+            // CT 预设
+            CT: {
+                '脑组织': { windowWidth: 40, windowCenter: 40 },
+                '骨组织': { windowWidth: 300, windowCenter: 300 },
+                '肺组织': { windowWidth: 1500, windowCenter: -600 },
+                '纵隔': { windowWidth: 400, windowCenter: 40 },
+                '肝脏': { windowWidth: 150, windowCenter: 60 },
+                '软组织': { windowWidth: 400, windowCenter: 40 },
+                '卒中': { windowWidth: 8, windowCenter: 32 },
+                '自定义': { windowWidth: 256, windowCenter: 128 }
+            },
+            // MRI 预设
+            MRI: {
+                'T1': { windowWidth: 256, windowCenter: 128 },
+                'T2': { windowWidth: 256, windowCenter: 128 },
+                'FLAIR': { windowWidth: 256, windowCenter: 128 },
+                'DWI': { windowWidth: 256, windowCenter: 128 },
+                'ADC': { windowWidth: 256, windowCenter: 128 },
+                '脑实质': { windowWidth: 200, windowCenter: 100 },
+                '自定义': { windowWidth: 256, windowCenter: 128 }
+            },
+            // DR/普通
+            DEFAULT: {
+                '默认': { windowWidth: 256, windowCenter: 128 }
+            }
+        };
+
+        function getWindowPresetsForModality(modality) {
+            const normalized = (modality || '').toUpperCase();
+            if (normalized === 'CT') return windowPresets.CT;
+            if (normalized === 'MR' || normalized === 'MRI' || normalized.startsWith('MR')) return windowPresets.MRI;
+            return windowPresets.DEFAULT;
+        }
+
+        // ============================================
+        // MPR 数据管理 - 改进版
+        // ============================================
+        const MPRData = {
+            volume: null,           // Float32Array 存储 HU 值
+            volumeRaw: null,        // 原始像素值
+            dimensions: { x: 0, y: 0, z: 0 },
+            spacing: { x: 1, y: 1, z: 1 },
+            currentSlice: { x: 0, y: 0, z: 0 },
+            images: [],
+            isLoaded: false,
+            modality: 'CT',         // 'CT', 'MRI', 'DR'
+            slope: 1,               // 斜率 (RescaleSlope)
+            intercept: 0,           // 截距 (RescaleIntercept)
+            windowWidth: 400,       // 窗宽
+            windowCenter: 40,       // 窗位
+            minHU: -1024,           // 最小 HU 值
+            maxHU: 3071,            // 最大 HU 值
+            
+            reset() {
+                this.volume = null;
+                this.volumeRaw = null;
+                this.images = [];
+                this.isLoaded = false;
+                this.dimensions = { x: 0, y: 0, z: 0 };
+                this.currentSlice = { x: 0, y: 0, z: 0 };
+                this.modality = 'CT';
+                this.slope = 1;
+                this.intercept = 0;
+                this.windowWidth = 400;
+                this.windowCenter = 40;
+                this.spacing = { x: 1, y: 1, z: 1 };
+            },
+            
+            // 获取 HU 值
+            getHU(x, y, z) {
+                if (!this.volume) return this.minHU;
+                x = Math.max(0, Math.min(this.dimensions.x - 1, Math.floor(x)));
+                y = Math.max(0, Math.min(this.dimensions.y - 1, Math.floor(y)));
+                z = Math.max(0, Math.min(this.dimensions.z - 1, Math.floor(z)));
+                const idx = z * this.dimensions.x * this.dimensions.y + y * this.dimensions.x + x;
+                return idx >= 0 && idx < this.volume.length ? this.volume[idx] : this.minHU;
+            },
+            
+            // 获取原始值
+            getRaw(x, y, z) {
+                if (!this.volumeRaw) return 0;
+                x = Math.max(0, Math.min(this.dimensions.x - 1, Math.floor(x)));
+                y = Math.max(0, Math.min(this.dimensions.y - 1, Math.floor(y)));
+                z = Math.max(0, Math.min(this.dimensions.z - 1, Math.floor(z)));
+                const idx = z * this.dimensions.x * this.dimensions.y + y * this.dimensions.x + x;
+                return idx >= 0 && idx < this.volumeRaw.length ? this.volumeRaw[idx] : 0;
+            },
+            
+            // HU 值转换为显示灰度 (0-255)
+            HUToGray(hu) {
+                // 窗宽窗位映射
+                const ww = this.windowWidth;
+                const wc = this.windowCenter;
+                const min = wc - ww / 2;
+                const max = wc + ww / 2;
+                
+                if (hu <= min) return 0;
+                if (hu >= max) return 255;
+                return Math.round(((hu - min) / ww) * 255);
+            },
+            
+            // 三线性插值获取 HU 值
+            interpolate(x, y, z) {
+                if (!this.volume) return this.minHU;
+                
+                const x0 = Math.floor(x), x1 = Math.min(x0 + 1, this.dimensions.x - 1);
+                const y0 = Math.floor(y), y1 = Math.min(y0 + 1, this.dimensions.y - 1);
+                const z0 = Math.floor(z), z1 = Math.min(z0 + 1, this.dimensions.z - 1);
+                
+                const xd = x - x0, yd = y - y0, zd = z - z0;
+                
+                const c000 = this.getHU(x0, y0, z0);
+                const c001 = this.getHU(x0, y0, z1);
+                const c010 = this.getHU(x0, y1, z0);
+                const c011 = this.getHU(x0, y1, z1);
+                const c100 = this.getHU(x1, y0, z0);
+                const c101 = this.getHU(x1, y0, z1);
+                const c110 = this.getHU(x1, y1, z0);
+                const c111 = this.getHU(x1, y1, z1);
+                
+                const c00 = c000 * (1 - xd) + c100 * xd;
+                const c01 = c001 * (1 - xd) + c101 * xd;
+                const c10 = c010 * (1 - xd) + c110 * xd;
+                const c11 = c011 * (1 - xd) + c111 * xd;
+                
+                const c0 = c00 * (1 - yd) + c10 * yd;
+                const c1 = c01 * (1 - yd) + c11 * yd;
+                
+                return c0 * (1 - zd) + c1 * zd;
+            },
+            
+            // 设置窗口/级别
+            setWindowLevel(ww, wc) {
+                this.windowWidth = ww;
+                this.windowCenter = wc;
+                renderAllViews();
+            },
+            
+            // 应用预设
+            applyPreset(name) {
+                const presets = getWindowPresetsForModality(this.modality);
+                const preset = presets[name] || presets['默认'];
+                this.setWindowLevel(preset.windowWidth, preset.windowCenter);
+                addLog('应用预设: ' + name + ' (WW:' + preset.windowWidth + ' WC:' + preset.windowCenter + ')', 'info');
+            }
+        };
+
+        // ============================================
+        // 视图状态管理
+        // ============================================
+        const viewConfigs = {
+            axial: { canvas: null, ctx: null, zoom: 1, pan: {x:0,y:0}, inverted: false, panMode: false },
+            sagittal: { canvas: null, ctx: null, zoom: 1, pan: {x:0,y:0}, inverted: false, panMode: false },
+            coronal: { canvas: null, ctx: null, zoom: 1, pan: {x:0,y:0}, inverted: false, panMode: false },
+            preview: { canvas: null, ctx: null, zoom: 1, pan: {x:0,y:0}, rotation: 0, autoRotate: false, rotationX: 0, rotationY: 0 }
+        };
+
+        // 交互状态
+        let isPanning = false;
+        let panStart = { x: 0, y: 0 };
+        let isClicking = false;
+        let clickStart = { x: 0, y: 0 };
+
+        // 初始化视图
+        ['axial', 'sagittal', 'coronal', 'preview'].forEach(view => {
+            const canvas = document.getElementById(view + '-canvas');
+            viewConfigs[view].canvas = canvas;
+            viewConfigs[view].ctx = canvas.getContext('2d');
+            
+            canvas.addEventListener('mousedown', (e) => startPan(e, view));
+            canvas.addEventListener('mousemove', (e) => movePan(e, view));
+            canvas.addEventListener('mouseup', () => endPan(view));
+            canvas.addEventListener('mouseleave', () => endPan(view));
+            
+            canvas.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const delta = e.deltaY > 0 ? 0.9 : 1.1;
+                zoom(view, delta);
+            });
+            
+            resizeCanvas(view);
+        });
+
+        function resizeCanvas(view) {
+            const panel = document.getElementById(view + '-panel');
+            const canvas = viewConfigs[view].canvas;
+            if (panel && canvas) {
+                canvas.width = panel.clientWidth;
+                canvas.height = panel.clientHeight;
+                if (MPRData.isLoaded) {
+                    renderView(view);
+                }
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            ['axial', 'sagittal', 'coronal', 'preview'].forEach(resizeCanvas);
+        });
+
+        // ============================================
+        // 交互功能
+        // ============================================
+        let panOffset = { x: 0, y: 0 };
+
+        function startPan(e, view) {
+            if (!viewConfigs[view].panMode) return;
+            isPanning = true;
+            panStart = { x: e.clientX, y: e.clientY };
+        }
+
+        function movePan(e, view) {
+            if (!isPanning || !viewConfigs[view].panMode) return;
+            const dx = e.clientX - panStart.x;
+            const dy = e.clientY - panStart.y;
+            viewConfigs[view].pan.x += dx;
+            viewConfigs[view].pan.y += dy;
+            panStart = { x: e.clientX, y: e.clientY };
+            renderView(view);
+        }
+
+        function endPan(view) {
+            isPanning = false;
+        }
+
+        function togglePan(view) {
+            const config = viewConfigs[view];
+            config.panMode = !config.panMode;
+            const btn = document.getElementById(view + '-pan-btn');
+            if (btn) btn.classList.toggle('active', config.panMode);
+            config.canvas.classList.toggle('pan-mode', config.panMode);
+        }
+
+        function zoom(view, factor) {
+            const config = viewConfigs[view];
+            config.zoom = Math.max(0.1, Math.min(10, config.zoom * factor));
+            renderView(view);
+        }
+
+        function zoomIn(view) { zoom(view, 1.2); }
+        function zoomOut(view) { zoom(view, 0.8); }
+
+        function resetView(view) {
+            const config = viewConfigs[view];
+            config.zoom = 1;
+            config.pan = { x: 0, y: 0 };
+            config.inverted = false;
+            if (view === 'preview') config.rotation = 0;
+            renderView(view);
+        }
+
+        function invertView(view) {
+            const config = viewConfigs[view];
+            config.inverted = !config.inverted;
+            renderView(view);
+        }
+
+        function toggleRotation() {
+            const config = viewConfigs.preview;
+            config.autoRotate = !config.autoRotate;
+            if (config.autoRotate) {
+                animatePreview();
+            }
+        }
+
+        // ============================================
+        // 渲染功能 - 改进版
+        // ============================================
+        function renderAllViews() {
+            if (!MPRData.isLoaded) return;
+            ['axial', 'sagittal', 'coronal', 'preview'].forEach(renderView);
+        }
+
+        function renderView(view) {
+            if (!MPRData.isLoaded) return;
+            
+            const config = viewConfigs[view];
+            const ctx = config.ctx;
+            const canvas = config.canvas;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            const slice = MPRData.currentSlice;
+            let imageData;
+            
+            if (view === 'axial') {
+                imageData = renderAxialSlice(slice.z);
+            } else if (view === 'sagittal') {
+                imageData = renderSagittalSlice(slice.x);
+            } else if (view === 'coronal') {
+                imageData = renderCoronalSlice(slice.y);
+            } else if (view === 'preview') {
+                imageData = renderVolume3D();
+            }
+            
+            if (imageData) {
+                const scale = Math.min(canvas.width / imageData.width, canvas.height / imageData.height) * config.zoom;
+                const w = imageData.width * scale;
+                const h = imageData.height * scale;
+                const x = (canvas.width - w) / 2 + config.pan.x;
+                const y = (canvas.height - h) / 2 + config.pan.y;
+                
+                const sourceCanvas = document.createElement('canvas');
+                sourceCanvas.width = imageData.width;
+                sourceCanvas.height = imageData.height;
+                sourceCanvas.getContext('2d').putImageData(imageData, 0, 0);
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(sourceCanvas, x, y, w, h);
+                
+                // 绘制十字线
+                drawCrosshair(view, ctx, canvas, scale, x, y);
+                
+                document.getElementById(view + '-empty').style.display = 'none';
+            } else {
+                document.getElementById(view + '-empty').style.display = 'flex';
+            }
+        }
+
+        // 绘制十字线
+        function drawCrosshair(view, ctx, canvas, scale, offsetX, offsetY) {
+            const { x: cols, y: rows, z: slices } = MPRData.dimensions;
+            const slice = MPRData.currentSlice;
+            
+            ctx.strokeStyle = 'rgba(233, 69, 96, 0.6)';
+            ctx.lineWidth = 1;
+            
+            if (view === 'axial') {
+                // 显示其他两个平面的位置
+                const sagX = offsetX + slice.x * scale;
+                const corY = offsetY + slice.y * scale;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(sagX, 0); ctx.lineTo(sagX, canvas.height);
+                ctx.moveTo(0, corY); ctx.lineTo(canvas.width, corY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            } else if (view === 'sagittal') {
+                const axZ = offsetX + slice.z * scale;
+                const corY = offsetY + slice.y * scale;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(axZ, 0); ctx.lineTo(axZ, canvas.height);
+                ctx.moveTo(0, corY); ctx.lineTo(canvas.width, corY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            } else if (view === 'coronal') {
+                const sagX = offsetX + slice.x * scale;
+                const axZ = offsetY + slice.z * scale;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(sagX, 0); ctx.lineTo(sagX, canvas.height);
+                ctx.moveTo(0, axZ); ctx.lineTo(canvas.width, axZ);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+        }
+
+        // 渲染横断面 (Axial) - Z轴
+        function renderAxialSlice(z) {
+            const { x: cols, y: rows } = MPRData.dimensions;
+            const canvas = document.createElement('canvas');
+            canvas.width = cols;
+            canvas.height = rows;
+            const ctx = canvas.getContext('2d');
+            const imgData = ctx.createImageData(cols, rows);
+            
+            const zInt = Math.floor(z);
+            
+            for (let y = 0; y < rows; y++) {
+                for (let x = 0; x < cols; x++) {
+                    let hu = MPRData.getHU(x, y, zInt);
+                    let gray = MPRData.HUToGray(hu);
+
+                    if (viewConfigs.axial.inverted) gray = 255 - gray;
+
+                    const idx = (y * cols + x) * 4;
+                    imgData.data[idx] = gray;
+                    imgData.data[idx+1] = gray;
+                    imgData.data[idx+2] = gray;
+                    imgData.data[idx+3] = 255;
+                }
+            }
+            ctx.putImageData(imgData, 0, 0);
+            return ctx.getImageData(0, 0, cols, rows);
+        }
+
+        // 渲染矢状面 (Sagittal) - X轴
+        function renderSagittalSlice(x) {
+            const { x: cols, y: rows, z: slices } = MPRData.dimensions;
+            const canvas = document.createElement('canvas');
+            canvas.width = slices;
+            canvas.height = rows;
+            const ctx = canvas.getContext('2d');
+            const imgData = ctx.createImageData(slices, rows);
+            
+            const xInt = Math.floor(x);
+            
+            for (let y = 0; y < rows; y++) {
+                for (let z = 0; z < slices; z++) {
+                    let hu = MPRData.getHU(xInt, y, z);
+                    let gray = MPRData.HUToGray(hu);
+                    
+                    if (viewConfigs.sagittal.inverted) gray = 255 - gray;
+                    
+                    const idx = (y * slices + z) * 4;
+                    imgData.data[idx] = gray;
+                    imgData.data[idx+1] = gray;
+                    imgData.data[idx+2] = gray;
+                    imgData.data[idx+3] = 255;
+                }
+            }
+            ctx.putImageData(imgData, 0, 0);
+            return ctx.getImageData(0, 0, slices, rows);
+        }
+
+        // 渲染冠状面 (Coronal) - Y轴
+        function renderCoronalSlice(y) {
+            const { x: cols, y: rows, z: slices } = MPRData.dimensions;
+            const canvas = document.createElement('canvas');
+            canvas.width = cols;
+            canvas.height = slices;
+            const ctx = canvas.getContext('2d');
+            const imgData = ctx.createImageData(cols, slices);
+            
+            const yInt = Math.floor(y);
+            
+            for (let z = 0; z < slices; z++) {
+                for (let x = 0; x < cols; x++) {
+                    let hu = MPRData.getHU(x, yInt, z);
+                    let gray = MPRData.HUToGray(hu);
+                    
+                    if (viewConfigs.coronal.inverted) gray = 255 - gray;
+                    
+                    const idx = (z * cols + x) * 4;
+                    imgData.data[idx] = gray;
+                    imgData.data[idx+1] = gray;
+                    imgData.data[idx+2] = gray;
+                    imgData.data[idx+3] = 255;
+                }
+            }
+            ctx.putImageData(imgData, 0, 0);
+            return ctx.getImageData(0, 0, cols, slices);
+        }
+
+        // 3D 体积渲染 (改进版)
+        function renderVolume3D() {
+            const { x: cols, y: rows, z: slices } = MPRData.dimensions;
+            const size = Math.min(cols, rows);
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const imgData = ctx.createImageData(size, size);
+            
+            const cx = cols / 2, cy = rows / 2, cz = slices / 2;
+            const maxDim = Math.max(cols, rows, slices);
+            const scale = size / maxDim * 0.7;
+            
+            const config = viewConfigs.preview;
+            const angle = config.rotation;
+            const angleX = config.rotationX;
+            const angleY = config.rotationY;
+            
+            // 3D 旋转投影
+            for (let py = 0; py < size; py++) {
+                for (let px = 0; px < size; px++) {
+                    // 屏幕坐标转换到体积坐标
+                    const vx = (px - size/2) / scale;
+                    const vy = (py - size/2) / scale;
+                    
+                    // 绕 Y 轴旋转
+                    const rx = vx * Math.cos(angle) - cz * Math.sin(angle);
+                    const rz = vx * Math.sin(angle) + cz * Math.cos(angle);
+                    
+                    // 绕 X 轴旋转
+                    const ry = vy * Math.cos(angleX) - rz * Math.sin(angleX);
+                    const rz2 = vy * Math.sin(angleX) + rz * Math.cos(angleX);
+                    
+                    // 采样
+                    const hu = MPRData.interpolate(cx + rx, cy + ry, cz + rz2);
+                    let gray = MPRData.HUToGray(hu);
+                    
+                    const idx = (py * size + px) * 4;
+                    imgData.data[idx] = gray;
+                    imgData.data[idx+1] = gray;
+                    imgData.data[idx+2] = gray;
+                    imgData.data[idx+3] = 255;
+                }
+            }
+            ctx.putImageData(imgData, 0, 0);
+            return ctx.getImageData(0, 0, size, size);
+        }
+
+        function renderSagittal(x) {
+            const { x: cols, y: rows, z: slices } = MPRData.dimensions;
+            const canvas = document.createElement('canvas');
+            canvas.width = slices;
+            canvas.height = rows;
+            const ctx = canvas.getContext('2d');
+            const imgData = ctx.createImageData(slices, rows);
+            
+            const xInt = Math.round(x);
+            for (let z = 0; z < slices; z++) {
+                for (let y = 0; y < rows; y++) {
+                    let val = MPRData.HUToGray(MPRData.getHU(xInt, y, z));
+                    if (viewConfigs.sagittal.inverted) val = 255 - val;
+                    const idx = (y * slices + z) * 4;
+                    imgData.data[idx] = val;
+                    imgData.data[idx+1] = val;
+                    imgData.data[idx+2] = val;
+                    imgData.data[idx+3] = 255;
+                }
+            }
+            ctx.putImageData(imgData, 0, 0);
+            return ctx.getImageData(0, 0, slices, rows);
+        }
+
+        function renderCoronal(y) {
+            const { x: cols, y: rows, z: slices } = MPRData.dimensions;
+            const canvas = document.createElement('canvas');
+            canvas.width = cols;
+            canvas.height = slices;
+            const ctx = canvas.getContext('2d');
+            const imgData = ctx.createImageData(cols, slices);
+            
+            const yInt = Math.round(y);
+            for (let z = 0; z < slices; z++) {
+                for (let x = 0; x < cols; x++) {
+                    let val = MPRData.HUToGray(MPRData.getHU(x, yInt, z));
+                    if (viewConfigs.coronal.inverted) val = 255 - val;
+                    const idx = (z * cols + x) * 4;
+                    imgData.data[idx] = val;
+                    imgData.data[idx+1] = val;
+                    imgData.data[idx+2] = val;
+                    imgData.data[idx+3] = 255;
+                }
+            }
+            ctx.putImageData(imgData, 0, 0);
+            return ctx.getImageData(0, 0, cols, slices);
+        }
+
+        function renderPreview() {
+            const { x: cols, y: rows, z: slices } = MPRData.dimensions;
+            const size = Math.min(cols, rows, slices);
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const imgData = ctx.createImageData(size, size);
+            
+            const cx = cols / 2, cy = rows / 2, cz = slices / 2;
+            const scale = size / Math.max(cols, rows, slices) * 0.5;
+            const angle = viewConfigs.preview.rotation;
+            
+            for (let py = 0; py < size; py++) {
+                for (let px = 0; px < size; px++) {
+                    const x = (px - size/2) / scale;
+                    const y = (py - size/2) / scale;
+                    const rx = x * Math.cos(angle) - y * Math.sin(angle);
+                    const ry = x * Math.sin(angle) + y * Math.cos(angle);
+                    const val = MPRData.HUToGray(MPRData.interpolate(cx + rx, cy + ry, cz));
+                    const idx = (py * size + px) * 4;
+                    imgData.data[idx] = val;
+                    imgData.data[idx+1] = val;
+                    imgData.data[idx+2] = val;
+                    imgData.data[idx+3] = 255;
+                }
+            }
+            ctx.putImageData(imgData, 0, 0);
+            return ctx.getImageData(0, 0, size, size);
+        }
+
+        function animatePreview() {
+            if (viewConfigs.preview.autoRotate) {
+                viewConfigs.preview.rotation += 0.02;
+                renderView('preview');
+                requestAnimationFrame(animatePreview);
+            }
+        }
+
+        // ============================================
+        // 切片更新
+        // ============================================
+        function updateSlice(view, value) {
+            const max = view === 'axial' ? MPRData.dimensions.z - 1 :
+                       view === 'sagittal' ? MPRData.dimensions.x - 1 :
+                       MPRData.dimensions.y - 1;
+            
+            const numericValue = Number(value);
+            const slice = Math.max(0, Math.min(max, Math.round(Number.isFinite(numericValue) ? numericValue : 0)));
+            MPRData.currentSlice[view === 'axial' ? 'z' : view === 'sagittal' ? 'x' : 'y'] = slice;
+            
+            document.getElementById(view + '-slider').value = slice;
+            document.getElementById(view + '-value').textContent = slice + ' / ' + max;
+            renderView(view);
+            
+            // 同步更新其他视图的十字线信息
+            updateCrosshairInfo(view, slice);
+        }
+
+        function updateCrosshairInfo(view, value) {
+            const { x: cols, y: rows, z: slices } = MPRData.dimensions;
+            const slice = MPRData.currentSlice;
+            
+            if (view === 'axial') {
+                document.getElementById('sagittal-info').textContent = `Z: ${slice.z} Y: ${Math.round(rows/2)}`;
+                document.getElementById('coronal-info').textContent = `X: ${slice.x} Z: ${slice.z}`;
+                document.getElementById('axial-info').textContent = `X: - Y: -`;
+            } else if (view === 'sagittal') {
+                document.getElementById('axial-info').textContent = `X: ${value} Y: ${Math.round(rows/2)}`;
+                document.getElementById('coronal-info').textContent = `X: ${value} Z: ${slice.z}`;
+                document.getElementById('sagittal-info').textContent = `Z: - Y: -`;
+            } else if (view === 'coronal') {
+                document.getElementById('axial-info').textContent = `X: ${slice.x} Y: ${value}`;
+                document.getElementById('sagittal-info').textContent = `Z: ${slice.z} Y: ${value}`;
+                document.getElementById('coronal-info').textContent = `X: - Z: -`;
+            }
+        }
+
+        // ============================================
+        // 文件加载
+        // ============================================
+        document.getElementById('file-input').addEventListener('change', handleFileSelect);
+        document.getElementById('folder-input').addEventListener('change', handleFileSelect);
+
+        async function handleFileSelect(e) {
+            const files = Array.from(e.target.files);
+            if (files.length === 0) return;
+            
+            addLog('开始加载 ' + files.length + ' 个文件...', 'info');
+            
+            const loadingViews = ['axial', 'sagittal', 'coronal', 'preview'];
+            loadingViews.forEach(v => document.getElementById(v + '-loading').classList.add('show'));
+            
+            try {
+                await loadDicomFiles(files);
+                addLog('加载完成', 'success');
+            } catch (err) {
+                addLog('加载失败: ' + err.message, 'error');
+            }
+            
+            loadingViews.forEach(v => document.getElementById(v + '-loading').classList.remove('show'));
+            e.target.value = '';
+        }
+
+        async function loadDicomFiles(files) {
+            const dicomFiles = files.filter(f => f.name.toLowerCase().endsWith('.dcm') || f.name.toLowerCase().endsWith('.dicom'));
+            
+            if (dicomFiles.length === 0) {
+                // 尝试作为 ZIP 处理
+                const zipFile = files.find(f => f.name.toLowerCase().endsWith('.zip'));
+                if (zipFile) {
+                    await loadZipFile(zipFile);
+                    return;
+                }
+                throw new Error('未找到 DICOM 文件');
+            }
+            
+            const imageIds = [];
+            for (const file of dicomFiles) {
+                const imageId = cornerstoneWADOImageLoader.wadouri.fileManager.add(file);
+                imageIds.push(imageId);
+            }
+            
+            await loadImages(imageIds);
+        }
+
+        async function loadZipFile(zipFile) {
+            const zip = new JSZip();
+            const content = await zip.loadAsync(zipFile);
+            const dicomFiles = [];
+            
+            for (const [path, file] of Object.entries(content.files)) {
+                if (!file.dir && (path.toLowerCase().endsWith('.dcm') || path.toLowerCase().endsWith('.dicom'))) {
+                    dicomFiles.push(path);
+                }
+            }
+            
+            addLog('ZIP 中找到 ' + dicomFiles.length + ' 个 DICOM 文件', 'info');
+            
+            const imageIds = [];
+            for (const path of dicomFiles) {
+                const fileData = await content.files[path].async('blob');
+                const imageId = cornerstoneWADOImageLoader.wadouri.fileManager.add(fileData);
+                imageIds.push(imageId);
+            }
+            
+            await loadImages(imageIds);
+        }
+
+        async function loadImages(imageIds) {
+            const imagePromises = imageIds.map(id => {
+                return new Promise((resolve, reject) => {
+                    cornerstone.loadImage(id).then(image => {
+                        resolve({ id, image });
+                    }).catch(reject);
+                });
+            });
+            
+            const images = await Promise.all(imagePromises);
+            
+            // 按空间位置排序；没有 ImagePositionPatient 时退回 SliceLocation/InstanceNumber
+            images.forEach((entry, index) => {
+                entry.originalIndex = index;
+            });
+            images.sort((a, b) => {
+                const diff = getSliceSortValue(a, a.originalIndex) - getSliceSortValue(b, b.originalIndex);
+                return diff || a.originalIndex - b.originalIndex;
+            });
+            
+            // 获取第一张图像的元数据
+            const firstImage = images[0].image;
+            const modality = firstImage.data.string('x00080060') || 'OT';
+            
+            // 检测模态并设置窗口/级别
+            MPRData.modality = modality.toUpperCase();
+            
+            // 获取 DICOM 元数据
+            let slope = 1, intercept = 0;
+            try {
+                slope = getDicomNumber(firstImage.data, 'x00281053', 1);
+                intercept = getDicomNumber(firstImage.data, 'x00281052', 0);
+            } catch (e) {}
+            
+            // 获取窗宽窗位（如果存在）
+            let ww = 400, wc = 40;
+            try {
+                wc = getDicomNumber(firstImage.data, 'x00281050', wc);
+                ww = getDicomNumber(firstImage.data, 'x00281051', ww);
+            } catch (e) {}
+            
+            MPRData.slope = slope;
+            MPRData.intercept = intercept;
+            MPRData.windowWidth = ww;
+            MPRData.windowCenter = wc;
+            MPRData.spacing = getPixelSpacing(firstImage.data, images);
+            
+            // 根据模态设置默认窗口
+            if (MPRData.modality === 'CT') {
+                // CT 默认使用肺窗
+                MPRData.windowWidth = 1500;
+                MPRData.windowCenter = -600;
+            } else if (MPRData.modality.startsWith('MR')) {
+                // MRI 默认
+                MPRData.windowWidth = 256;
+                MPRData.windowCenter = 128;
+            } else {
+                // 其他模态
+                MPRData.windowWidth = 256;
+                MPRData.windowCenter = 128;
+            }
+            
+            // 构建体积数据
+            const cols = firstImage.columns;
+            const rows = firstImage.rows;
+            const slices = images.length;
+            
+            MPRData.dimensions = { x: cols, y: rows, z: slices };
+            MPRData.volume = new Float32Array(cols * rows * slices);
+            MPRData.volumeRaw = new Float32Array(cols * rows * slices);
+            
+            let minHU = Infinity, maxHU = -Infinity;
+            
+            for (let i = 0; i < images.length; i++) {
+                const pixelData = images[i].image.getPixelData();
+                for (let j = 0; j < cols * rows; j++) {
+                    const raw = pixelData[j] ?? 0;
+                    const hu = raw * slope + intercept;
+                    MPRData.volumeRaw[i * cols * rows + j] = raw;
+                    MPRData.volume[i * cols * rows + j] = hu;
+                    if (hu < minHU) minHU = hu;
+                    if (hu > maxHU) maxHU = hu;
+                }
+            }
+            
+            MPRData.minHU = minHU;
+            MPRData.maxHU = maxHU;
+            
+            // 更新 UI
+            updateSeriesInfo(images);
+            updateSliceControls();
+            updateSeriesList(images);
+            updateWindowControls();
+            
+            // 保存到共享存储，便于页面间复用
+            await saveToSharedStorage(images);
+            
+            MPRData.isLoaded = true;
+            addLog('序列已就绪: ' + cols + 'x' + rows + 'x' + slices + ' [' + MPRData.modality + ']', 'success');
+            addLog('窗口: WW=' + MPRData.windowWidth + ' WC=' + MPRData.windowCenter, 'info');
+            
+            // 渲染所有视图
+            renderAllViews();
+        }
+
+        function updateSeriesInfo(images) {
+            const firstImage = images[0].image;
+            const patientName = firstImage.data.string('x00100010') || '未知';
+            const modality = firstImage.data.string('x00080060') || 'Unknown';
+            
+            document.getElementById('patient-name').textContent = patientName;
+            document.getElementById('modality').textContent = modality + ' (WW:' + MPRData.windowWidth + ' WC:' + MPRData.windowCenter + ')';
+            document.getElementById('slice-count').textContent = images.length;
+            document.getElementById('voxel-size').textContent =
+                MPRData.spacing.x.toFixed(2) + ' x ' +
+                MPRData.spacing.y.toFixed(2) + ' x ' +
+                MPRData.spacing.z.toFixed(2) + ' mm';
+            
+            document.getElementById('series-info-section').style.display = 'block';
+            document.getElementById('mpr-controls').style.display = 'block';
+        }
+
+        function updateSliceControls() {
+            const { x: cols, y: rows, z: slices } = MPRData.dimensions;
+            
+            document.getElementById('axial-slider').max = slices - 1;
+            document.getElementById('sagittal-slider').max = cols - 1;
+            document.getElementById('coronal-slider').max = rows - 1;
+            
+            document.getElementById('axial-slider').value = Math.floor(slices / 2);
+            document.getElementById('sagittal-slider').value = Math.floor(cols / 2);
+            document.getElementById('coronal-slider').value = Math.floor(rows / 2);
+            
+            MPRData.currentSlice = {
+                x: Math.floor(cols / 2),
+                y: Math.floor(rows / 2),
+                z: Math.floor(slices / 2)
+            };
+            
+            updateSlice('axial', MPRData.currentSlice.z);
+            updateSlice('sagittal', MPRData.currentSlice.x);
+            updateSlice('coronal', MPRData.currentSlice.y);
+        }
+
+        // 窗口/级别控制
+        function updateWindow(ww, wc) {
+            if (ww !== null) MPRData.windowWidth = parseInt(ww);
+            if (wc !== null) MPRData.windowCenter = parseInt(wc);
+            
+            document.getElementById('ww-value').textContent = MPRData.windowWidth;
+            document.getElementById('wc-value').textContent = MPRData.windowCenter;
+            document.getElementById('ww-slider').value = MPRData.windowWidth;
+            document.getElementById('wc-slider').value = MPRData.windowCenter;
+            
+            renderAllViews();
+        }
+
+        function updateWindowControls() {
+            document.getElementById('window-controls').style.display = 'block';
+            document.getElementById('ww-slider').value = MPRData.windowWidth;
+            document.getElementById('wc-slider').value = MPRData.windowCenter;
+            document.getElementById('ww-value').textContent = MPRData.windowWidth;
+            document.getElementById('wc-value').textContent = MPRData.windowCenter;
+            
+            // 生成预设按钮
+            const presets = getWindowPresetsForModality(MPRData.modality);
+            const presetButtons = document.getElementById('preset-buttons');
+            presetButtons.innerHTML = '';
+            
+            Object.keys(presets).forEach(name => {
+                const btn = document.createElement('button');
+                btn.className = 'tool-btn';
+                btn.style.padding = '4px 8px';
+                btn.style.fontSize = '10px';
+                btn.textContent = name;
+                btn.onclick = () => {
+                    const preset = presets[name];
+                    updateWindow(preset.windowWidth, preset.windowCenter);
+                };
+                presetButtons.appendChild(btn);
+            });
+        }
+
+        function updateSeriesList(images) {
+            const seriesList = document.getElementById('series-list');
+            const firstImage = images[0].image;
+            const seriesName = firstImage.data.string('x0008103e') || firstImage.data.string('x00200011') || '序列 1';
+            
+            seriesList.innerHTML = `
+                <div class="mpr-series-item active" onclick="selectSeries(0)">
+                    <div class="mpr-series-name">${seriesName}</div>
+                    <div class="mpr-series-meta">${images.length} 张切片</div>
+                </div>
+            `;
+        }
+
+        function selectSeries(index) {
+            document.querySelectorAll('.mpr-series-item').forEach((el, i) => {
+                el.classList.toggle('active', i === index);
+            });
+        }
+
+        // ============================================
+        // 序列共享功能
+        // ============================================
+        async function saveToSharedStorage(images) {
+            try {
+                if (!window.MPRSharedStorage) {
+                    throw new Error('MPR 共享存储模块未加载');
+                }
+
+                const seriesInfo = {
+                    name: images[0]?.image?.data?.string('x0008103e') || '序列',
+                    patientName: images[0]?.image?.data?.string('x00100010') || '未知',
+                    modality: images[0]?.image?.data?.string('x00080060') || 'Unknown',
+                    sliceCount: images.length,
+                    dimensions: MPRData.dimensions,
+                    spacing: MPRData.spacing,
+                    timestamp: Date.now()
+                };
+                
+                await window.MPRSharedStorage.saveCurrent({
+                    seriesInfo: seriesInfo,
+                    volume: MPRData.volume,
+                    volumeRaw: MPRData.volumeRaw,
+                    minHU: MPRData.minHU,
+                    maxHU: MPRData.maxHU,
+                    slope: MPRData.slope,
+                    intercept: MPRData.intercept,
+                    windowWidth: MPRData.windowWidth,
+                    windowCenter: MPRData.windowCenter,
+                    spacing: MPRData.spacing
+                });
+                
+                addLog('序列已保存到共享存储', 'success');
+            } catch (err) {
+                addLog('保存失败: ' + err.message, 'error');
+            }
+        }
+
+        async function loadFromShared() {
+            try {
+                let sharedRecord = null;
+                if (window.MPRSharedStorage) {
+                    sharedRecord = await window.MPRSharedStorage.loadCurrent();
+                }
+                
+                let seriesInfo;
+                let volumeData;
+                let volumeRaw;
+
+                if (sharedRecord && sharedRecord.seriesInfo && sharedRecord.volume) {
+                    seriesInfo = sharedRecord.seriesInfo;
+                    volumeData = sharedRecord.volume instanceof Float32Array
+                        ? sharedRecord.volume
+                        : new Float32Array(sharedRecord.volume);
+                    volumeRaw = sharedRecord.volumeRaw instanceof Float32Array
+                        ? sharedRecord.volumeRaw
+                        : (sharedRecord.volumeRaw ? new Float32Array(sharedRecord.volumeRaw) : volumeData);
+                } else {
+                    const seriesInfoStr = localStorage.getItem('mpr_series_info');
+                    const volumeDataStr = localStorage.getItem('mpr_volume_data');
+
+                    if (!seriesInfoStr || !volumeDataStr) {
+                        addLog('主浏览器中暂无加载的序列', 'error');
+                        return;
+                    }
+
+                    seriesInfo = JSON.parse(seriesInfoStr);
+                    volumeData = new Float32Array(JSON.parse(volumeDataStr));
+                    volumeRaw = volumeData;
+                }
+
+                const dimensions = seriesInfo.dimensions || { x: 0, y: 0, z: 0 };
+                const expectedLength = dimensions.x * dimensions.y * dimensions.z;
+                if (!expectedLength || volumeData.length !== expectedLength) {
+                    throw new Error('共享序列体数据不完整，请在影像浏览器重新选择序列');
+                }
+
+                MPRData.volume = volumeData;
+                MPRData.volumeRaw = volumeRaw;
+                MPRData.dimensions = dimensions;
+                MPRData.modality = seriesInfo.modality || 'CT';
+                MPRData.spacing = seriesInfo.spacing || sharedRecord?.spacing || { x: 1, y: 1, z: 1 };
+                const volumeRange = getArrayRange(volumeData);
+                MPRData.minHU = sharedRecord?.minHU ?? volumeRange.min;
+                MPRData.maxHU = sharedRecord?.maxHU ?? volumeRange.max;
+                MPRData.slope = sharedRecord?.slope ?? 1;
+                MPRData.intercept = sharedRecord?.intercept ?? 0;
+                
+                // 设置默认窗口
+                if (sharedRecord?.windowWidth && sharedRecord?.windowCenter !== undefined) {
+                    MPRData.windowWidth = sharedRecord.windowWidth;
+                    MPRData.windowCenter = sharedRecord.windowCenter;
+                } else if (MPRData.modality === 'CT') {
+                    MPRData.windowWidth = 1500;
+                    MPRData.windowCenter = -600;
+                } else {
+                    MPRData.windowWidth = 256;
+                    MPRData.windowCenter = 128;
+                }
+                
+                // 更新 UI
+                document.getElementById('patient-name').textContent = seriesInfo.patientName;
+                document.getElementById('modality').textContent = seriesInfo.modality + ' (WW:' + MPRData.windowWidth + ' WC:' + MPRData.windowCenter + ')';
+                document.getElementById('slice-count').textContent = seriesInfo.sliceCount;
+                document.getElementById('voxel-size').textContent =
+                    MPRData.spacing.x.toFixed(2) + ' x ' +
+                    MPRData.spacing.y.toFixed(2) + ' x ' +
+                    MPRData.spacing.z.toFixed(2) + ' mm';
+                
+                document.getElementById('series-info-section').style.display = 'block';
+                document.getElementById('mpr-controls').style.display = 'block';
+                
+                updateSliceControls();
+                updateWindowControls();
+                
+                // 更新序列列表
+                document.getElementById('series-list').innerHTML = `
+                    <div class="mpr-series-item active">
+                        <div class="mpr-series-name">${seriesInfo.name}</div>
+                        <div class="mpr-series-meta">${seriesInfo.sliceCount} 张切片</div>
+                    </div>
+                `;
+                
+                MPRData.isLoaded = true;
+                addLog('已加载共享序列: ' + seriesInfo.name, 'success');
+                
+                renderAllViews();
+                
+            } catch (err) {
+                addLog('加载共享序列失败: ' + err.message, 'error');
+            }
+        }
+
+        // 页面加载时检查是否有共享数据
+        window.addEventListener('load', () => {
+            addLog('等待加载序列...', 'info');
+        });
+    </script>
+</body>
+</html>

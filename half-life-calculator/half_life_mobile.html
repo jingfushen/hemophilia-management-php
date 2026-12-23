@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-patient-theme="anthropic" data-patient-page="half-life">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>血友病药代动力学计算器 - 移动端</title>
+    <script src="../common/wx-h5-adapter.js?v=20260403"></script>
+    <script src="/assets/vendor/lucide/lucide.min.js"></script>
+    <!-- Lucide 图标库 -->
+    
+    <!-- KaTeX 数学公式渲染 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <!-- 移动端样式 -->
+    <link rel="stylesheet" href="half_life_mobile.css?v=20260626patient">
+    <style>
+        @media print {
+            .mobile-header,
+            .tip-box,
+            .tabs-header,
+            .action-bar,
+            .back-btn {
+                display: none !important;
+            }
+            .mobile-container,
+            .main-content {
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+        }
+    </style>
+<link rel="stylesheet" href="../common/patient-anthropic-overrides.css?v=20260810bookframe4">
+    <style id="half-life-desktop-layout">
+        /* 桌面端：放宽容器，让 8 列注射计划表完整显示 */
+        @media (min-width: 1024px) {
+            html[data-patient-page="half-life"] .mobile-container {
+                max-width: 1240px !important;
+            }
+            html[data-patient-page="half-life"] .main-content {
+                padding: 24px 32px !important;
+            }
+            html[data-patient-page="half-life"] .tab-content {
+                padding: 24px 28px !important;
+            }
+            html[data-patient-page="half-life"] .table-container {
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            html[data-patient-page="half-life"] .prediction-table {
+                font-size: 0.875rem;
+            }
+            html[data-patient-page="half-life"] .prediction-table th {
+                font-size: 0.8rem;
+            }
+            html[data-patient-page="half-life"] .prediction-table th,
+            html[data-patient-page="half-life"] .prediction-table td {
+                padding: 10px 8px;
+            }
+        }
+    </style>
+    <style id="surgery-patient-style">
+        .surgery-check-row { margin: 2px 0 14px; }
+        .surgery-check {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            border: 1px solid var(--patient-border, #e5e0d8);
+            border-radius: 10px;
+            background: var(--patient-surface-muted, #f7f4ee);
+            cursor: pointer;
+            line-height: 1.5;
+        }
+        .surgery-check input[type="checkbox"] {
+            width: 18px !important;
+            height: 18px !important;
+            min-height: 18px !important;
+            margin: 3px 0 0 !important;
+            flex: 0 0 auto;
+            accent-color: var(--patient-accent, #c45f3c);
+        }
+        .surgery-check strong { font-size: 0.92rem; }
+        .surgery-check-hint {
+            display: block;
+            margin-top: 2px;
+            color: var(--patient-text-3, #6b7280);
+            font-size: 0.78rem;
+        }
+        .prediction-table .surgery-note-row td {
+            background: #fff8e1 !important;
+            color: #8a4b00 !important;
+            text-align: left !important;
+            white-space: normal !important;
+            line-height: 1.6;
+            font-size: 0.82rem;
+            padding: 10px 12px !important;
+            border-top: 1px solid #f0d58c;
+            border-bottom: 1px solid #f0d58c;
+        }
+    </style>
+    <script defer src="../common/patient-anthropic-ui.js?v=20260726a"></script>
+</head>
+<body>
+    <div class="mobile-container">
+        <!-- 顶部导航 -->
+        <div class="mobile-header">
+            <div class="header-top">
+                <div class="header-title">
+                    <i data-lucide="calculator" style="display:inline-block"></i> 血友病药代动力学计算器
+                </div>
+                <button class="back-btn" onclick="goBack()">
+                    <i data-lucide="arrow-left" style="display:inline-block"></i> 返回
+                </button>
+            </div>
+        </div>
+
+        <!-- 提示信息 -->
+        <div class="tip-box">
+            <i data-lucide="info" style="display:inline-block"></i>
+            <span>基于深圳市第二人民医院血液科血友病工具集算法，提供半衰期计算、剂量滴定、峰谷浓度预测等功能。</span>
+        </div>
+
+        <div class="main-content">
+        <!-- 公式说明 -->
+        <div class="formula-card">
+            <div class="formula-title">
+                <i data-lucide="radical" style="display:inline-block"></i> 核心公式
+            </div>
+            <div class="formula-content">
+                <div>半衰期两点法（扣背景）：</div>
+                <div class="formula-math">
+                    T<sub>1/2</sub> = -Δt × log(0.5) / log((A₁-B)/(A₂-B))
+                </div>
+                <div class="formula-note">
+                    其中 A₁、A₂ 为实测活性，B 为基础活性，Δt 为两次采血时间间隔（小时）
+                </div>
+            </div>
+        </div>
+
+        <!-- 功能标签页 -->
+        <div class="tabs-container">
+            <div class="tabs-header">
+                <button class="tab-btn active" onclick="switchTab('halfLife')">
+                    <i data-lucide="clock" style="display:inline-block"></i>
+                    <span>半衰期</span>
+                </button>
+                <button class="tab-btn" onclick="switchTab('dose')">
+                    <i data-lucide="pill" style="display:inline-block"></i>
+                    <span>剂量计算</span>
+                </button>
+                <button class="tab-btn" onclick="switchTab('utilization')">
+                    <i data-lucide="percent" style="display:inline-block"></i>
+                    <span>利用率</span>
+                </button>
+                <button class="tab-btn" onclick="switchTab('multipleInjection')">
+                    <i data-lucide="syringe" style="display:inline-block"></i>
+                    <span>多次注射</span>
+                </button>
+            </div>
+
+            <!-- 半衰期计算标签页 -->
+            <div class="tab-content active" id="tab-halfLife">
+                <div class="input-section" style="box-shadow: none; padding: 0;">
+                    <div class="section-title">
+                        <i data-lucide="pencil" style="display:inline-block"></i> 半衰期计算参数
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>基础活性 B <span class="unit">(%)</span></label>
+                        <input type="number" id="hl_baseline" placeholder="请输入基础活性百分比" min="0" max="100" step="0.01">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>第一次采血时间 t₁</label>
+                            <input type="datetime-local" id="hl_time1">
+                        </div>
+                        <div class="form-group">
+                            <label>第二次采血时间 t₂</label>
+                            <input type="datetime-local" id="hl_time2">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>t₁ 活性 A₁ <span class="unit">(%)</span></label>
+                            <input type="number" id="hl_activity1" placeholder="实测活性值" min="0" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label>t₂ 活性 A₂ <span class="unit">(%)</span></label>
+                            <input type="number" id="hl_activity2" placeholder="实测活性值" min="0" step="0.01">
+                        </div>
+                    </div>
+
+                    <button class="calc-btn" onclick="calculateHalfLife()">
+                        <i data-lucide="calculator" style="display:inline-block"></i> 计算半衰期
+                    </button>
+                </div>
+
+                <!-- 半衰期结果 -->
+                <div class="result-section" id="hl_resultSection" style="margin-top: 20px;">
+                    <div class="section-title">
+                        <i data-lucide="trending-up" style="display:inline-block"></i> 计算结果
+                    </div>
+                    
+                    <div class="result-main">
+                        <div class="result-label">计算所得半衰期</div>
+                        <div class="result-value" id="hl_halfLifeResult">--</div>
+                        <div class="result-unit">小时</div>
+                    </div>
+
+                    <div class="steps-section">
+                        <div class="steps-title">
+                            <i data-lucide="list-ordered" style="display:inline-block"></i> 计算步骤
+                        </div>
+                        <div id="hl_calculationSteps"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 剂量计算标签页 -->
+            <div class="tab-content" id="tab-dose">
+                <div class="input-section" style="box-shadow: none; padding: 0;">
+                    <div class="section-title">
+                        <i data-lucide="pill" style="display:inline-block"></i> 个体化剂量计算
+                    </div>
+                    
+                    <div class="formula-card" style="margin-bottom: 20px;">
+                        <div class="formula-title">
+                            <i data-lucide="radical" style="display:inline-block"></i> 个体化剂量算法
+                        </div>
+                        <div class="formula-content">
+                            <div>首次剂量 = (维持谷值 × 2^(期望间隔/半衰期)) × 体重 / 回收率</div>
+                            <div>维持剂量 = 首次剂量 - (1 × 体重 / 回收率)</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>半衰期 T₁/₂ <span class="unit">(小时)</span></label>
+                            <input type="number" id="dose_halfLife" placeholder="半衰期" min="0" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label>患者体重 W <span class="unit">(kg)</span></label>
+                            <input type="number" id="dose_weight" placeholder="体重" min="0" step="0.1">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>期望注射间隔 <span class="unit">(小时)</span></label>
+                            <input type="number" id="dose_interval" placeholder="期望间隔" min="0" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label>维持谷值 <span class="unit">(%)</span></label>
+                            <input type="number" id="dose_targetTrough" placeholder="维持谷值" min="0" step="0.1">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>回收率/利用率 R <span class="unit">(%)</span></label>
+                        <input type="number" id="dose_utilization" placeholder="200" min="50" max="300" step="1" value="200">
+                        <small style="color: #7f8c8d; font-size: 0.8rem; display: block; margin-top: 5px;">甲型(VIII)默认200%，乙型(IX)默认100%</small>
+                    </div>
+
+                    <button class="calc-btn" onclick="calculateDose()">
+                        <i data-lucide="calculator" style="display:inline-block"></i> 计算剂量
+                    </button>
+                </div>
+
+                <!-- 剂量结果 -->
+                <div id="dose_resultSection" style="display: none; margin-top: 20px;">
+                    <div class="form-row">
+                        <div class="dose-result-card" style="flex: 1;">
+                            <div class="utilization-label">首次剂量</div>
+                            <div class="dose-value" id="dose_loadResult">--</div>
+                            <div class="dose-unit">IU</div>
+                        </div>
+                        <div class="dose-result-card" style="flex: 1; background: linear-gradient(135deg, rgba(201,100,66,.12) 0%, rgba(201,100,66,.18) 100%);">
+                            <div class="utilization-label" style="color: var(--primary-hover, #ad5034);">维持剂量</div>
+                            <div class="dose-value" id="dose_maintainResult" style="color: #0d47a1;">--</div>
+                            <div class="dose-unit" style="color: var(--primary-hover, #ad5034);">IU</div>
+                        </div>
+                    </div>
+                    
+                    <!-- 计算详情 -->
+                    <div class="steps-section" style="margin-top: 15px;">
+                        <div class="steps-title">
+                            <i data-lucide="list-ordered" style="display:inline-block"></i> 计算详情
+                        </div>
+                        <div id="dose_calculationDetails"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 利用率计算标签页 -->
+            <div class="tab-content" id="tab-utilization">
+                <div class="input-section" style="box-shadow: none; padding: 0;">
+                    <div class="section-title">
+                        <i data-lucide="percent" style="display:inline-block"></i> 利用率计算
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>患者体重 W <span class="unit">(kg)</span></label>
+                            <input type="number" id="util_weight" placeholder="体重" min="0" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label>因子类型</label>
+                            <select id="util_factorType" style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 1rem;">
+                                <option value="2">VIII</option>
+                                <option value="1">IX</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>注射剂量 D <span class="unit">(IU)</span></label>
+                            <input type="number" id="util_dose" placeholder="剂量" min="0" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label>基础活性 B <span class="unit">(%)</span></label>
+                            <input type="number" id="util_baseline" placeholder="基础活性" min="0" step="0.01">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>实测峰浓度 <span class="unit">(%)</span></label>
+                        <input type="number" id="util_observedPeak" placeholder="实测峰浓度" min="0" step="0.01">
+                    </div>
+
+                    <button class="calc-btn" onclick="calculateUtilization()">
+                        <i data-lucide="calculator" style="display:inline-block"></i> 计算利用率
+                    </button>
+                </div>
+
+                <!-- 利用率结果 -->
+                <div id="util_resultSection" style="display: none; margin-top: 20px;">
+                    <div class="utilization-display">
+                        <div class="utilization-value" id="util_result">--</div>
+                        <div class="utilization-label">利用率</div>
+                    </div>
+                    <div class="utilization-display" style="margin-top: 10px; background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%);">
+                        <div class="utilization-value" id="util_coefficient" style="color: var(--primary, #c96442);">--</div>
+                        <div class="utilization-label" style="color: #6b21a8;" id="util_coefficient_label">系数（利用率×k）</div>
+                    </div>
+                    <div class="steps-section" style="margin-top: 15px;">
+                        <div class="steps-title">
+                            <i data-lucide="list-ordered" style="display:inline-block"></i> 计算说明
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <div class="step-name">预期活性 = D × k / W</div>
+                                <div class="step-value" id="util_expectedPeak">--</div>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <div class="step-name">实测峰活性净增量 (C_obs - B)</div>
+                                <div class="step-value" id="util_observed">--</div>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <div class="step-name">利用率 = (C_obs - B) / 预期活性</div>
+                                <div class="step-value" id="util_formula_result">--</div>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <div class="step-name">系数 = 利用率 × 2</div>
+                                <div class="step-value" id="util_formula_coefficient">--</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 多次注射标签页 -->
+            <div class="tab-content" id="tab-multipleInjection">
+                <div class="input-section" style="box-shadow: none; padding: 0;">
+                    <div class="section-title">
+                        <i data-lucide="syringe" style="display:inline-block"></i> 多次注射累积计算
+                    </div>
+                    
+                    <div class="formula-card" style="margin-bottom: 20px;">
+                         <div class="formula-title">
+                             <i data-lucide="radical" style="display:inline-block"></i> 多次注射算法
+                         </div>
+                         <div class="formula-content">
+                             <div>注射次数 = 总小时数 / 半衰期</div>
+                             <div>预期剂量 = (预期值 - 基础值) × 体重 / 系数</div>
+                             <div>实际剂量 = 按药物规格调整</div>
+                             <div>下一基础值 = (上一预期值 + (实际剂量-预期剂量)/体重×系数) / 2</div>
+                         </div>
+                     </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>患者体重 W <span class="unit">(kg)</span></label>
+                            <input type="number" id="multi_weight" placeholder="请输入体重" min="0" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label>半衰期 T₁/₂ <span class="unit">(小时)</span></label>
+                            <input type="number" id="multi_halfLife" placeholder="请输入半衰期" min="0" step="0.1">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>系数 <span class="unit"></span></label>
+                            <input type="number" id="multi_utilization" placeholder="2" value="2" min="0.5" max="5" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label>因子类型</label>
+                            <select id="multi_factorType" onchange="updateMultiUtilization()" style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 1rem;">
+                                <option value="2">VIII</option>
+                                <option value="1">IX</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>药物规格 <span class="unit">(IU)</span></label>
+                            <select id="multi_drugSpec" style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 1rem;">
+                                <option value="200">200 IU</option>
+                                <option value="250">250 IU</option>
+                                <option value="500">500 IU</option>
+                                <option value="1000">1000 IU</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>治疗总时长 <span class="unit">(小时)</span></label>
+                            <input type="number" id="multi_totalTime" placeholder="请输入总时长" min="0" step="1">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>首次注射时间</label>
+                            <input type="datetime-local" id="multi_firstTime">
+                        </div>
+                    </div>
+
+                    <div class="surgery-check-row">
+                        <label class="surgery-check" for="multi_surgeryPatient">
+                            <input type="checkbox" id="multi_surgeryPatient">
+                            <span>
+                                <strong>手术患者（围手术期）</strong>
+                                <span class="surgery-check-hint">勾选后第二针提前至 0.7×半衰期，后续每针间隔仍为半衰期</span>
+                            </span>
+                        </label>
+                    </div>
+
+                    <button class="calc-btn" onclick="generateAdvancedInjectionTable()">
+                        <i data-lucide="table" style="display:inline-block"></i> 生成注射计划表
+                    </button>
+
+                    <div id="multi_injectionCountInfo" style="display: none; margin-top: 12px; padding: 10px 12px; background: rgba(61,116,91,.12); border-left: 4px solid #4caf50; border-radius: 0 8px 8px 0; font-size: 0.85rem; color: #2e7d32;">
+                        预计注射次数: <strong id="multi_injectionCount">0</strong> 次
+                    </div>
+                </div>
+
+                <!-- 药物规格提示 -->
+                <div class="drug-spec-hint">
+                    <i data-lucide="pill" style="display:inline-block"></i>
+                    <div>
+                        <div style="font-weight: 600; color: #e65100; margin-bottom: 3px;">药物规格参考</div>
+                        <div>实际注射剂量应考虑药物规格。如存在多个规格，请在药物规格处选择最小的规格。</div>
+                        
+                        <div class="drug-spec-tags">
+                            <span class="drug-spec-tag">200 IU</span>
+                            <span class="drug-spec-tag">250 IU</span>
+                            <span class="drug-spec-tag">500 IU</span>
+                            <span class="drug-spec-tag">1000 IU</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 多次注射结果 -->
+                <div id="multi_resultSection" style="display: none; margin-top: 20px;">
+                    <div class="section-title">
+                        <i data-lucide="list-ordered" style="display:inline-block"></i> 注射计划与剂量计算
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="prediction-table" id="multi_injectionTable">
+                            <thead>
+                                <tr style="background: linear-gradient(135deg, #30302e 0%, #42403b 100%); color: white;">
+                                    <th>注射次数</th>
+                                    <th>时间</th>
+                                    <th>基础值 (%)</th>
+                                    <th>预期值 (%)</th>
+                                    <th>预期剂量 (IU)</th>
+                                    <th>实际剂量 (IU)</th>
+                                    <th>实际活性 (%)</th>
+                                    <th>状态</th>
+                                </tr>
+                            </thead>
+                            <tbody id="multi_injectionTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <button class="calc-btn" onclick="calculateAllMultiDoses()" style="margin-top: 15px;">
+                        <i data-lucide="calculator" style="display:inline-block"></i> 计算所有剂量
+                    </button>
+
+                    <!-- 统计信息 -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="multi_totalDose">0</div>
+                            <div class="stat-label">总剂量 (IU)</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="multi_avgDose">0</div>
+                            <div class="stat-label">平均剂量 (IU)</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="multi_injectionTimes">0</div>
+                            <div class="stat-label">注射次数</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 参考信息 -->
+        <div class="reference-section">
+            <div class="reference-title">
+                <i data-lucide="book-open" style="display:inline-block"></i> 参考值
+            </div>
+            <div class="reference-item">
+                <span class="reference-label">VIII因子半衰期</span>
+                <span class="reference-value">8-12 小时</span>
+            </div>
+            <div class="reference-item">
+                <span class="reference-label">IX因子半衰期</span>
+                <span class="reference-value">18-24 小时</span>
+            </div>
+            <div class="reference-item">
+                <span class="reference-label">VWF半衰期</span>
+                <span class="reference-value">12-18 小时</span>
+            </div>
+            <div class="reference-item">
+                <span class="reference-label">VIII因子系数</span> 
+                <span class="reference-value">2</span>
+            </div>
+            <div class="reference-item">
+                <span class="reference-label">IX因子系数 </span>
+                <span class="reference-value">1</span>
+            </div>
+        </div>
+
+        </div>
+
+        <!-- 底部操作栏 -->
+        <div class="action-bar">
+            <button class="btn btn-secondary" onclick="resetForm()">
+                <i data-lucide="rotate-cw" style="display:inline-block"></i> 重置
+            </button>
+            <button class="btn btn-secondary" onclick="exportToPDF()">
+                <i data-lucide="file-text" style="display:inline-block"></i> 生成PDF页面
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 工具函数 ====================
+        
+        // 设置默认时间为当前时间
+        function setDefaultTimes() {
+            const now = new Date();
+            const oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000);
+            
+            const formatLocalDateTime = (date) => {
+                const offset = date.getTimezoneOffset();
+                const localDate = new Date(date.getTime() - offset * 60 * 1000);
+                return localDate.toISOString().slice(0, 16);
+            };
+            
+            const time1Input = document.getElementById('hl_time1');
+            const time2Input = document.getElementById('hl_time2');
+            if (time1Input) time1Input.value = formatLocalDateTime(oneHourAgo);
+            if (time2Input) time2Input.value = formatLocalDateTime(now);
+        }
+
+        // 页面加载时初始化
+        window.onload = function() {
+            setDefaultTimes();
+            // 初始化 KaTeX
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+        };
+
+        // ==================== 标签页切换 ====================
+        function switchTab(tabName) {
+            // 隐藏所有标签页内容
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            // 移除所有按钮的激活状态
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // 显示选中的标签页
+            document.getElementById('tab-' + tabName).classList.add('active');
+            // 激活对应按钮
+            event.target.classList.add('active');
+        }
+
+        // ==================== 根据因子类型更新默认回收率 ====================
+        function updateDefaultUtilization(prefix) {
+            const factorTypeEl = document.getElementById(prefix + '_factorType');
+            const utilInput = document.getElementById(prefix + '_utilization');
+            if (!factorTypeEl || !utilInput) return;
+            const factorType = factorTypeEl.value;
+            
+            // VIII因子(甲型)默认200%，IX因子(乙型)默认100%
+            if (factorType === '2') {
+                utilInput.value = 200;
+            } else {
+                utilInput.value = 100;
+            }
+        }
+
+        // ==================== 半衰期计算 ====================
+        function calculateHalfLife() {
+            const baseline = parseFloat(document.getElementById('hl_baseline').value);
+            const time1Str = document.getElementById('hl_time1').value;
+            const time2Str = document.getElementById('hl_time2').value;
+            const activity1 = parseFloat(document.getElementById('hl_activity1').value);
+            const activity2 = parseFloat(document.getElementById('hl_activity2').value);
+
+            if (isNaN(baseline) || baseline < 0 || baseline > 100) {
+                alert('请输入有效的基础活性值（0-100%）');
+                return;
+            }
+            if (!time1Str || !time2Str) {
+                alert('请选择两次采血时间');
+                return;
+            }
+            if (isNaN(activity1) || activity1 < 0) {
+                alert('请输入有效的 t₁ 活性值');
+                return;
+            }
+            if (isNaN(activity2) || activity2 < 0) {
+                alert('请输入有效的 t₂ 活性值');
+                return;
+            }
+
+            const date1 = new Date(time1Str);
+            const date2 = new Date(time2Str);
+            const timeDiffHours = (date2 - date1) / (1000 * 60 * 60);
+
+            if (timeDiffHours <= 0) {
+                alert('第二次采血时间必须晚于第一次采血时间');
+                return;
+            }
+
+            const netActivity1 = activity1 - baseline;
+            const netActivity2 = activity2 - baseline;
+
+            if (netActivity1 <= 0 || netActivity2 <= 0) {
+                alert('净活性值（实测活性 - 基础活性）必须大于0');
+                return;
+            }
+
+            if (netActivity2 >= netActivity1) {
+                alert('第二次采血的活性应该低于第一次');
+                return;
+            }
+
+            // 公式: T1/2 = -Δt × log(0.5) / log((A1-B)/(A2-B))
+            const log05 = Math.log10(0.5);
+            const activityRatio = netActivity1 / netActivity2;
+            const logRatio = Math.log10(activityRatio);
+            const halfLife = -timeDiffHours * log05 / logRatio;
+
+            displayHalfLifeResult(halfLife, timeDiffHours, netActivity1, netActivity2, activityRatio, log05, logRatio);
+        }
+
+        function displayHalfLifeResult(halfLife, timeDiff, netAct1, netAct2, ratio, log05, logRatio) {
+            const resultSection = document.getElementById('hl_resultSection');
+            const halfLifeResult = document.getElementById('hl_halfLifeResult');
+            const stepsContainer = document.getElementById('hl_calculationSteps');
+
+            halfLifeResult.textContent = halfLife.toFixed(2);
+            
+            const steps = [
+                { name: '时间间隔 Δt = t₂ - t₁', value: `${timeDiff.toFixed(2)} 小时` },
+                { name: 't₁ 净活性 (A₁ - B)', value: `${netAct1.toFixed(2)}%` },
+                { name: 't₂ 净活性 (A₂ - B)', value: `${netAct2.toFixed(2)}%` },
+                { name: '活性比值 (A₁-B)/(A₂-B)', value: `${ratio.toFixed(4)}` },
+                { name: 'log₁₀(0.5)', value: `${log05.toFixed(4)}` },
+                { name: 'log₁₀(比值)', value: `${logRatio.toFixed(4)}` },
+                { name: '半衰期 T₁/₂ = -Δt×log(0.5)/log(比值)', value: `${halfLife.toFixed(2)} 小时` }
+            ];
+
+            stepsContainer.innerHTML = steps.map((step, index) => `
+                <div class="step-item">
+                    <div class="step-number">${index + 1}</div>
+                    <div class="step-content">
+                        <div class="step-name">${step.name}</div>
+                        <div class="step-value">${step.value}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            resultSection.classList.add('show');
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // ==================== 剂量计算 ====================
+        function calculateDose() {
+            const halfLife = parseFloat(document.getElementById('dose_halfLife').value);
+            const weight = parseFloat(document.getElementById('dose_weight').value);
+            const interval = parseFloat(document.getElementById('dose_interval').value);
+            const targetTrough = parseFloat(document.getElementById('dose_targetTrough').value);
+            const R_percent = parseFloat(document.getElementById('dose_utilization').value);
+            
+            // 验证输入
+            if (isNaN(halfLife) || halfLife <= 0) { alert('请输入有效的半衰期'); return; }
+            if (isNaN(weight) || weight <= 0) { alert('请输入有效的体重'); return; }
+            if (isNaN(interval) || interval <= 0) { alert('请输入期望注射间隔'); return; }
+            if (isNaN(targetTrough) || targetTrough <= 0) { alert('请输入维持谷值'); return; }
+            if (isNaN(R_percent) || R_percent <= 0) { alert('请输入有效的回收率'); return; }
+            
+            const R = R_percent / 100; // 将百分比转换为小数
+
+            // 个体化剂量算法
+            // 半衰次数 = 期望注射间隔 / 半衰期
+            const halfLifeCount = interval / halfLife;
+            
+            // 首次计量 = (维持值 × 2^(半衰次数方)) × 体重 / 回收率
+            const firstDose = (targetTrough * Math.pow(2, halfLifeCount)) * weight / R;
+            
+            // 维持剂量 = 首次剂量 - (1 × 体重 / 回收率)
+            const maintainDose = firstDose - (1 * weight / R);
+
+            // 显示结果
+            document.getElementById('dose_loadResult').textContent = Math.round(firstDose).toLocaleString();
+            document.getElementById('dose_maintainResult').textContent = Math.round(maintainDose).toLocaleString();
+            
+            // 计算详情
+            const calculationDetails = [
+                { name: '半衰期 T₁/₂', value: `${halfLife} 小时` },
+                { name: '体重 W', value: `${weight} kg` },
+                { name: '期望注射间隔 Δt', value: `${interval} 小时` },
+                { name: '维持谷值', value: `${targetTrough}%` },
+                { name: '回收率 R', value: `${R_percent}%` },
+                { name: '半衰次数 = Δt / T₁/₂', value: `${halfLifeCount.toFixed(2)}` },
+                { name: '2^(半衰次数)', value: `${Math.pow(2, halfLifeCount).toFixed(4)}` },
+                { name: '维持值 × 2^(半衰次数)', value: `${(targetTrough * Math.pow(2, halfLifeCount)).toFixed(2)}%` },
+                { name: '首次剂量 = (维持值 × 2^(半衰次数)) × 体重 / 回收率', value: `${firstDose.toFixed(2)} IU` },
+                { name: '维持剂量 = 首次剂量 - (1 × 体重 / 回收率)', value: `${maintainDose.toFixed(2)} IU` }
+            ];
+            
+            // 显示计算详情
+            const detailsContainer = document.getElementById('dose_calculationDetails');
+            detailsContainer.innerHTML = calculationDetails.map((step, index) => `
+                <div class="step-item">
+                    <div class="step-number">${index + 1}</div>
+                    <div class="step-content">
+                        <div class="step-name">${step.name}</div>
+                        <div class="step-value">${step.value}</div>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('dose_resultSection').style.display = 'block';
+        }
+
+        // ==================== 利用率计算 ====================
+        function calculateUtilization() {
+            const weight = parseFloat(document.getElementById('util_weight').value);
+            const k = parseFloat(document.getElementById('util_factorType').value);
+            const dose = parseFloat(document.getElementById('util_dose').value);
+            const baseline = parseFloat(document.getElementById('util_baseline').value);
+            const observedPeak = parseFloat(document.getElementById('util_observedPeak').value);
+
+            if (isNaN(weight) || weight <= 0) { alert('请输入有效的体重'); return; }
+            if (isNaN(dose) || dose <= 0) { alert('请输入有效的剂量'); return; }
+            if (isNaN(observedPeak) || observedPeak <= 0) { alert('请输入实测峰浓度'); return; }
+
+            // 预期活性 = 注射剂量 × 系数 / 体重
+            // k: VIII因子=2, IX因子=1
+            const expectedActivity = dose * k / weight;
+
+            // 净实测增量 = 实测峰活性 - 基础活性
+            const netObserved = observedPeak - baseline;
+
+            // 利用率 = 净实测增量 / 预期活性
+            const utilization = netObserved / expectedActivity;
+            const utilizationPercent = utilization * 100;
+
+            // 系数 = 利用率 × k（VIII: ×2, IX: ×1）
+            const coefficient = utilization * k;
+
+            document.getElementById('util_result').textContent = utilizationPercent.toFixed(1) + '%';
+            document.getElementById('util_coefficient').textContent = coefficient.toFixed(2);
+            document.getElementById('util_coefficient_label').textContent = '系数（利用率×' + k + '）';
+            document.getElementById('util_expectedPeak').textContent = expectedActivity.toFixed(2) + '%';
+            document.getElementById('util_observed').textContent = netObserved.toFixed(2) + '%（净增量）';
+            document.getElementById('util_formula_result').textContent = utilizationPercent.toFixed(1) + '%';
+            document.getElementById('util_formula_coefficient').textContent = coefficient.toFixed(2);
+            document.getElementById('util_resultSection').style.display = 'block';
+        }
+
+        // ==================== 通用功能 ====================
+        function resetForm() {
+            // 重置半衰期计算
+            const hlBaseline = document.getElementById('hl_baseline');
+            if (hlBaseline) hlBaseline.value = '';
+            const hlAct1 = document.getElementById('hl_activity1');
+            if (hlAct1) hlAct1.value = '';
+            const hlAct2 = document.getElementById('hl_activity2');
+            if (hlAct2) hlAct2.value = '';
+            const hlResult = document.getElementById('hl_resultSection');
+            if (hlResult) hlResult.classList.remove('show');
+            
+            // 重置剂量计算
+            const doseInputs = ['dose_weight', 'dose_halfLife', 'dose_targetTrough', 'dose_interval'];
+            doseInputs.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            const doseResult = document.getElementById('dose_resultSection');
+            if (doseResult) doseResult.style.display = 'none';
+            
+            // 重置利用率
+            const utilInputs = ['util_weight', 'util_dose', 'util_baseline', 'util_observedPeak'];
+            utilInputs.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            const utilResult = document.getElementById('util_resultSection');
+            if (utilResult) utilResult.style.display = 'none';
+            
+            // 重置多次注射
+            const multiInputs = ['multi_halfLife', 'multi_totalTime', 'multi_weight'];
+            multiInputs.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            // 重置回收率和因子类型为默认值
+            const multiUtil = document.getElementById('multi_utilization');
+            if (multiUtil) multiUtil.value = '2';
+            const multiFactor = document.getElementById('multi_factorType');
+            if (multiFactor) multiFactor.value = '2';
+            const multiSurgery = document.getElementById('multi_surgeryPatient');
+            if (multiSurgery) multiSurgery.checked = false;
+            
+            const multiResult = document.getElementById('multi_resultSection');
+            if (multiResult) {
+                multiResult.style.display = 'none';
+                multiResult.classList.remove('show');
+            }
+            const multiCountInfo = document.getElementById('multi_injectionCountInfo');
+            if (multiCountInfo) multiCountInfo.style.display = 'none';
+            
+            // 重置多次注射的首次注射时间
+            const now = new Date();
+            const formatLocalDateTime = (date) => {
+                const offset = date.getTimezoneOffset();
+                const localDate = new Date(date.getTime() - offset * 60 * 1000);
+                return localDate.toISOString().slice(0, 16);
+            };
+            const firstTimeInput = document.getElementById('multi_firstTime');
+            if (firstTimeInput) {
+                firstTimeInput.value = formatLocalDateTime(now);
+            }
+            
+            // 清空表格
+            const tbody = document.getElementById('multi_injectionTableBody');
+            if (tbody) tbody.innerHTML = '';
+            multiInjectionData = [];
+            
+            setDefaultTimes();
+        }
+
+        function exportToPDF() {
+            const rows = document.querySelectorAll('#multi_injectionTableBody tr');
+            if (!rows || rows.length === 0) {
+                alert('请先生成注射计划表');
+                return;
+            }
+
+            const factorTypeValue = document.getElementById('multi_factorType').value;
+            const factorTypeText = factorTypeValue === '2' ? 'VIII' : 'IX';
+            const drugSpec = document.getElementById('multi_drugSpec').value;
+            const halfLife = document.getElementById('multi_halfLife').value || '--';
+            const baseline = document.getElementById('multi_base_0')?.value || '--';
+            const weight = document.getElementById('multi_weight').value || '--';
+            const utilization = document.getElementById('multi_utilization').value || '--';
+            const totalTime = document.getElementById('multi_totalTime').value || '--';
+            const generatedAt = new Date().toLocaleString('zh-CN');
+
+            const tableRowsHtml = Array.from(rows).map((row) => {
+                if (row.classList.contains('surgery-note-row')) {
+                    const noteText = row.querySelector('td')?.textContent?.trim() || '';
+                    return `<tr><td colspan="8" style="text-align:left;white-space:normal;line-height:1.6;background:#fff8e1;color:#8a4b00;">${noteText}</td></tr>`;
+                }
+                const cells = row.querySelectorAll('td');
+                const injectionNo = cells[0]?.textContent?.trim() || '';
+                const timeText = cells[1]?.textContent?.trim() || '';
+                const baseValue = row.querySelector('[id^="multi_base_"]')?.value || '';
+                const expectedValue = row.querySelector('[id^="multi_expected_"]')?.value || '';
+                const expectedDose = row.querySelector('[id^="multi_expectedDose_"]')?.value || '';
+                const actualDose = row.querySelector('[id^="multi_actualDose_"]')?.value || '';
+                const actualActivity = row.querySelector('[id^="multi_actualActivity_"]')?.value || '';
+                const status = row.querySelector('[id^="multi_status_"]')?.textContent?.trim() || '';
+
+                return `
+                    <tr>
+                        <td>${injectionNo}</td>
+                        <td>${timeText}</td>
+                        <td>${baseValue}</td>
+                        <td>${expectedValue}</td>
+                        <td>${expectedDose}</td>
+                        <td>${actualDose}</td>
+                        <td>${actualActivity}</td>
+                        <td>${status}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const reportHtml = `
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>药代动力学注射计划报告</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; margin: 24px; color: #222; }
+        h1 { margin: 0 0 8px 0; font-size: 22px; }
+        .meta { margin-bottom: 16px; color: #666; font-size: 13px; }
+        .grid { display: grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: 10px 16px; margin-bottom: 18px; }
+        .item { background: #f7f9fc; border: 1px solid #e5e9f2; border-radius: 8px; padding: 10px 12px; }
+        .label { color: #6b7280; font-size: 12px; margin-bottom: 4px; }
+        .value { font-size: 16px; font-weight: 600; }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        th, td { border: 1px solid #dfe4ea; padding: 8px; text-align: center; font-size: 13px; }
+        th { background: #ece6db; }
+        .actions { margin: 18px 0; }
+        button { padding: 8px 14px; border: 0; border-radius: 6px; background: var(--charcoal, #30302e); color: #fff; cursor: pointer; }
+        @media print {
+            .actions { display: none; }
+            body { margin: 8mm; }
+        }
+    </style>
+</head>
+<body>
+    <h1>药代动力学注射计划报告</h1>
+    <div class="meta">生成时间：${generatedAt}</div>
+    <div class="actions">
+        <button onclick="window.print()">打印 / 另存为 PDF</button>
+    </div>
+    <div class="grid">
+        <div class="item"><div class="label">药物规格</div><div class="value">${drugSpec} IU</div></div>
+        <div class="item"><div class="label">半衰期</div><div class="value">${halfLife} 小时</div></div>
+        <div class="item"><div class="label">基础活性（首针）</div><div class="value">${baseline}%</div></div>
+        <div class="item"><div class="label">因子类型</div><div class="value">${factorTypeText}</div></div>
+        <div class="item"><div class="label">体重</div><div class="value">${weight} kg</div></div>
+        <div class="item"><div class="label">系数</div><div class="value">${utilization}</div></div>
+        <div class="item"><div class="label">治疗总时长</div><div class="value">${totalTime} 小时</div></div>
+    </div>
+    <h2 style="font-size:18px;margin:8px 0;">注射表</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>注射次数</th>
+                <th>时间</th>
+                <th>基础值 (%)</th>
+                <th>预期值 (%)</th>
+                <th>预期剂量 (IU)</th>
+                <th>实际剂量 (IU)</th>
+                <th>实际活性 (%)</th>
+                <th>状态</th>
+            </tr>
+        </thead>
+        <tbody>${tableRowsHtml}</tbody>
+    </table>
+</body>
+</html>`;
+
+            const reportWindow = window.open('', '_blank');
+            if (!reportWindow) {
+                alert('无法打开报告页面，请检查浏览器弹窗拦截设置');
+                return;
+            }
+            reportWindow.document.write(reportHtml);
+            reportWindow.document.close();
+        }
+
+        // 页面加载时设置默认回收率
+        window.addEventListener('load', function() {
+            updateDefaultUtilization('dose');
+            
+            // 设置多次注射的默认首次注射时间
+            const now = new Date();
+            const formatLocalDateTime = (date) => {
+                const offset = date.getTimezoneOffset();
+                const localDate = new Date(date.getTime() - offset * 60 * 1000);
+                return localDate.toISOString().slice(0, 16);
+            };
+            const firstTimeInput = document.getElementById('multi_firstTime');
+            if (firstTimeInput) {
+                firstTimeInput.value = formatLocalDateTime(now);
+            }
+        });
+
+        // ==================== 多次注射功能（高级版）====================
+        // 全局变量
+        let multiInjectionData = [];
+        const SURGERY_NOTE_TEXT = '因围手术期患者术中创伤与出血等缘故，通常导致凝血因子的消耗速率加快，在常规手术中，应该按清除率加快25-30%来提前半衰期的输注时间。';
+
+        // 根据因子类型更新默认回收率
+        function updateMultiUtilization() {
+            const factorType = document.getElementById('multi_factorType').value;
+            const utilInput = document.getElementById('multi_utilization');
+            if (factorType === '2') {
+                utilInput.value = 2;
+            } else {
+                utilInput.value = 1;
+            }
+        }
+
+        // 生成高级注射计划表
+        function generateAdvancedInjectionTable() {
+            const weight = parseFloat(document.getElementById('multi_weight').value);
+            const halfLife = parseFloat(document.getElementById('multi_halfLife').value);
+            const totalHours = parseFloat(document.getElementById('multi_totalTime').value);
+            const firstTimeStr = document.getElementById('multi_firstTime').value;
+
+            // 验证输入
+            if (isNaN(weight) || weight <= 0) {
+                alert('请输入有效的体重');
+                return;
+            }
+            if (isNaN(halfLife) || halfLife <= 0) {
+                alert('请输入有效的半衰期');
+                return;
+            }
+            if (isNaN(totalHours) || totalHours <= 0) {
+                alert('请输入有效的治疗总时长');
+                return;
+            }
+            if (!firstTimeStr) {
+                alert('请选择首次注射时间');
+                return;
+            }
+
+            // 计算注射次数：总小时数 / 半衰期（向上取整为可执行的整数针次）
+            const injectionCount = Math.ceil(totalHours / halfLife);
+            
+            // 显示注射次数信息
+            document.getElementById('multi_injectionCount').textContent = injectionCount;
+            document.getElementById('multi_injectionCountInfo').style.display = 'block';
+
+            // 生成表格
+            const tbody = document.getElementById('multi_injectionTableBody');
+            tbody.innerHTML = '';
+            multiInjectionData = [];
+
+            const firstTime = new Date(firstTimeStr);
+            const isSurgeryPatient = document.getElementById('multi_surgeryPatient')?.checked === true;
+
+            for (let i = 0; i < injectionCount; i++) {
+                // 手术患者：第二针提前至 0.7×半衰期；后续每针仍间隔 1×半衰期
+                const offsetHours = (isSurgeryPatient && i >= 1)
+                    ? (i - 0.3) * halfLife
+                    : i * halfLife;
+                const injectionTime = new Date(firstTime.getTime() + offsetHours * 60 * 60 * 1000);
+                const timeStr = injectionTime.toLocaleString('zh-CN', {
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>第 ${i + 1} 次</td>
+                    <td style="font-weight: 600; color: #30302e;">${timeStr}</td>
+                    <td><input type="number" id="multi_base_${i}" placeholder="基础值" min="0" max="100" step="0.01" value="${i === 0 ? '0' : ''}" ${i > 0 ? 'readonly' : ''} style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px; text-align: center; font-size: 0.9rem; ${i > 0 ? 'background: #f0f0f0; color: #666;' : ''}"></td>
+                    <td><input type="number" id="multi_expected_${i}" placeholder="预期值" min="0" max="150" step="0.01" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px; text-align: center; font-size: 0.9rem;"></td>
+                    <td><input type="number" id="multi_expectedDose_${i}" readonly placeholder="自动计算" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px; text-align: center; font-size: 0.9rem; background: #f0f0f0; color: #666;"></td>
+                    <td><input type="number" id="multi_actualDose_${i}" readonly placeholder="自动计算" min="0" step="1" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px; text-align: center; font-size: 0.9rem; background: #f0f0f0; color: #666;"></td>
+                    <td><input type="number" id="multi_actualActivity_${i}" readonly placeholder="自动计算" step="0.01" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px; text-align: center; font-size: 0.9rem; background: #f0f0f0; color: #666;"></td>
+                    <td id="multi_status_${i}" style="font-weight: 600;">-</td>
+                `;
+                tbody.appendChild(row);
+
+                if (isSurgeryPatient && i === 1) {
+                    const noteRow = document.createElement('tr');
+                    noteRow.className = 'surgery-note-row';
+                    noteRow.innerHTML = '<td colspan="8">备注：' + SURGERY_NOTE_TEXT + '</td>';
+                    tbody.appendChild(noteRow);
+                }
+
+                multiInjectionData.push({
+                    index: i,
+                    time: injectionTime,
+                    baseValue: 0,
+                    expectedValue: 0,
+                    expectedDose: 0,
+                    actualDose: 0
+                });
+            }
+
+            // 显示注射计划区域
+            document.getElementById('multi_resultSection').style.display = 'block';
+            document.getElementById('multi_resultSection').classList.add('show');
+
+            // 绑定输入事件
+            bindMultiInputEvents();
+        }
+
+        // 绑定多次注射输入事件
+        function bindMultiInputEvents() {
+            multiInjectionData.forEach((data, index) => {
+                const baseInput = document.getElementById(`multi_base_${index}`);
+                const expectedInput = document.getElementById(`multi_expected_${index}`);
+
+                // 仅第一针允许手工输入基础值，其余针次由上一针自动传递
+                if (baseInput && index === 0) {
+                    baseInput.addEventListener('input', () => calculateMultiDose(index));
+                }
+                if (expectedInput) {
+                    expectedInput.addEventListener('input', () => calculateMultiDose(index));
+                }
+            });
+        }
+
+        // 计算单个剂量
+        function calculateMultiDose(index) {
+            const weight = parseFloat(document.getElementById('multi_weight').value);
+            const utilization = parseFloat(document.getElementById('multi_utilization').value);
+            const drugSpec = parseInt(document.getElementById('multi_drugSpec').value) || 250;
+
+            const baseInput = document.getElementById(`multi_base_${index}`);
+            const expectedInput = document.getElementById(`multi_expected_${index}`);
+            const expectedDoseInput = document.getElementById(`multi_expectedDose_${index}`);
+            const actualDoseInput = document.getElementById(`multi_actualDose_${index}`);
+            const statusCell = document.getElementById(`multi_status_${index}`);
+
+            const baseValue = parseFloat(baseInput.value) || 0;
+            const expectedValue = parseFloat(expectedInput.value) || 0;
+
+            if (expectedValue > 150) {
+                expectedInput.value = '150';
+                alert('安全约束：预期值不得超过150%');
+                return;
+            }
+
+            // 计算预期注射剂量
+            // 注射剂量 = (预期值 - 基础值) × 体重 / 系数
+            let expectedDose = 0;
+            if (expectedValue > baseValue) {
+                expectedDose = (expectedValue - baseValue) * weight / utilization;
+            }
+
+            // 计算实际注射剂量：按药物规格四舍五入到最接近的整数支数
+            // 例如规格250，预期850 -> 850/250=3.4 -> 3支 -> 750IU
+            // 例如规格250，预期880 -> 880/250=3.52 -> 4支 -> 1000IU
+            let actualDose = 0;
+            if (expectedValue > baseValue) {
+                const ratio = expectedDose / drugSpec;
+                // 按阈值取整：小数<0.5向下，小数>0.5向上（0.5按向上处理）
+                const integerPart = Math.floor(ratio);
+                const decimalPart = ratio - integerPart;
+                const roundedRatio = decimalPart > 0.5 || decimalPart === 0.5
+                    ? integerPart + 1
+                    : integerPart;
+                const adjustedRatio = Math.max(1, roundedRatio);
+                actualDose = adjustedRatio * drugSpec;
+            }
+
+            // 实际预期活性 = 基础值 + (实际剂量 × 系数 / 体重)
+            const actualActivity = baseValue + (actualDose * utilization / weight);
+            const actualActivityInput = document.getElementById(`multi_actualActivity_${index}`);
+
+            // 更新显示
+            if (expectedValue <= baseValue) {
+                expectedDoseInput.value = '0';
+                actualDoseInput.value = '0';
+                actualActivityInput.value = '0';
+                statusCell.innerHTML = '<span style="color: #95a5a6;">无需注射</span>';
+            } else {
+                expectedDoseInput.value = Math.round(expectedDose);
+                actualDoseInput.value = Math.round(actualDose);
+                actualActivityInput.value = actualActivity.toFixed(2);
+                statusCell.innerHTML = '<span style="color: #27ae60;">✓ 正常</span>';
+            }
+
+            // 更新数据
+            multiInjectionData[index].baseValue = baseValue;
+            multiInjectionData[index].expectedValue = expectedValue;
+            multiInjectionData[index].expectedDose = expectedDose;
+            multiInjectionData[index].actualDose = actualDose;
+            multiInjectionData[index].actualActivity = actualActivity;
+
+            // 从第2次注射开始，每次都把基础值传递到下一次并连锁重算
+            if (index < multiInjectionData.length - 1) {
+                updateMultiNextBaseValue(index);
+                calculateMultiDose(index + 1);
+            }
+        }
+
+        // 更新下一个基础值
+        function updateMultiNextBaseValue(index) {
+            if (index >= multiInjectionData.length - 1) return;
+
+            const weight = parseFloat(document.getElementById('multi_weight').value);
+            const utilization = parseFloat(document.getElementById('multi_utilization').value);
+
+            const actualDoseInput = document.getElementById(`multi_actualDose_${index}`);
+            const nextBaseInput = document.getElementById(`multi_base_${index + 1}`);
+
+            const actualDose = parseFloat(actualDoseInput.value) || 0;
+            const expectedDose = multiInjectionData[index].expectedDose;
+            const currentExpected = multiInjectionData[index].expectedValue;
+
+            // 计算下一基础值
+            // 下一基础值 = (上一预期值 + (实际剂量 - 预期剂量) / 体重 × 系数) / 2
+            const R = utilization;
+            let nextBaseValue = (currentExpected + (actualDose - expectedDose) / weight * R) / 2;
+
+            // 确保基础值不为负
+            nextBaseValue = Math.max(0, nextBaseValue);
+
+            // 更新下一个基础值输入框
+            nextBaseInput.value = nextBaseValue.toFixed(2);
+            
+            // 同时更新数据对象
+            multiInjectionData[index + 1].baseValue = nextBaseValue;
+        }
+
+        // 计算所有剂量
+        function calculateAllMultiDoses() {
+            // 触发从第一针开始的链式重算，自动传递每一针基础值
+            if (multiInjectionData.length > 0) {
+                calculateMultiDose(0);
+            }
+
+            let totalDose = 0;
+            let validCount = 0;
+            for (let index = 0; index < multiInjectionData.length; index++) {
+                const actualDoseInput = document.getElementById(`multi_actualDose_${index}`);
+                const actualDose = parseFloat(actualDoseInput.value) || 0;
+                if (actualDose > 0) {
+                    totalDose += actualDose;
+                    validCount++;
+                }
+            }
+
+            // 更新统计信息
+            document.getElementById('multi_totalDose').textContent = totalDose.toLocaleString();
+            document.getElementById('multi_avgDose').textContent = validCount > 0 ? Math.round(totalDose / validCount).toLocaleString() : '0';
+            document.getElementById('multi_injectionTimes').textContent = validCount;
+        }
+
+        function goBack() {
+            window.history.back();
+        }
+    </script>
+    <style>.lucide-spin{display:inline-flex;vertical-align:middle}.lucide-spin svg{animation:spin 1s linear infinite}</style>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

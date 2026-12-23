@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-patient-theme="anthropic" data-patient-page="surgery">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>手术监测 - 血友病管理</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta name="cache-control" content="no-cache, no-store, must-revalidate">
+    <script src="../common/auth-interceptor.js"></script>
+    <script src="../common/data-sync.js?v=20260726sync2"></script>
+    <script src="../common/wx-h5-adapter.js?v=20260405"></script>
+    <script src="/assets/vendor/lucide/lucide.min.js"></script>
+    
+    <style>
+        :root{
+            --surgery-bg:#f5f0eb;
+            --surgery-surface:#fffdfa;
+            --surgery-surface-2:#f0faf8;
+            --surgery-text:#14212b;
+            --surgery-muted:#697782;
+            --surgery-border:rgba(20,33,43,.1);
+            --surgery-accent:#ad5034;
+            --surgery-accent-dark:#8f3f29;
+            --surgery-danger:#b54a40;
+            --surgery-warning:#8c541d;
+            --surgery-shadow:0 14px 36px rgba(44,36,27,.09);
+        }
+        *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,'SF Pro Text','Helvetica Neue','PingFang SC','Microsoft YaHei',sans-serif;-webkit-tap-highlight-color:transparent;letter-spacing:0}
+        body{background:radial-gradient(circle at 24px 24px,rgba(201,100,66,.045) 1px,transparent 1px),var(--surgery-bg);background-size:28px 28px;min-height:100vh;color:var(--surgery-text);overflow-x:hidden;padding-bottom:70px}
+        .mobile-container{max-width:480px;margin:0 auto;background:linear-gradient(180deg,rgba(255,253,250,.64),rgba(245,240,235,.92));min-height:100vh;position:relative;padding:10px 0 28px}
+        .main-container{padding:0 14px}
+        .surgery-page{display:flex;flex-direction:column;gap:12px}
+        .surgery-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px 2px}
+        .surgery-kicker,.section-eyebrow{display:block;font-size:11px;font-weight:700;color:var(--surgery-accent);line-height:1.2}
+        .surgery-header h1{font-size:26px;line-height:1.08;font-weight:800;color:var(--surgery-text);text-wrap:balance}
+        .surgery-header p{margin-top:4px;font-size:12px;line-height:1.5;color:var(--surgery-muted)}
+        .quick-alert-btn{width:42px;height:42px;border:1px solid rgba(220,38,38,.18);border-radius:8px;background:rgba(255,255,255,.88);color:var(--surgery-danger);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(44,36,27,.08);cursor:pointer;transition:transform .2s,background .2s}
+        .quick-alert-btn:active{transform:scale(.96)}
+
+        /* Tab 切换 */
+        .tab-bar{position:sticky;top:0;z-index:20;display:flex;gap:4px;background:rgba(255,253,250,.9);border:1px solid var(--surgery-border);border-radius:8px;margin:0 0 2px;padding:3px;overflow:hidden;backdrop-filter:blur(14px);box-shadow:0 8px 20px rgba(44,36,27,.06)}
+        .monitor-card{background:rgba(255,253,250,.92);border:1px solid var(--surgery-border);border-radius:8px;padding:14px;box-shadow:var(--surgery-shadow)}
+        .monitor-card h4{font-size:16px;margin:0;color:var(--surgery-text);display:flex;align-items:center;gap:8px}
+        .monitor-card h4 i{font-size:14px}
+        .form-group{margin-bottom:12px}
+        .form-group label{display:block;font-size:12px;color:var(--surgery-muted);margin-bottom:5px;font-weight:600}
+        .form-group input,.form-group select,.form-group textarea{width:100%;padding:11px 12px;border:1px solid rgba(201,100,66,.18);border-radius:8px;font-size:14px;background:#fff;transition:border-color .2s,box-shadow .2s,color .2s;color:var(--surgery-text)}
+        .form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--surgery-accent);box-shadow:0 0 0 3px rgba(201,100,66,.1);background:#fff}
+        .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;border:none;border-radius:8px;font-size:14px;font-weight:650;cursor:pointer;transition:transform .2s,background .2s,border-color .2s,box-shadow .2s;min-height:40px}
+        .btn-primary{background:linear-gradient(135deg,var(--surgery-accent-dark),#c96442);color:#fff;width:100%;box-shadow:0 10px 22px rgba(201,100,66,.22)}
+        .btn-primary:active{transform:scale(.97)}
+        .btn-danger{background:linear-gradient(135deg,#b54a40,#b54a40);color:#fff;width:100%;box-shadow:0 10px 22px rgba(220,38,38,.18)}
+        .btn-danger:active{transform:scale(.97)}
+        .btn-outline{background:#fff;color:var(--surgery-accent-dark);border:1px solid rgba(201,100,66,.22);width:100%}
+        .btn-outline:active{transform:scale(.97);background:rgba(201,100,66,.06)}
+        .btn-purple{background:linear-gradient(135deg,var(--surgery-accent-dark),#c96442);color:#fff;width:100%}
+        .btn-purple:active{transform:scale(.97)}
+        .btn-sm{padding:6px 14px;font-size:12px}
+        .info-banner{padding:12px 14px;border-radius:10px;font-size:13px;margin-bottom:14px;line-height:1.6}
+        .info-banner.warning{background:rgba(251,191,36,.08);color:#8c541d;border-left:4px solid #a56524}
+        .info-banner.danger{background:rgba(248,113,113,.06);color:#b54a40;border-left:4px solid #b54a40}
+        .info-banner.success{background:rgba(61,116,91,.07);color:#305e49;border-left:4px solid #3d745b}
+        .info-banner.info{background:rgba(201,100,66,.06);color:#7a5a73;border-left:4px solid #ad5034}
+        .history-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid rgba(0,0,0,.06)}
+        .history-item:last-child{border-bottom:none}
+        .history-dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex-shrink:0}
+        .history-dot.high-risk{background:#b54a40;box-shadow:0 0 6px rgba(239,68,68,.4)}
+        .history-dot.normal{background:#3d745b}
+        .history-dot.expired{background:#a56524}
+        .history-info{flex:1}
+        .history-info .title{font-size:14px;font-weight:650;color:var(--surgery-text)}
+        .history-info .meta{font-size:12px;color:var(--surgery-muted);margin-top:3px}
+        .badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:8px;font-size:11px;font-weight:650;white-space:nowrap}
+        .badge-red{background:rgba(248,113,113,.08);color:#b54a40}
+        .badge-green{background:rgba(61,116,91,.07);color:#305e49}
+        .badge-orange{background:rgba(245,158,11,.08);color:#a56524}
+        .badge-blue{background:rgba(201,100,66,.08);color:#7a5a73}
+        .badge-purple{background:rgba(201,100,66,.08);color:#ad5034}
+        .tab-bar button{flex:1;min-width:0;padding:10px 4px;border:none;border-radius:6px;background:transparent;font-size:12px;color:var(--surgery-muted);cursor:pointer;transition:all .2s;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:5px;line-height:1.25}
+        .tab-bar button.active{background:#fff;color:var(--surgery-accent-dark);box-shadow:0 4px 12px rgba(44,36,27,.08);font-weight:750}
+        .tab-panel{display:none}
+        .tab-panel.active{display:block}
+        .empty-state{text-align:center;padding:24px 18px;color:var(--surgery-muted);font-size:14px}
+        .empty-state i{font-size:32px;margin-bottom:8px;display:block;color:#9b9590}
+        .overview-layout,.panel-stack{display:grid;gap:12px}
+        .section-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
+        .section-header h2{font-size:17px;line-height:1.2;color:var(--surgery-text);font-weight:800}
+        .section-link{border:0;background:transparent;color:var(--surgery-accent-dark);font-size:12px;font-weight:700;padding:4px 0;cursor:pointer;white-space:nowrap}
+        .status-section{display:grid;gap:8px}
+        .current-monitoring .empty-state{border:1px dashed rgba(201,100,66,.24);border-radius:8px;background:rgba(255,253,250,.72)}
+        .surgery-note{margin-bottom:0;border-radius:8px}
+        .form-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+        .form-card-badge{display:inline-flex;align-items:center;padding:4px 8px;border-radius:8px;background:rgba(201,100,66,.08);color:var(--surgery-accent-dark);font-size:11px;font-weight:700;white-space:nowrap}
+        .method-hint{font-size:13px;color:var(--surgery-muted);margin-bottom:12px}
+        .panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:2px 2px 0}
+        .panel-heading h2{font-size:20px;line-height:1.2;color:var(--surgery-text)}
+        .panel-heading p{margin-top:3px;font-size:12px;color:var(--surgery-muted);line-height:1.5}
+
+        /* 新增样式 */
+        .input-method-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+        .method-btn{min-width:0;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:12px 6px;border:1px solid rgba(201,100,66,.16);border-radius:8px;background:#fff;cursor:pointer;transition:all .2s;font-size:12px;color:var(--surgery-muted);font-weight:650;text-align:center}
+        .method-btn.active{border-color:var(--surgery-accent);background:rgba(201,100,66,.08);color:var(--surgery-accent-dark);box-shadow:0 8px 18px rgba(201,100,66,.1)}
+        .method-btn i{font-size:22px}
+        .upload-zone{border:1px dashed rgba(201,100,66,.28);border-radius:8px;padding:28px 20px;text-align:center;cursor:pointer;transition:all .2s;background:#f0faf8;margin-bottom:12px;display:block}
+        .upload-zone:active,.upload-zone.dragover{border-color:#ad5034;background:rgba(201,100,66,.04)}
+        .upload-zone i{font-size:36px;color:#a8a29e;margin-bottom:8px}
+        .upload-zone p{font-size:13px;color:#8888a0}
+        .upload-zone .hint{font-size:11px;color:#aaaabc;margin-top:4px}
+        .preview-img{width:100%;max-height:200px;object-fit:contain;border-radius:8px;margin-bottom:12px;border:1px solid rgba(0,0,0,.06)}
+        .ocr-status{text-align:center;padding:20px}
+        .ocr-status .spinner{width:40px;height:40px;border:3px solid rgba(201,100,66,.15);border-top-color:#ad5034;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}
+        @keyframes spin{to{transform:rotate(360deg)}}
+        .ocr-result-preview{background:#f0faf8;border-radius:10px;padding:14px;margin-bottom:12px;font-size:13px;line-height:1.8}
+        .ocr-result-preview .field-row{display:flex;margin-bottom:6px}
+        .ocr-result-preview .field-label{color:#8888a0;min-width:80px;flex-shrink:0}
+        .ocr-result-preview .field-value{color:#1a1a2e;flex:1;font-weight:500}
+        .ocr-result-preview .field-value.empty{color:#aaaabc;font-style:italic}
+        .confidence-bar{height:6px;background:rgba(201,100,66,.1);border-radius:3px;overflow:hidden;margin-top:4px}
+        .confidence-fill{height:100%;border-radius:3px;transition:width .5s}
+        .confidence-high{background:linear-gradient(90deg,#6fa088,#6fa088)}
+        .confidence-mid{background:linear-gradient(90deg,#d29a5e,#a56524)}
+        .confidence-low{background:linear-gradient(90deg,#d7877f,#fb923c)}
+        .step-indicator{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:16px;font-size:13px;color:var(--surgery-muted)}
+        .step-indicator .step-num{width:24px;height:24px;border-radius:8px;background:#d9e2df;color:var(--surgery-muted);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+        .step-indicator .step-line{width:42px;height:2px;background:rgba(201,100,66,.16)}
+        .step-indicator .step-num.done{background:#3d745b;color:#fff}
+        .step-indicator .step-num.current{background:var(--surgery-accent-dark);color:#fff;box-shadow:0 0 0 3px rgba(201,100,66,.18)}
+        .advanced-fields{display:none}
+        .advanced-fields.show{display:block}
+        .toggle-advanced{font-size:12px;color:var(--surgery-accent-dark);cursor:pointer;text-align:center;padding:8px 0;margin:2px 0 10px;font-weight:700}
+        .patient-info-card{background:linear-gradient(135deg,#8f3f29 0%,#164e63 100%);color:#fff;border-radius:8px;padding:14px 16px;margin-bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-size:13px;box-shadow:0 16px 30px rgba(15,76,84,.16)}
+        .patient-info-card .pi-label{font-size:11px;opacity:.75}
+        .patient-info-card .pi-value{font-weight:600;font-size:14px}
+        .patient-info-card .pi-value.hemo-type{background:rgba(255,255,255,.08);padding:1px 8px;border-radius:8px;display:inline-block}
+        .patient-info-readonly{background:#17242b;border-radius:8px;padding:12px 14px;margin-bottom:14px;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:13px;border:1px solid rgba(255,255,255,.08)}
+        .patient-info-readonly .ro-label{color:#87867f;font-size:11px}
+        .patient-info-readonly .ro-value{font-weight:600;color:#e8ecf4}
+        .monitor-trigger-bar{background:rgba(248,113,113,0.1);border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px;font-size:13px;border:1px solid rgba(248,113,113,0.25)}
+        .monitor-trigger-bar i{font-size:20px;color:#d7877f}
+        .monitor-trigger-bar .mt-title{font-weight:700;color:#d7877f}
+        .monitor-trigger-bar .mt-desc{color:#87867f}
+        .ocr-raw-section{margin-top:10px;padding:10px;background:#1a2030;border-radius:8px;border:1px solid rgba(100,120,170,0.25);max-height:200px;overflow-y:auto}
+        .ocr-raw-section .raw-title{font-size:12px;color:#87867f;margin-bottom:6px;display:flex;align-items:center;gap:4px}
+        .ocr-raw-section .raw-content{font-size:12px;color:#e8ecf4;line-height:1.8;white-space:pre-wrap}
+        /* 上传/识别 状态增强 */
+        .status-uploading{text-align:center;padding:30px 20px}
+        .status-uploading .spinner-lg{width:48px;height:48px;border:4px solid rgba(100,120,170,0.25);border-top-color:#ad5034;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px}
+        .status-uploading .st-title{font-size:15px;color:#e8ecf4;font-weight:600;margin-bottom:6px}
+        .status-uploading .st-desc{font-size:13px;color:#5a6578}
+        .status-error{text-align:center;padding:24px 16px;background:rgba(248,113,113,0.1);border-radius:10px;border:1px solid rgba(248,113,113,0.25);margin-bottom:12px}
+        .status-error .err-icon{font-size:36px;color:#d7877f;margin-bottom:10px}
+        .status-error .err-msg{font-size:14px;color:#d7877f;line-height:1.6;word-break:break-word}
+        .status-error .retry-btn{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:8px 20px;background:#d7877f;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer}
+        .status-error .retry-btn:active{transform:scale(.97)}
+        .surgery-record-card{background:rgba(255,253,250,.92);border:1px solid var(--surgery-border);border-left:4px solid var(--surgery-accent);border-radius:8px;padding:14px;box-shadow:0 10px 24px rgba(44,36,27,.07);display:grid;gap:10px}
+        .surgery-record-card.high-risk{border-left-color:#b54a40}
+        .surgery-record-card.expired{border-left-color:#a56524}
+        .surgery-record-card.normal{border-left-color:#3d745b}
+        .record-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+        .record-title{font-size:15px;font-weight:800;line-height:1.35;color:var(--surgery-text)}
+        .record-hospital{margin-top:3px;font-size:12px;color:var(--surgery-muted);line-height:1.45}
+        .record-badges{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap;min-width:92px}
+        .record-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:rgba(201,100,66,.045);border-radius:8px;padding:10px}
+        .record-fact span{display:block;font-size:11px;color:var(--surgery-muted);line-height:1.2}
+        .record-fact strong{display:block;margin-top:3px;font-size:13px;color:var(--surgery-text);line-height:1.3;font-weight:750;word-break:break-word}
+        .record-actions{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px}
+        .record-actions .btn{width:100%;padding:8px 8px;font-size:12px;min-height:36px}
+        .record-risk-note{margin:0;padding:10px 12px;border-radius:8px;border:1px solid rgba(220,38,38,.16);background:rgba(248,113,113,.08);color:#b91c1c;font-size:12px;line-height:1.55}
+
+        /* 独立编辑弹层（不复用登记表单） */
+        .surgery-editor-mask{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:12000;display:flex;align-items:flex-end;justify-content:center}
+        .surgery-editor-sheet{width:min(480px,100%);max-height:90vh;background:#fff;border-radius:18px 18px 0 0;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 -8px 28px rgba(0,0,0,.25)}
+        .surgery-editor-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid rgba(0,0,0,.08);background:linear-gradient(135deg,#30302e,#42403b);color:#fff}
+        .surgery-editor-title{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+        .surgery-editor-close{width:32px;height:32px;border:none;border-radius:16px;background:rgba(255,255,255,.2);color:#fff;cursor:pointer}
+        .surgery-editor-body{padding:14px 14px 10px;overflow-y:auto}
+        .surgery-editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+        .surgery-editor-grid .form-group.full{grid-column:1/-1}
+        .surgery-editor-foot{padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(0,0,0,.08);display:flex;gap:10px;background:#fff}
+        .surgery-editor-foot .btn{width:auto;flex:1}
+        @media (max-width:420px){.surgery-editor-grid{grid-template-columns:1fr}}
+    </style>
+    <link rel="stylesheet" href="../common/patient-anthropic-overrides.css?v=20260810bookframe4">
+    <script defer src="../common/patient-anthropic-ui.js?v=20260726a"></script>
+</head>
+<body>
+    <div class="mobile-container">
+        <div class="main-container" id="mainPage">
+            <div class="surgery-page">
+            <header class="surgery-header">
+                <div>
+                    <span class="surgery-kicker">围手术期管理</span>
+                    <h1>手术监测</h1>
+                    <p>登记手术、跟踪术后 14 日风险窗口，并在异常时快速上报。</p>
+                </div>
+                <button type="button" class="quick-alert-btn" onclick="switchPanel('adverse',document.getElementById('tabAdverse'))" aria-label="上报不良事件">
+                    <i data-lucide="alert-triangle" style="display:inline-block"></i>
+                </button>
+            </header>
+            <!-- Tab 切换 -->
+            <nav class="tab-bar" aria-label="手术监测导航">
+                <button id="tabOverview" class="active" onclick="switchPanel('overview',this)"><i data-lucide="layout-dashboard" style="display:inline-block"></i> 概览</button>
+                <button id="tabHistory" onclick="switchPanel('history',this)"><i data-lucide="history" style="display:inline-block"></i> 手术史</button>
+                <button id="tabAdverse" onclick="switchPanel('adverse',this)"><i data-lucide="alert-triangle" style="display:inline-block"></i> 上报不良事件</button>
+            </nav>
+
+            <!-- 概览面板 -->
+            <div class="tab-panel active" id="panel-overview">
+                <div class="overview-layout">
+                <!-- 患者信息卡片（从数据库获取） -->
+                <div class="patient-info-card" id="patientInfoCard">
+                    <div>
+                        <div class="pi-label">患者姓名</div>
+                        <div class="pi-value" id="piName">--</div>
+                    </div>
+                    <div>
+                        <div class="pi-label">年龄</div>
+                        <div class="pi-value" id="piAge">--</div>
+                    </div>
+                    <div>
+                        <div class="pi-label">手机号</div>
+                        <div class="pi-value" id="piPhone">--</div>
+                    </div>
+                    <div>
+                        <div class="pi-label">血友病类型</div>
+                        <div class="pi-value hemo-type" id="piHemoType">--</div>
+                    </div>
+                </div>
+
+                <div class="info-banner warning surgery-note">
+                    <strong><i data-lucide="shield" style="display:inline-block"></i> 手术监测说明</strong><br>
+                    登记手术后，系统将自动纳入<strong>14日高风险监测期</strong>。可拍照上传出院病历，AI 将自动识别并整理手术信息。
+                </div>
+
+                <!-- 当前监测状态 -->
+                <section class="status-section">
+                    <div class="section-header">
+                        <div>
+                            <span class="section-eyebrow">当前状态</span>
+                            <h2>术后监测</h2>
+                        </div>
+                        <button type="button" class="section-link" onclick="switchPanel('history',document.getElementById('tabHistory'))">全部记录</button>
+                    </div>
+                    <div id="currentMonitoring" class="current-monitoring">
+                        <div class="empty-state">
+                            <i data-lucide="stethoscope" style="display:inline-block"></i>
+                            <p>暂无活跃的手术监测</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 登记新手术 - 步骤流程 -->
+                <div class="monitor-card surgery-form-card" id="surgeryFormCard">
+                    <div class="form-card-head">
+                        <div>
+                            <span class="section-eyebrow">登记入口</span>
+                            <h4><i data-lucide="plus-circle" style="display:inline-block"></i> 登记新手术</h4>
+                        </div>
+                        <span class="form-card-badge">OCR / 手动</span>
+                    </div>
+
+                    <!-- 步骤指示器 -->
+                    <div class="step-indicator" id="stepIndicator">
+                        <div class="step-num current" id="stepNum1">1</div>
+                        <div class="step-line"></div>
+                        <div class="step-num" id="stepNum2">2</div>
+                        <div class="step-line"></div>
+                        <div class="step-num" id="stepNum3">3</div>
+                    </div>
+
+                    <!-- 隐藏的文件输入（放在 form 外面，label for 触发） -->
+                    <input type="file" id="cameraInput" accept="image/*" capture="environment" style="position:fixed;top:-9999px;width:1px;height:1px;opacity:0;" onchange="handleMethodFileSelect('camera',event)">
+                    <input type="file" id="albumInput" accept="image/*" style="position:fixed;top:-9999px;width:1px;height:1px;opacity:0;" onchange="handleMethodFileSelect('album',event)">
+
+                    <!-- Step 1: 选择录入方式 -->
+                    <div id="step1">
+                        <p class="method-hint">请选择手术信息录入方式</p>
+                        <div class="input-method-bar">
+                            <label for="cameraInput" class="method-btn" onclick="beforeSelectMethod(event,'camera')">
+                                <i data-lucide="camera" style="display:inline-block"></i>
+                                <span>拍照上传</span>
+                            </label>
+                            <label for="albumInput" class="method-btn" onclick="beforeSelectMethod(event,'album')">
+                                <i data-lucide="images" style="display:inline-block"></i>
+                                <span>从相册选择</span>
+                            </label>
+                            <div class="method-btn" onclick="selectMethod('manual', event)">
+                                <i data-lucide="keyboard" style="display:inline-block"></i>
+                                <span>手动输入</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: 图片上传/AI识别 -->
+                    <div id="step2" style="display:none;">
+                        <!-- 上传区域 -->
+                        <div id="uploadArea">
+                            <label for="albumInput" class="upload-zone" id="uploadZone">
+                                <i data-lucide="cloud-upload" style="display:inline-block"></i>
+                                <p>点击此处上传出院病历或手术记录</p>
+                                <div class="hint">支持 JPG/PNG，最大 10MB</div>
+                            </label>
+                        </div>
+
+                        <!-- 图片预览 + 操作 -->
+                        <div id="imagePreview" style="display:none;">
+                            <img id="previewImg" class="preview-img" src="" alt="预览">
+                            <div style="display:flex;gap:8px;">
+                                <button class="btn btn-outline" style="flex:1;" onclick="reUpload()"><i data-lucide="rotate-cw" style="display:inline-block"></i> 重新选择</button>
+                                <button class="btn btn-purple" style="flex:1;" onclick="startOCR()"><i data-lucide="bot" style="display:inline-block"></i> AI 识别</button>
+                            </div>
+                        </div>
+
+                        <!-- 上传中状态（图片读取+提交到服务器） -->
+                        <div id="uploadingStatus" style="display:none;">
+                            <div class="status-uploading">
+                                <div class="spinner-lg"></div>
+                                <div class="st-title">正在上传图片...</div>
+                                <div class="st-desc">请稍候，正在将图片发送至服务器</div>
+                            </div>
+                        </div>
+
+                        <!-- AI 识别处理状态 -->
+                        <div id="ocrProcessing" style="display:none;">
+                            <div class="status-uploading">
+                                <div class="spinner-lg"></div>
+                                <div class="st-title">AI 正在识别手术病历...</div>
+                                <div class="st-desc">MiniMax 多模态模型分析中，约需 10-30 秒</div>
+                            </div>
+                        </div>
+
+                        <!-- 错误状态 -->
+                        <div id="ocrErrorArea" style="display:none;"></div>
+
+                        <!-- OCR 识别结果 -->
+                        <div id="ocrResult" style="display:none;">
+                            <div class="info-banner info">
+                                <strong><i data-lucide="bot" style="display:inline-block"></i> AI 识别完成</strong>
+                                <div class="confidence-bar" style="margin-top:6px;">
+                                    <div class="confidence-fill" id="confidenceFill" style="width:0%"></div>
+                                </div>
+                                <span id="confidenceText" style="font-size:12px;color:#888;">置信度：--</span>
+                            </div>
+                            <div class="ocr-result-preview" id="ocrPreview"></div>
+                            <p style="font-size:12px;color:#999;margin-bottom:10px;"><i data-lucide="info" style="display:inline-block"></i> 请核对以上信息，可在下一步中修改或补充。</p>
+                            <button class="btn btn-primary" onclick="goToStep3()"><i data-lucide="check" style="display:inline-block"></i> 确认并填写</button>
+                        </div>
+
+                        <button class="btn btn-outline" style="margin-top:8px;" onclick="goBackToStep1()"><i data-lucide="arrow-left" style="display:inline-block"></i> 返回选择方式</button>
+                    </div>
+
+                    <!-- Step 2b: 手动输入（直接跳过，自动进入 step3） -->
+                    <div id="step2b" style="display:none;">
+                        <div class="info-banner info">
+                            <i data-lucide="keyboard" style="display:inline-block"></i> 请手动填写手术信息
+                        </div>
+                        <button class="btn btn-primary" onclick="goToStep3()"><i data-lucide="arrow-right" style="display:inline-block"></i> 开始填写</button>
+                        <button class="btn btn-outline" style="margin-top:8px;" onclick="goBackToStep1()"><i data-lucide="arrow-left" style="display:inline-block"></i> 返回选择方式</button>
+                    </div>
+
+                    <!-- Step 3: 确认/编辑并提交 -->
+                    <div id="step3" style="display:none;">
+                        <!-- 患者信息（只读，从数据库获取） -->
+                        <div class="patient-info-readonly" id="patientInfoReadonly">
+                            <div><div class="ro-label">患者姓名</div><div class="ro-value" id="roName">--</div></div>
+                            <div><div class="ro-label">年龄</div><div class="ro-value" id="roAge">--</div></div>
+                            <div><div class="ro-label">手机号</div><div class="ro-value" id="roPhone">--</div></div>
+                            <div><div class="ro-label">血友病类型</div><div class="ro-value" id="roHemoType">--</div></div>
+                        </div>
+
+                        <!-- 监测说明（根据手术日期动态更新） -->
+                        <div id="monitorInfoBar" class="monitor-trigger-bar">
+                            <i data-lucide="heart-pulse" style="display:inline-block"></i>
+                            <div>
+                                <div class="mt-title">手术后14日高风险监测</div>
+                                <div class="mt-desc">提交后系统将根据手术日期自动判断：近期手术将启用14天高风险监测；既往手术史仅做存档记录。</div>
+                            </div>
+                        </div>
+
+                        <div class="info-banner info">
+                            <i data-lucide="clipboard-check" style="display:inline-block"></i> 请确认并完善手术信息（标记 * 为必填项）
+                        </div>
+
+                        <div class="form-group">
+                            <label>手术日期 *</label>
+                            <input type="datetime-local" id="surgeryDate">
+                        </div>
+                        <div class="form-group">
+                            <label>手术名称 *</label>
+                            <input type="text" id="surgeryName" placeholder="如：左膝关节置换术">
+                        </div>
+                        <div class="form-group">
+                            <label>手术医院 *</label>
+                            <input type="text" id="hospitalName" placeholder="请输入医院全称">
+                        </div>
+                        <div class="form-group">
+                            <label>主刀医生</label>
+                            <input type="text" id="surgeonName" placeholder="请输入主刀医生姓名">
+                        </div>
+
+                        <div class="toggle-advanced" onclick="toggleAdvanced(event)">
+                            <i data-lucide="chevron-down" style="display:inline-block"></i> 展开更多手术详情（选填）
+                        </div>
+                        <div class="advanced-fields" id="advancedFields">
+                            <div class="form-group">
+                                <label>术前诊断</label>
+                                <input type="text" id="diagnosis" placeholder="如：血友病A型 左膝关节炎">
+                            </div>
+                            <div class="form-group">
+                                <label>麻醉方式</label>
+                                <input type="text" id="anesthesiaMethod" placeholder="如：全身麻醉">
+                            </div>
+                            <div class="form-group">
+                                <label>因子类型</label>
+                                <select id="factorType">
+                                    <option value="">无</option>
+                                    <option value="FVIII">FVIII（八因子）</option>
+                                    <option value="FIX">FIX（九因子）</option>
+                                    <option value="其他">其他</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>因子使用剂量</label>
+                                <input type="text" id="factorDosage" placeholder="如：3000IU">
+                            </div>
+                            <div class="form-group">
+                                <label>因子替代方案</label>
+                                <textarea id="factorReplacement" rows="2" placeholder="描述替代治疗方案"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>术中所见</label>
+                                <textarea id="surgeryFindings" rows="2" placeholder="手术过程中的发现"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>术后康复计划</label>
+                                <textarea id="postOpPlan" rows="2" placeholder="康复治疗方案"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>术后感觉</label>
+                            <textarea id="postOpFeeling" rows="2" placeholder="描述术后当前感受（可选）"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>疼痛评级</label>
+                            <select id="painLevel">
+                                <option value="低">低 - 轻微不适</option>
+                                <option value="中" selected>中 - 明显疼痛</option>
+                                <option value="高">高 - 剧烈疼痛</option>
+                            </select>
+                        </div>
+
+                        <button class="btn btn-primary" onclick="submitSurgery()" id="submitBtn">
+                            <i data-lucide="save" style="display:inline-block"></i> 提交手术登记
+                        </button>
+                        <button class="btn btn-outline" style="margin-top:8px;" onclick="goBackToStep2()"><i data-lucide="arrow-left" style="display:inline-block"></i> 返回上一步</button>
+                    </div>
+                </div>
+                </div>
+            </div>
+
+            <!-- 手术史面板 -->
+            <div class="tab-panel" id="panel-history">
+                <div class="panel-stack">
+                <div class="panel-heading">
+                    <div>
+                        <span class="section-eyebrow">历史记录</span>
+                        <h2>手术史</h2>
+                        <p>查看已登记手术、风险状态和报告。</p>
+                    </div>
+                </div>
+                <div id="surgeryHistoryList">
+                    <div class="empty-state">
+                        <i data-lucide="history" style="display:inline-block"></i>
+                        <p>暂无手术记录</p>
+                    </div>
+                </div>
+                </div>
+            </div>
+
+            <!-- 不良事件面板 -->
+            <div class="tab-panel" id="panel-adverse">
+                <div class="panel-stack">
+                <div class="panel-heading">
+                    <div>
+                        <span class="section-eyebrow">风险上报</span>
+                        <h2>不良事件</h2>
+                        <p>术后出现异常时，直接提交给医生端处理。</p>
+                    </div>
+                </div>
+                <div class="info-banner danger">
+                    <strong><i data-lucide="alert-circle" style="display:inline-block"></i> 紧急提醒</strong><br>
+                    如您在术后监测期内出现<strong>出血、疼痛加重、发热</strong>等症状，请立即上报，医生将收到紧急通知并尽快介入。
+                </div>
+                <div class="monitor-card">
+                    <h4><i data-lucide="zap" style="display:inline-block"></i> 上报不良事件</h4>
+                    <div class="form-group">
+                        <label>关联手术</label>
+                        <select id="adverseSurgerySelect">
+                            <option value="">请选择关联的手术记录</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>严重程度</label>
+                        <select id="adverseSeverity">
+                            <option value="medium">一般 - 需关注</option>
+                            <option value="high" selected>严重 - 需尽快处理</option>
+                            <option value="critical">紧急 - 需立即介入</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>事件描述</label>
+                        <textarea id="adverseContent" rows="3" placeholder="请详细描述症状，如：出血部位、疼痛程度、是否发热等"></textarea>
+                    </div>
+                    <button class="btn btn-danger" onclick="submitAdverseEvent()">
+                        <i data-lucide="send" style="display:inline-block"></i> 提交不良事件报告
+                    </button>
+                </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== 嵌入模式检测 ==========
+        var isEmbed = window.location.search.indexOf('embed=1') > -1;
+        if (isEmbed) {
+            var _navEl = document.querySelector('.module-nav');
+            if (_navEl) _navEl.style.display = 'none';
+
+            // 嵌入模式：html/body 锁定，mobile-container 负责滚动
+            var _mc = document.querySelector('.mobile-container');
+            if (_mc) {
+                _mc.style.minHeight = '100%';
+                _mc.style.height = '100%';
+                _mc.style.paddingBottom = '0';
+                _mc.style.overflowY = 'auto';
+                _mc.style.webkitOverflowScrolling = 'touch';
+            }
+            var _fixStyle = document.createElement('style');
+            _fixStyle.textContent = 'html,body{height:100%!important;overflow:hidden!important;padding-bottom:0!important;}';
+            document.head.appendChild(_fixStyle);
+        }
+
+        let currentUser = null;
+        let ocrData = null; // OCR 识别结果
+        let currentMethod = null; // 当前选择的方式
+        let uploadedBase64 = null; // 上传的图片 base64
+        let surgeryRecordMap = new Map(); // 记录缓存，避免内联 JSON 参数导致事件失效
+        let lastSurgeryActionStamp = '';
+        let lastSurgeryActionAt = 0;
+        let surgeryListRefreshSeed = Date.now();
+        let surgeryEditorState = { open: false, caseId: '', saving: false };
+        const SURGERY_MONITOR_BUILD = '20260406_9';
+
+        (function ensureLatestBuild() {
+            try {
+                const url = new URL(window.location.href);
+                if (url.searchParams.get('v') === SURGERY_MONITOR_BUILD) return;
+                url.searchParams.set('v', SURGERY_MONITOR_BUILD);
+                window.location.replace(url.toString());
+            } catch (e) {}
+        })();
+
+        const API_BASE_URL = (() => {
+            const p = window.location.pathname;
+            return p.includes('/injection-activity/') ? '../api' : '/api';
+        })();
+
+        function bumpSurgeryListRefreshSeed() {
+            surgeryListRefreshSeed = Date.now();
+        }
+
+        function invalidateSurgeryRecordCache() {
+            surgeryRecordMap.clear();
+            lastSurgeryActionStamp = '';
+            lastSurgeryActionAt = 0;
+            bumpSurgeryListRefreshSeed();
+        }
+
+        function buildSurgeryListUrl(showAll, forceFresh) {
+            const patientId = getCurrentPatientId();
+            if (!patientId) return '';
+            const query = [
+                'action=get_patient_surgery',
+                `patient_id=${encodeURIComponent(patientId)}`
+            ];
+            if (showAll) query.push('show_all=1');
+            if (forceFresh) query.push(`_t=${Date.now()}_${surgeryListRefreshSeed}`);
+            return `${API_BASE_URL}/risk_monitoring.php?${query.join('&')}`;
+        }
+
+        async function fetchSurgeryList(showAll, forceFresh) {
+            const url = buildSurgeryListUrl(showAll, forceFresh);
+            if (!url) return [];
+            const res = await fetch(url, {
+                cache: 'no-store',
+                headers: {
+                    'Cache-Control': 'no-cache, no-store, max-age=0',
+                    'Pragma': 'no-cache'
+                }
+            });
+            const result = await res.json();
+            if (!result || !result.success || !Array.isArray(result.data)) return [];
+            return result.data;
+        }
+
+        async function refreshSurgeryPanels(forceFresh) {
+            await Promise.all([
+                loadCurrentMonitoring({ forceFresh: !!forceFresh }),
+                loadSurgeryHistory({ forceFresh: !!forceFresh }),
+                loadSurgeryOptions({ forceFresh: !!forceFresh })
+            ]);
+        }
+
+        function getCurrentPatientId() {
+            if (!currentUser) return '';
+            const id = currentUser.id || currentUser.patient_id || currentUser.patientId || '';
+            return String(id || '').trim();
+        }
+
+        function resolveCaseId(item) {
+            if (!item || typeof item !== 'object') return '';
+            const candidates = [
+                item.__action_case_id,
+                item.id,
+                item.surgery_case_id,
+                item.surgery_monitoring_id,
+                item.case_id,
+                item.surgery_id,
+                item.monitoring_id,
+                item.monitoring_case_id
+            ];
+            for (const c of candidates) {
+                if (c !== undefined && c !== null && String(c).trim() !== '') {
+                    return String(c).trim();
+                }
+            }
+            return '';
+        }
+
+        function isLikelyRealCaseId(value) {
+            return /^[1-9]\d*$/.test(String(value || '').trim());
+        }
+
+        function resolveBackendCaseId(item) {
+            if (!item || typeof item !== 'object') return '';
+            const candidates = [
+                item.id,
+                item.surgery_case_id,
+                item.surgery_monitoring_id,
+                item.case_id,
+                item.surgery_id,
+                item.monitoring_id,
+                item.monitoring_case_id
+            ];
+            for (let i = 0; i < candidates.length; i++) {
+                const raw = String(candidates[i] == null ? '' : candidates[i]).trim();
+                if (isLikelyRealCaseId(raw)) return raw;
+            }
+            return '';
+        }
+
+        function cacheSurgeryRecords(items) {
+            if (!Array.isArray(items)) return;
+            items.forEach(item => {
+                if (!item) return;
+                const key = resolveCaseId(item);
+                if (key) {
+                    surgeryRecordMap.set(key, item);
+                }
+            });
+        }
+
+        function registerSurgeryRecord(item, actionKey) {
+            if (!item) return;
+            const key = actionKey ? String(actionKey).trim() : '';
+            if (key && typeof item === 'object') item.__action_case_id = key;
+            if (key) surgeryRecordMap.set(key, item);
+            const caseId = resolveCaseId(item);
+            if (caseId) surgeryRecordMap.set(caseId, item);
+        }
+
+        function getSurgeryRecordById(caseId) {
+            return surgeryRecordMap.get(String(caseId)) || null;
+        }
+
+        function findSurgeryRecordInRows(rows, caseId) {
+            if (!Array.isArray(rows)) return null;
+            const key = String(caseId || '').trim();
+            if (!key) return null;
+            for (let i = 0; i < rows.length; i++) {
+                const row = rows[i];
+                if (!row) continue;
+                const candidates = [
+                    resolveCaseId(row),
+                    resolveBackendCaseId(row),
+                    String(row.id == null ? '' : row.id).trim(),
+                    String(row.surgery_case_id == null ? '' : row.surgery_case_id).trim()
+                ];
+                if (candidates.includes(key)) return row;
+            }
+            return null;
+        }
+
+        async function requestSurgeryRecords(showAll, forceFresh) {
+            const rows = await fetchSurgeryList(showAll, forceFresh);
+            cacheSurgeryRecords(rows);
+            return rows;
+        }
+
+        async function resolveSurgeryItemForAction(caseId, forceFresh = false) {
+            const key = String(caseId || '').trim();
+            if (key && !forceFresh) {
+                const cached = getSurgeryRecordById(key);
+                if (cached && resolveBackendCaseId(cached)) return cached;
+            }
+            const rows = await requestSurgeryRecords(true, true);
+            if (key) {
+                const refreshed = getSurgeryRecordById(key);
+                if (refreshed && resolveBackendCaseId(refreshed)) return refreshed;
+                const matched = findSurgeryRecordInRows(rows, key);
+                if (matched && resolveBackendCaseId(matched)) return matched;
+            }
+            if (rows.length === 1) return rows[0];
+            for (let i = 0; i < rows.length; i++) {
+                if (resolveBackendCaseId(rows[i])) return rows[i];
+            }
+            return null;
+        }
+
+        function handleSurgeryAction(action, token, evt) {
+            if (evt) {
+                if (evt.preventDefault) evt.preventDefault();
+                if (evt.stopPropagation) evt.stopPropagation();
+            }
+            const now = Date.now();
+            const stamp = String(action || '') + '|' + String(token || '');
+            if (stamp === lastSurgeryActionStamp && now - lastSurgeryActionAt < 350) {
+                return false;
+            }
+            lastSurgeryActionStamp = stamp;
+            lastSurgeryActionAt = now;
+
+            let caseId = '';
+            try {
+                caseId = decodeURIComponent(token || '');
+            } catch (e) {
+                caseId = String(token || '');
+            }
+            caseId = String(caseId || '').trim();
+            if (!caseId) return false;
+
+            try {
+                if (action === 'view') {
+                    viewSurgeryRecordById(caseId).catch(e => alert('查看失败：' + (e && e.message ? e.message : '请稍后重试')));
+                } else if (action === 'edit') {
+                    openSurgeryEditorById(caseId).catch(e => alert('进入编辑失败：' + (e && e.message ? e.message : '请稍后重试')));
+                } else if (action === 'delete') {
+                    deleteSurgeryRecordById(caseId).catch(e => alert('删除失败：' + (e && e.message ? e.message : '请稍后重试')));
+                }
+            } catch (e) {
+                alert('操作失败：' + (e && e.message ? e.message : '请稍后重试'));
+            }
+            return false;
+        }
+
+        function bindSurgeryActionButtons(scopeEl) {
+            if (!scopeEl || !scopeEl.querySelectorAll) return;
+            const btns = scopeEl.querySelectorAll('[data-surgery-action][data-case-id]');
+            btns.forEach(btn => {
+                if (btn.__surgeryBound) return;
+                btn.__surgeryBound = true;
+                ['click', 'touchend', 'pointerup'].forEach(evtName => {
+                    btn.addEventListener(evtName, function(evt) {
+                        handleSurgeryAction(
+                            btn.getAttribute('data-surgery-action'),
+                            btn.getAttribute('data-case-id'),
+                            evt
+                        );
+                    }, { capture: true, passive: false });
+                });
+            });
+        }
+
+        function bindSurgeryListActionHandlers() {
+            if (window.__surgeryListActionBound) return;
+            window.__surgeryListActionBound = true;
+            const delegated = function(evt) {
+                let actionBtn = evt.target;
+                while (actionBtn && actionBtn !== document && actionBtn !== document.body) {
+                    if (actionBtn.getAttribute && actionBtn.getAttribute('data-surgery-action')) break;
+                    actionBtn = actionBtn.parentNode;
+                }
+                if (!actionBtn || !actionBtn.getAttribute || !actionBtn.getAttribute('data-surgery-action')) return;
+                const action = actionBtn.getAttribute('data-surgery-action');
+                const token = actionBtn.getAttribute('data-case-id') || '';
+                handleSurgeryAction(action, token, evt);
+            };
+            document.addEventListener('click', delegated, true);
+            document.addEventListener('touchend', delegated, true);
+            document.addEventListener('pointerup', delegated, true);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            bindSurgeryListActionHandlers();
+            const saved = localStorage.getItem('currentUser');
+            if (saved && window.PatientAuth && window.PatientAuth.hasUsableSession()) {
+                try {
+                    currentUser = JSON.parse(saved) || {};
+                } catch (e) {
+                    currentUser = null;
+                }
+                const patientId = getCurrentPatientId();
+                if (!patientId) {
+                    if (window.PatientAuth) window.PatientAuth.clearSession();
+                    else ['currentUser', 'loginType', 'loginTime', 'sessionExpire', 'authToken'].forEach(function(key) { localStorage.removeItem(key); });
+                    if (isEmbed) { parent.postMessage({ type: 'logout' }, '*'); return; }
+                    window.location.href = '../patient-messages/patient_login.html?redirect=' + encodeURIComponent(window.location.href);
+                    return;
+                }
+                currentUser.id = patientId;
+                init();
+            } else {
+                if (window.PatientAuth) window.PatientAuth.clearSession();
+                if (isEmbed) { parent.postMessage({ type: 'logout' }, '*'); return; }
+                window.location.href = '../patient-messages/patient_login.html?redirect=' + encodeURIComponent(window.location.href);
+            }
+
+            // 监听父页面切换 tab 时的刷新通知
+            window.addEventListener('message', function(e) {
+                if (e.data && e.data.type === 'refreshData') {
+                    if (currentUser) {
+                        loadSurgeryHistory({ forceFresh: true });
+                    }
+                }
+            });
+
+            if (!isEmbed && window.AppDataSync) {
+                window.AppDataSync.subscribe(['surgery', 'risk'], function() {
+                    if (currentUser) loadSurgeryHistory({ forceFresh: true });
+                });
+            }
+        });
+
+        async function init() {
+            try {
+                // 从数据库获取完整患者信息（姓名、手机号、年龄、血友病类型）
+                await loadPatientInfo();
+                invalidateSurgeryRecordCache();
+                await refreshSurgeryPanels(true);
+            } catch (e) {
+                console.warn('初始化出错:', e.message);
+            }
+        }
+
+        // 从数据库加载完整患者信息并填充到页面
+        async function loadPatientInfo() {
+            try {
+                const patientId = getCurrentPatientId();
+                const res = await fetch(`${API_BASE_URL}/get_patient_info.php?patient_id=${patientId}`);
+                const result = await res.json();
+                if (result.success && result.data) {
+                    const d = result.data;
+                    // 更新 currentUser 缓存
+                    currentUser.phone = d.phone || currentUser.phone;
+                    currentUser.age = d.age || currentUser.age;
+                    currentUser.hemophilia_type = d.hemophilia_type || currentUser.hemophilia_type;
+
+                    const hemoText = d.hemophilia_type ? ('血友病' + d.hemophilia_type + '型') : '--';
+
+                    // 填充概览面板患者卡片
+                    document.getElementById('piName').textContent = d.name || '--';
+                    document.getElementById('piAge').textContent = d.age ? (d.age + ' 岁') : '--';
+                    document.getElementById('piPhone').textContent = d.phone ? (d.phone.substring(0, 3) + '****' + d.phone.substring(7)) : '--';
+                    document.getElementById('piHemoType').textContent = hemoText;
+
+                    // 填充 Step3 只读区域
+                    document.getElementById('roName').textContent = d.name || '--';
+                    document.getElementById('roAge').textContent = d.age ? (d.age + ' 岁') : '--';
+                    document.getElementById('roPhone').textContent = d.phone ? (d.phone.substring(0, 3) + '****' + d.phone.substring(7)) : '--';
+                    document.getElementById('roHemoType').textContent = hemoText;
+                }
+            } catch (e) {
+                // 患者信息加载失败不阻塞其他功能
+                console.warn('加载患者信息失败:', e);
+            }
+        }
+
+        // ==================== 步骤流程控制 ====================
+
+        function updateStepUI(step) {
+            for (let i = 1; i <= 3; i++) {
+                const num = document.getElementById('stepNum' + i);
+                num.classList.remove('current', 'done');
+                if (i < step) num.classList.add('done');
+                if (i === step) num.classList.add('current');
+            }
+            document.getElementById('step1').style.display = step === 1 ? 'block' : 'none';
+            document.getElementById('step2').style.display = step === 2 && currentMethod !== 'manual' ? 'block' : 'none';
+            document.getElementById('step2b').style.display = step === 2 && currentMethod === 'manual' ? 'block' : 'none';
+            document.getElementById('step3').style.display = step === 3 ? 'block' : 'none';
+        }
+
+        function beforeSelectMethod(evt, method) {
+            // label for 会自动触发对应 file input 的系统文件选择器
+            // 这里只做状态准备，不阻止默认行为
+            clearEditMode();
+            currentMethod = method;
+            ocrData = null;
+            uploadedBase64 = null;
+            document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('active'));
+            if (evt && evt.currentTarget) evt.currentTarget.classList.add('active');
+        }
+
+        function handleMethodFileSelect(method, evt) {
+            const file = evt.target.files[0];
+            if (!file) return;
+            if (file.size > 10 * 1024 * 1024) {
+                alert('图片大小不能超过 10MB');
+                evt.target.value = '';
+                return;
+            }
+            clearEditMode();
+            currentMethod = method;
+            // 切换到步骤2
+            updateStepUI(2);
+            hideAllStep2States();
+            showUploadingStatus();
+            // 读取图片
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                uploadedBase64 = ev.target.result;
+                document.getElementById('previewImg').src = uploadedBase64;
+                // 短暂显示上传中后切换到预览
+                setTimeout(() => { showImagePreview(); }, 400);
+            };
+            reader.onerror = function() {
+                showErrorState('图片读取失败，请重试', true);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function selectMethod(method, evt) {
+            clearEditMode();
+            currentMethod = method;
+            document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('active'));
+            if (evt && evt.currentTarget) evt.currentTarget.classList.add('active');
+            ocrData = null;
+            uploadedBase64 = null;
+            if (method === 'manual') {
+                updateStepUI(3);
+                return;
+            }
+            updateStepUI(2);
+        }
+
+        function goBackToStep1() {
+            clearEditMode();
+            updateStepUI(1);
+            ocrData = null;
+            uploadedBase64 = null;
+            resetUploadArea();
+        }
+
+        function goBackToStep2() {
+            updateStepUI(2);
+        }
+
+        /** 将 OCR 识别数据直接填入表单（独立函数，不依赖全局状态） */
+        function fillFormFromOCR(data) {
+            if (!data || !data.surgery) {
+                console.log('[OCR] fillFormFromOCR: 无有效数据');
+                return;
+            }
+            const s = data.surgery;
+            console.log('[OCR] fillFormFromOCR 开始填充:', JSON.stringify(s).substring(0, 200));
+
+            try {
+                if (s.surgery_date) {
+                    document.getElementById('surgeryDate').value = s.surgery_date.replace(' ', 'T').substring(0, 16);
+                }
+                document.getElementById('surgeryName').value = s.surgery_name || '';
+                document.getElementById('hospitalName').value = s.hospital_name || '';
+                document.getElementById('surgeonName').value = s.surgeon_name || '';
+                document.getElementById('diagnosis').value = s.diagnosis || '';
+                document.getElementById('anesthesiaMethod').value = s.anesthesia_method || '';
+                document.getElementById('factorType').value = s.factor_type || '';
+                document.getElementById('factorDosage').value = s.factor_dosage || '';
+                document.getElementById('factorReplacement').value = s.factor_replacement || '';
+                document.getElementById('surgeryFindings').value = s.surgery_findings || '';
+                document.getElementById('postOpPlan').value = s.post_op_plan || '';
+                document.getElementById('painLevel').value = s.pain_level || '中';
+                document.getElementById('postOpFeeling').value = s.post_op_feeling || '';
+                // 如果有高级字段数据，自动展开
+                if (s.diagnosis || s.anesthesia_method || s.factor_type || s.factor_dosage || s.factor_replacement) {
+                    document.getElementById('advancedFields').classList.add('show');
+                }
+                console.log('[OCR] fillFormFromOCR 完成: hospitalName=' + (document.getElementById('hospitalName').value || '(空)') + ', surgeryName=' + (document.getElementById('surgeryName').value || '(空)'));
+            } catch (err) {
+                console.error('[OCR] fillFormFromOCR 异常:', err);
+            }
+        }
+
+        function goToStep3() {
+            updateStepUI(3);
+            // 如果有 OCR 数据，填充表单
+            if (ocrData && ocrData.surgery) {
+                fillFormFromOCR(ocrData);
+            }
+        }
+
+        function toggleAdvanced(evt) {
+            const el = document.getElementById('advancedFields');
+            el.classList.toggle('show');
+            if (!evt || !evt.currentTarget) return;
+            const icon = evt.currentTarget.querySelector('i');
+            if (el.classList.contains('show')) {
+                icon.setAttribute('data-lucide', 'chevron-up');
+                evt.currentTarget.innerHTML = '<i data-lucide="chevron-up" style="display:inline-block"></i> 收起更多手术详情';
+            } else {
+                evt.currentTarget.innerHTML = '<i data-lucide="chevron-down" style="display:inline-block"></i> 展开更多手术详情（选填）';
+            }
+        }
+
+        // ==================== 图片上传 ====================
+
+        function hideAllStep2States() {
+            document.getElementById('uploadArea').style.display = 'none';
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('uploadingStatus').style.display = 'none';
+            document.getElementById('ocrProcessing').style.display = 'none';
+            document.getElementById('ocrErrorArea').style.display = 'none';
+            document.getElementById('ocrResult').style.display = 'none';
+        }
+
+        function resetUploadArea() {
+            hideAllStep2States();
+            document.getElementById('uploadArea').style.display = 'block';
+        }
+
+        function showImagePreview() {
+            hideAllStep2States();
+            document.getElementById('imagePreview').style.display = 'block';
+        }
+
+        function showUploadingStatus() {
+            hideAllStep2States();
+            document.getElementById('uploadingStatus').style.display = 'block';
+        }
+
+        function showOCRProcessing() {
+            hideAllStep2States();
+            document.getElementById('ocrProcessing').style.display = 'block';
+        }
+
+        function showErrorState(message, canRetry) {
+            hideAllStep2States();
+            const errArea = document.getElementById('ocrErrorArea');
+            errArea.style.display = 'block';
+            errArea.innerHTML = `
+                <div class="status-error">
+                    <div class="err-icon"><i data-lucide="alert-circle" style="display:inline-block"></i></div>
+                    <div class="err-msg">${escapeHtml(message)}</div>
+                    ${canRetry ? '<button class="retry-btn" onclick="retryOCR()"><i data-lucide="rotate-cw" style="display:inline-block"></i> 重试</button>' : ''}
+                </div>
+            `;
+        }
+
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 10 * 1024 * 1024) {
+                alert('图片大小不能超过 10MB');
+                e.target.value = '';
+                return;
+            }
+            currentMethod = 'album';
+            hideAllStep2States();
+            showUploadingStatus();
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                uploadedBase64 = ev.target.result;
+                document.getElementById('previewImg').src = uploadedBase64;
+                setTimeout(() => { showImagePreview(); }, 400);
+            };
+            reader.onerror = function() { showErrorState('图片读取失败，请重试', true); };
+            reader.readAsDataURL(file);
+        }
+
+        function reUpload() {
+            uploadedBase64 = null;
+            ocrData = null;
+            hideAllStep2States();
+            document.getElementById('uploadArea').style.display = 'block';
+            // 重新触发对应文件输入
+            const inputId = currentMethod === 'camera' ? 'cameraInput' : 'albumInput';
+            document.getElementById(inputId).value = '';
+            document.getElementById(inputId).click();
+        }
+
+        // ==================== OCR 识别 ====================
+
+        async function startOCR() {
+            if (!uploadedBase64) {
+                showErrorState('请先选择图片', true);
+                return;
+            }
+
+            showOCRProcessing();
+
+            try {
+                // 将 base64 转为 blob 再提交
+                const byteString = atob(uploadedBase64.split(',')[1]);
+                const mimeString = uploadedBase64.split(',')[0].split(':')[1].split(';')[0];
+                const ab = new ArrayBuffer(byteString.length);
+                const ia = new Uint8Array(ab);
+                for (let i = 0; i < byteString.length; i++) {
+                    ia[i] = byteString.charCodeAt(i);
+                }
+                const blob = new Blob([ab], { type: mimeString });
+
+                const formData = new FormData();
+                formData.append('image', blob, 'surgery_record.jpg');
+                formData.append('patient_id', getCurrentPatientId());
+
+                const res = await fetch(`${API_BASE_URL}/ocr_surgery.php`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await res.json();
+
+                if (!result.success) {
+                    // 后端返回 can_retry 标志，控制是否显示重试按钮
+                    const canRetry = result.data && result.data.can_retry;
+                    showErrorState('识别失败：' + (result.message || '未知错误'), canRetry !== false);
+                    return;
+                }
+
+                ocrData = result.data;
+
+                if (!ocrData.surgery) {
+                    // 识别到内容但未提取出结构化信息，提示用户并返回主页
+                    alert('AI 未能完整提取结构化信息，请尝试重新上传更清晰的图片，或选择"手动输入"方式填写。');
+                    // 重置状态，返回手术监测主页（Step 1）
+                    ocrData = null;
+                    uploadedBase64 = null;
+                    resetUploadArea();
+                    updateStepUI(1);
+                    return;
+                }
+
+                // 渲染识别结果预览
+                hideAllStep2States();
+                document.getElementById('ocrResult').style.display = 'block';
+
+                const confidence = ocrData.confidence || 0;
+                const fill = document.getElementById('confidenceFill');
+                fill.style.width = confidence + '%';
+                fill.className = 'confidence-fill ' + (confidence >= 70 ? 'confidence-high' : confidence >= 40 ? 'confidence-mid' : 'confidence-low');
+                document.getElementById('confidenceText').textContent = '置信度：' + confidence + '%';
+
+                const fields = [
+                    ['手术日期', ocrData.surgery.surgery_date],
+                    ['手术名称', ocrData.surgery.surgery_name],
+                    ['手术医院', ocrData.surgery.hospital_name],
+                    ['主刀医生', ocrData.surgery.surgeon_name],
+                    ['术前诊断', ocrData.surgery.diagnosis],
+                    ['麻醉方式', ocrData.surgery.anesthesia_method],
+                    ['因子类型', ocrData.surgery.factor_type],
+                    ['因子剂量', ocrData.surgery.factor_dosage],
+                    ['疼痛等级', ocrData.surgery.pain_level],
+                ];
+
+                let html = '';
+                fields.forEach(([label, value]) => {
+                    const isEmpty = !value;
+                    html += `<div class="field-row">
+                        <span class="field-label">${label}</span>
+                        <span class="field-value ${isEmpty ? 'empty' : ''}">${isEmpty ? '未识别' : escapeHtml(value)}</span>
+                    </div>`;
+                });
+
+                if (ocrData.ocr_raw_text) {
+                    html += `<div class="ocr-raw-section">
+                        <div class="raw-title"><i data-lucide="file-text" style="display:inline-block"></i> 出院记录 / 手术内容（AI 原始识别）</div>
+                        <div class="raw-content">${escapeHtml(ocrData.ocr_raw_text)}</div>
+                    </div>`;
+                }
+                document.getElementById('ocrPreview').innerHTML = html;
+
+                // 直接在此处填充表单（不依赖全局 ocrData 在 goToStep3 中是否还存在）
+                fillFormFromOCR(ocrData);
+
+                // 直接切换到第3步
+                updateStepUI(3);
+
+            } catch (e) {
+                showErrorState('请求失败：' + e.message, true);
+            }
+        }
+
+        /** 重试 OCR（保留当前图片） */
+        function retryOCR() {
+            startOCR();
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ==================== 提交手术登记 / 修改手术记录 ====================
+
+        function setSubmitButtonIdle() {
+            const submitBtn = document.getElementById('submitBtn');
+            if (!submitBtn) return;
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i data-lucide="save" style="display:inline-block"></i> 提交手术登记';
+        }
+
+        function setSubmitButtonLoading() {
+            const submitBtn = document.getElementById('submitBtn');
+            if (!submitBtn) return;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="lucide-spin"><i data-lucide="loader-2" style="display:inline-block"></i></span> 提交中...';
+        }
+
+        function clearEditMode() {
+            setSubmitButtonIdle();
+        }
+
+        function collectSurgeryFormData() {
+            const surgeryDate = document.getElementById('surgeryDate').value;
+            const hospital = document.getElementById('hospitalName').value.trim();
+            const surgeon = document.getElementById('surgeonName').value.trim();
+            const surgeryName = document.getElementById('surgeryName').value.trim();
+            const feeling = document.getElementById('postOpFeeling').value.trim();
+            const pain = document.getElementById('painLevel').value;
+            const diagnosis = document.getElementById('diagnosis').value.trim();
+            const anesthesiaMethod = document.getElementById('anesthesiaMethod').value.trim();
+            const factorType = document.getElementById('factorType').value;
+            const factorDosage = document.getElementById('factorDosage').value.trim();
+            const factorReplacement = document.getElementById('factorReplacement').value.trim();
+            const surgeryFindings = document.getElementById('surgeryFindings').value.trim();
+            const postOpPlan = document.getElementById('postOpPlan').value.trim();
+
+            if (!hospital || !surgeryName) {
+                return { ok: false, message: '请填写手术医院和手术名称（必填项）' };
+            }
+
+            const formData = {
+                surgery_date: surgeryDate ? surgeryDate.replace('T', ' ') : new Date().toISOString().slice(0, 19).replace('T', ' '),
+                hospital_name: hospital,
+                surgeon_name: surgeon,
+                surgery_name: surgeryName,
+                post_op_feeling: feeling,
+                pain_level: pain
+            };
+
+            if (diagnosis) formData.diagnosis = diagnosis;
+            if (anesthesiaMethod) formData.anesthesia_method = anesthesiaMethod;
+            if (factorType) formData.factor_type = factorType;
+            if (factorDosage) formData.factor_dosage = factorDosage;
+            if (factorReplacement) formData.factor_replacement = factorReplacement;
+            if (surgeryFindings) formData.surgery_findings = surgeryFindings;
+            if (postOpPlan) formData.post_op_plan = postOpPlan;
+
+            return { ok: true, formData };
+        }
+
+        async function submitCreateSurgery(formData) {
+            const payload = {
+                patient_id: getCurrentPatientId(),
+                ...formData,
+                source_type: ocrData ? 'ocr' : 'manual'
+            };
+            if (ocrData && ocrData.confidence !== undefined && ocrData.confidence !== null) {
+                payload.ai_confidence = ocrData.confidence;
+            }
+
+            const res = await fetch(`${API_BASE_URL}/risk_monitoring.php?action=create_surgery_case`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const result = await res.json();
+            if (!result.success) {
+                throw new Error((result.message || '未知错误') + ` (HTTP ${res.status})`);
+            }
+
+            const reportData = {
+                ...payload,
+                high_risk_until: result.data && result.data.high_risk_until ? result.data.high_risk_until : null,
+                is_high_risk: result.data && result.data.is_recent_surgery ? 1 : 0,
+                is_recent_surgery: !!(result.data && result.data.is_recent_surgery),
+                record_type: result.data && result.data.record_type ? result.data.record_type : 'recent'
+            };
+            showSurgeryReport(reportData);
+        }
+
+        async function submitSurgery() {
+            const collected = collectSurgeryFormData();
+            if (!collected.ok) {
+                alert(collected.message);
+                return;
+            }
+
+            setSubmitButtonLoading();
+            try {
+                await submitCreateSurgery(collected.formData);
+            } catch (e) {
+                alert('提交失败：' + (e && e.message ? e.message : '请稍后重试'));
+            } finally {
+                setSubmitButtonIdle();
+            }
+        }
+
+        // 显示手术病历报告弹窗（使用 div 直接渲染，兼容微信/miniprogram）
+        function showSurgeryReport(data) {
+            console.log('[DEBUG] showSurgeryReport 被调用');
+            
+            const patient = {
+                id: getCurrentPatientId(),
+                name: currentUser.name || '未知',
+                age: currentUser.age || '--',
+                hemophilia_type: currentUser.hemophilia_type || ''
+            };
+
+            const highRiskUntil = data.high_risk_until || null;
+            const isRecent = data.is_recent_surgery !== false;
+            const surgery = { ...data, high_risk_until: highRiskUntil, is_high_risk: isRecent ? 1 : 0 };
+            
+            // 直接生成渲染后的 HTML 内容（不使用 iframe）
+            const reportContent = generateReportContent(patient, surgery, data.source_type, data.ai_confidence, isRecent);
+
+            // 弹出全屏报告
+            const oldModal = document.getElementById('surgeryReportModal');
+            if (oldModal) oldModal.remove();
+            const modal = document.createElement('div');
+            modal.id = 'surgeryReportModal';
+            modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:#f5f7fa;z-index:9999;overflow-y:auto;';
+            modal.innerHTML = `
+                <div style="max-width:480px;margin:0 auto;background:#f5f7fa;min-height:100vh;">
+                    <div style="background:linear-gradient(135deg,#30302e,#42403b);color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;">
+                        <div style="font-size:1.1rem;font-weight:600;"><i data-lucide="file-text" style="display:inline-block"></i> 手术病历报告</div>
+                        <button onclick="closeReportAndRefresh()" style="background:none;border:none;color:#fff;font-size:1.2rem;cursor:pointer;"><i data-lucide="x" style="display:inline-block"></i></button>
+                    </div>
+                    <div id="reportContentArea" style="padding:0;background:#fff;margin:0;">
+                    </div>
+                    <div style="padding:16px;display:flex;gap:10px;background:#f5f7fa;">
+                        <button class="btn btn-primary" style="flex:1;" onclick="closeReportAndRefresh()"><i data-lucide="check" style="display:inline-block"></i> 确认完成</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            // 将报告内容直接写入 div
+            const contentArea = document.getElementById('reportContentArea');
+            if (contentArea) {
+                contentArea.innerHTML = reportContent;
+            }
+        }
+
+        // 生成报告内容（直接返回 HTML 字符串用于 innerHTML）
+        function generateReportContent(patient, surgery, sourceType, aiConfidence, isRecent) {
+            const now = new Date().toLocaleString('zh-CN');
+            const stype = sourceType || 'manual';
+            const conf = aiConfidence || 0;
+            if (isRecent === undefined) isRecent = true;
+
+            let extraSections = '';
+            if (surgery.diagnosis) {
+                extraSections += `<div class="sec"><div class="st">三、诊断信息</div><div class="fg"><div class="f full"><div class="lb">术前诊断</div><div class="vl">${esc(surgery.diagnosis)}</div></div></div></div>`;
+            }
+            if (surgery.anesthesia_method) {
+                extraSections += `<div class="sec"><div class="st">四、麻醉信息</div><div class="fg"><div class="f"><div class="lb">麻醉方式</div><div class="vl">${esc(surgery.anesthesia_method)}</div></div></div></div>`;
+            }
+            if (surgery.factor_type || surgery.factor_replacement) {
+                extraSections += `<div class="sec"><div class="st">五、因子替代治疗</div><div class="fg"><div class="f"><div class="lb">因子类型</div><div class="vl">${esc(surgery.factor_type||'--')}</div></div><div class="f"><div class="lb">使用剂量</div><div class="vl">${esc(surgery.factor_dosage||'--')}</div></div>${surgery.factor_replacement?`<div class="f full"><div class="lb">替代方案</div><div class="vl">${esc(surgery.factor_replacement)}</div></div>`:''}</div></div>`;
+            }
+            if (surgery.surgery_findings) {
+                extraSections += `<div class="sec"><div class="st">六、术中所见</div><div class="fg"><div class="f full"><div class="vl">${esc(surgery.surgery_findings).replace(/\n/g,'<br/>')}</div></div></div></div>`;
+            }
+            if (surgery.post_op_plan) {
+                extraSections += `<div class="sec"><div class="st">七、术后计划</div><div class="fg"><div class="f full"><div class="vl">${esc(surgery.post_op_plan).replace(/\n/g,'<br/>')}</div></div></div></div>`;
+            }
+
+            return `
+<style>
+.rpt-body{font-family:'Microsoft YaHei',sans-serif;padding:24px;color:#1a1a1a;line-height:1.8}
+.rpt-rh{text-align:center;border-bottom:3px double #333;padding-bottom:16px;margin-bottom:24px}
+.rpt-rh h1{font-size:20px;letter-spacing:6px;margin-bottom:4px}
+.rpt-pi{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f8f9fa;padding:12px;border-radius:6px;margin-bottom:20px;border-left:4px solid #ad5034}
+.rpt-item{font-size:13px}.rpt-lb{color:#888;font-size:11px}.rpt-vl{font-weight:600}
+.rpt-sec{margin-bottom:16px}.rpt-st{font-size:15px;font-weight:700;color:#ad5034;border-left:4px solid #ad5034;padding-left:8px;margin-bottom:10px}
+.rpt-fg{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px}
+.rpt-f{font-size:13px}.rpt-fl{color:#666;font-size:12px}.rpt-fv{font-weight:500;padding:2px 0;border-bottom:1px dotted #ccc;min-height:20px}
+.rpt-full{grid-column:1/-1}
+.rpt-badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;color:#fff;vertical-align:middle}
+.rpt-badge-ai{background:linear-gradient(135deg,#30302e,#42403b)}
+.rpt-badge-manual{background:#bbb;color:#555}
+.rpt-ft{margin-top:24px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#999;text-align:center}
+</style>
+<div class="rpt-body">
+<div class="rpt-rh"><h1>手术病历报告</h1><div>${stype==='ocr'?'<span class="rpt-badge rpt-badge-ai">AI 图像识别整理</span>'+(conf?' 置信度：'+conf+'%':''):'<span class="rpt-badge rpt-badge-manual">手动录入</span>'}</div></div>
+<div class="rpt-pi">
+<div class="rpt-item"><div class="rpt-lb">患者姓名</div><div class="rpt-vl">${esc(patient.name||'--')}</div></div>
+<div class="rpt-item"><div class="rpt-lb">年龄</div><div class="rpt-vl">${patient.age?patient.age+' 岁':'--'}</div></div>
+<div class="rpt-item"><div class="rpt-lb">血友病类型</div><div class="rpt-vl">${patient.hemophilia_type?'血友病'+patient.hemophilia_type+'型':'--'}</div></div>
+<div class="rpt-item"><div class="rpt-lb">${isRecent?'监测状态':'记录类型'}</div><div class="rpt-vl" style="${isRecent?'color:#c62828;font-weight:700':'color:#555;font-weight:600'};">${isRecent?'14日高风险监测中':'既往手术史存档'}</div></div>
+</div>
+<div class="rpt-sec"><div class="rpt-st">一、手术基本信息</div><div class="rpt-fg">
+<div class="rpt-f"><div class="rpt-fl">手术日期</div><div class="rpt-fv">${esc(surgery.surgery_date||'--')}</div></div>
+<div class="rpt-f"><div class="rpt-fl">手术名称</div><div class="rpt-fv">${esc(surgery.surgery_name||'--')}</div></div>
+<div class="rpt-f"><div class="rpt-fl">手术医院</div><div class="rpt-fv">${esc(surgery.hospital_name||'--')}</div></div>
+<div class="rpt-f"><div class="rpt-fl">主刀医生</div><div class="rpt-fv">${esc(surgery.surgeon_name||'--')}</div></div>
+</div></div>
+<div class="rpt-sec"><div class="rpt-st">${isRecent?'二、术后评估':'二、手术信息补充'}</div><div class="rpt-fg">
+${isRecent
+    ?'<div class="rpt-f"><div class="rpt-fl">疼痛等级</div><div class="rpt-fv">${esc(surgery.pain_level||\'--\')}</div></div><div class="rpt-f"><div class="rpt-fl">监测截止</div><div class="rpt-fv">${esc(surgery.high_risk_until||\'--\')}</div></div><div class="rpt-full rpt-f"><div class="rpt-fl">术后感受</div><div class="rpt-fv">${esc(surgery.post_op_feeling||\'未记录\')}</div></div>'
+    :'<div class="rpt-f"><div class="rpt-fl">记录类型</div><div class="rpt-fv">既往手术史存档（未触发风险监测）</div></div><div class="rpt-f"><div class="rpt-fl">疼痛等级</div><div class="rpt-fv">${esc(surgery.pain_level||\'--\')}</div></div>'+(surgery.post_op_feeling?'<div class="rpt-full rpt-f"><div class="rpt-fl">术后感受</div><div class="rpt-fv">${esc(surgery.post_op_feeling)}</div></div>':'')
+}
+</div></div>
+${extraSections}
+<div class="rpt-ft">报告生成时间：${now} | 血友病管理系统 - 手术监测模块</div>
+</div>`;
+        }
+
+        function esc(s) {
+            if (!s) return '';
+            return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        function closeReportAndRefresh() {
+            const modal = document.getElementById('surgeryReportModal');
+            if (modal) modal.remove();
+            // 重置表单和步骤
+            resetForm();
+            updateStepUI(1);
+            ocrData = null;
+            uploadedBase64 = null;
+            // 刷新数据
+            init();
+        }
+
+        function resetForm() {
+            clearEditMode();
+            ['surgeryDate','hospitalName','surgeonName','surgeryName','postOpFeeling','diagnosis','anesthesiaMethod','factorDosage','factorReplacement','surgeryFindings','postOpPlan'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            document.getElementById('painLevel').value = '中';
+            document.getElementById('factorType').value = '';
+            const adv = document.getElementById('advancedFields');
+            if (adv) adv.classList.remove('show');
+            setSubmitButtonIdle();
+        }
+
+        // ==================== 其他功能 ====================
+
+        function switchPanel(name, btnEl) {
+            document.querySelectorAll('.tab-bar button').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.getElementById('panel-' + name).classList.add('active');
+            if (btnEl) btnEl.classList.add('active');
+            if (name === 'history') loadSurgeryHistory({ forceFresh: true });
+            if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+        }
+
+        function resolveSurgeryPresentation(item) {
+            const recordType = item.record_type || 'recent';
+            const isHistory = recordType === 'history';
+            const isHighRisk = item.is_high_risk == 1 && !isHistory;
+            const riskExpired = !isHistory && item.high_risk_until && new Date(item.high_risk_until) < new Date();
+            if (isHistory) {
+                return { statusHTML: '<span class="badge badge-green">既往手术史</span>', cardClass: 'normal' };
+            }
+            if (isHighRisk && !riskExpired) {
+                return { statusHTML: '<span class="badge badge-red">高风险监测中</span>', cardClass: 'high-risk' };
+            }
+            if (isHighRisk && riskExpired) {
+                return { statusHTML: '<span class="badge badge-orange">监测期已过</span>', cardClass: 'expired' };
+            }
+            return { statusHTML: '<span class="badge badge-green">常规</span>', cardClass: 'normal' };
+        }
+
+        function renderSurgeryRecordCard(item, actionKey, options = {}) {
+            const view = resolveSurgeryPresentation(item);
+            const sourceBadge = item.source_type === 'ocr'
+                ? '<span class="badge badge-purple">AI识别</span>'
+                : (item.source_type === 'ai_agent' ? '<span class="badge badge-blue">AI助手</span>' : '');
+            const caseIdToken = encodeInlineToken(actionKey);
+            const painText = item.pain_level || '--';
+            const feelingText = item.post_op_feeling ? escHtml(item.post_op_feeling) : '未记录';
+            const monitorText = item.high_risk_until || '--';
+            const createdText = item.created_at || '--';
+            const riskNote = view.cardClass === 'high-risk'
+                ? `<div class="record-risk-note"><i data-lucide="clock" style="display:inline-block"></i> 高风险监测截止：<strong>${escHtml(item.high_risk_until || '--')}</strong><br>此期间如有出血、发热或疼痛加重，请上报不良事件。</div>`
+                : '';
+            const extraFact = options.compact
+                ? `<div class="record-fact"><span>疼痛</span><strong>${escHtml(painText)}</strong></div>`
+                : `<div class="record-fact"><span>登记时间</span><strong>${escHtml(createdText)}</strong></div>`;
+
+            return `<article class="surgery-record-card ${view.cardClass}">
+                <div class="record-card-head">
+                    <div>
+                        <div class="record-title">${escHtml(item.surgery_name || '手术记录')}</div>
+                        <div class="record-hospital">${escHtml(item.hospital_name || '--')} · ${escHtml(item.surgeon_name || '--')}</div>
+                    </div>
+                    <div class="record-badges">${view.statusHTML}${sourceBadge}</div>
+                </div>
+                <div class="record-facts">
+                    <div class="record-fact"><span>手术日期</span><strong>${escHtml(item.surgery_date || '--')}</strong></div>
+                    <div class="record-fact"><span>监测截止</span><strong>${escHtml(monitorText)}</strong></div>
+                    <div class="record-fact"><span>术后感觉</span><strong>${feelingText}</strong></div>
+                    ${extraFact}
+                </div>
+                ${riskNote}
+                <div class="record-actions">
+                    <button type="button" class="btn btn-outline btn-sm" data-surgery-action="view" data-case-id="${caseIdToken}" onclick="return handleSurgeryAction('view','${caseIdToken}',event)" ontouchend="return handleSurgeryAction('view','${caseIdToken}',event)" onpointerup="return handleSurgeryAction('view','${caseIdToken}',event)"><i data-lucide="file-text" style="display:inline-block"></i> 报告</button>
+                    <button type="button" class="btn btn-outline btn-sm" data-surgery-action="edit" data-case-id="${caseIdToken}" onclick="return handleSurgeryAction('edit','${caseIdToken}',event)" ontouchend="return handleSurgeryAction('edit','${caseIdToken}',event)" onpointerup="return handleSurgeryAction('edit','${caseIdToken}',event)"><i data-lucide="pencil" style="display:inline-block"></i> 修改</button>
+                    <button type="button" class="btn btn-danger btn-sm" data-surgery-action="delete" data-case-id="${caseIdToken}" onclick="return handleSurgeryAction('delete','${caseIdToken}',event)" ontouchend="return handleSurgeryAction('delete','${caseIdToken}',event)" onpointerup="return handleSurgeryAction('delete','${caseIdToken}',event)"><i data-lucide="trash-2" style="display:inline-block"></i> 删除</button>
+                </div>
+            </article>`;
+        }
+
+        async function loadCurrentMonitoring(options = {}) {
+            const el = document.getElementById('currentMonitoring');
+            const forceFresh = !!(options && options.forceFresh);
+            try {
+                const rows = await requestSurgeryRecords(false, forceFresh);
+                if (!rows || rows.length === 0) {
+                    el.innerHTML = '<div class="empty-state"><i data-lucide="stethoscope" style="display:inline-block"></i><p>暂无活跃的手术监测</p></div>';
+                    return;
+                }
+                const listToken = Date.now();
+                el.innerHTML = rows.map((item, idx) => {
+                    const caseId = resolveCaseId(item);
+                    const actionKey = caseId || ('current_' + listToken + '_' + idx);
+                    registerSurgeryRecord(item, actionKey);
+                    return renderSurgeryRecordCard(item, actionKey, { compact: true });
+                }).join('');
+                bindSurgeryActionButtons(el);
+                if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+            } catch (e) {
+                el.innerHTML = '<div class="empty-state"><i data-lucide="alert-circle" style="display:inline-block"></i><p>加载失败: ' + e.message + '</p></div>';
+            }
+        }
+
+        async function loadSurgeryHistory(options = {}) {
+            const el = document.getElementById('surgeryHistoryList');
+            const forceFresh = !!(options && options.forceFresh);
+            try {
+                const rows = await requestSurgeryRecords(true, forceFresh);
+                if (!rows || rows.length === 0) {
+                    el.innerHTML = '<div class="empty-state"><i data-lucide="history" style="display:inline-block"></i><p>暂无手术记录</p></div>';
+                    return;
+                }
+                const listToken = Date.now();
+                el.innerHTML = rows.map((item, idx) => {
+                    const caseId = resolveCaseId(item);
+                    const actionKey = caseId || ('history_' + listToken + '_' + idx);
+                    registerSurgeryRecord(item, actionKey);
+                    return renderSurgeryRecordCard(item, actionKey);
+                }).join('');
+                bindSurgeryActionButtons(el);
+                if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+            } catch (e) {
+                el.innerHTML = '<div class="empty-state"><i data-lucide="alert-circle" style="display:inline-block"></i><p>加载失败</p></div>';
+            }
+        }
+
+        async function loadSurgeryOptions(options = {}) {
+            const sel = document.getElementById('adverseSurgerySelect');
+            if (!sel) return;
+            const forceFresh = !!(options && options.forceFresh);
+            sel.innerHTML = '<option value="">请选择关联的手术记录</option>';
+            try {
+                const rows = await requestSurgeryRecords(true, forceFresh);
+                rows.forEach(item => {
+                        const opt = document.createElement('option');
+                        opt.value = resolveBackendCaseId(item) || resolveCaseId(item) || '';
+                        opt.textContent = `${item.surgery_date||'--'} - ${item.surgery_name||'手术'}`;
+                        sel.appendChild(opt);
+                    });
+            } catch (e) {}
+        }
+
+        async function submitAdverseEvent() {
+            const surgeryId = document.getElementById('adverseSurgerySelect').value;
+            const severity = document.getElementById('adverseSeverity').value;
+            const content = document.getElementById('adverseContent').value.trim();
+            if (!content) { alert('请描述不良事件详情'); return; }
+            try {
+                const res = await fetch(`${API_BASE_URL}/risk_monitoring.php?action=report_adverse_event`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ patient_id: getCurrentPatientId(), surgery_id: surgeryId || null, severity, content })
+                });
+                const result = await res.json();
+                if (result.success) {
+                    const isEmergency = result.data && result.data.is_emergency;
+                    alert(isEmergency ? '已上报紧急事件！\n医生将收到紧急通知并尽快联系您。' : '不良事件已上报\n医生会尽快查看并回复。');
+                    document.getElementById('adverseContent').value = '';
+                    document.getElementById('adverseSeverity').value = 'high';
+                } else {
+                    alert('上报失败：' + (result.message || '未知错误'));
+                }
+            } catch (e) {
+                alert('上报失败，请检查网络后重试');
+            }
+        }
+
+        function escHtml(s) {
+            if (!s) return '';
+            const d = document.createElement('div');
+            d.textContent = s;
+            return d.innerHTML;
+        }
+
+        function encodeInlineToken(value) {
+            return encodeURIComponent(String(value || '')).replace(/'/g, '%27');
+        }
+
+        function toLocalInputValue(dateTimeText) {
+            if (!dateTimeText) return '';
+            return String(dateTimeText).replace(' ', 'T').substring(0, 16);
+        }
+
+        function fromLocalInputValue(localValue, fallbackValue) {
+            if (!localValue) return fallbackValue || '';
+            return String(localValue).replace('T', ' ');
+        }
+
+        function getEditorValue(id) {
+            const el = document.getElementById(id);
+            return el ? String(el.value || '').trim() : '';
+        }
+
+        function closeSurgeryEditor() {
+            const modal = document.getElementById('surgeryEditorModal');
+            if (modal) modal.remove();
+            surgeryEditorState = { open: false, caseId: '', saving: false };
+        }
+
+        function setSurgeryEditorSaving(loading) {
+            const saveBtn = document.getElementById('surgeryEditorSaveBtn');
+            if (!saveBtn) return;
+            saveBtn.disabled = !!loading;
+            saveBtn.innerHTML = loading
+                ? '<span class="lucide-spin"><i data-lucide="loader-2" style="display:inline-block"></i></span> 保存中...'
+                : '<i data-lucide="save" style="display:inline-block"></i> 保存修改';
+        }
+
+        function buildSurgeryEditorModal(item) {
+            const modal = document.createElement('div');
+            modal.id = 'surgeryEditorModal';
+            modal.className = 'surgery-editor-mask';
+            modal.onclick = function(ev) {
+                if (ev.target === modal) closeSurgeryEditor();
+            };
+
+            modal.innerHTML = `
+                <div class="surgery-editor-sheet">
+                    <div class="surgery-editor-head">
+                        <div class="surgery-editor-title"><i data-lucide="pen" style="display:inline-block"></i> 修改手术记录</div>
+                        <button type="button" class="surgery-editor-close" onclick="closeSurgeryEditor()"><i data-lucide="x" style="display:inline-block"></i></button>
+                    </div>
+                    <div class="surgery-editor-body">
+                        <div class="surgery-editor-grid">
+                            <div class="form-group full">
+                                <label>手术日期 *</label>
+                                <input type="datetime-local" id="seSurgeryDate" value="${escHtml(toLocalInputValue(item.surgery_date))}">
+                            </div>
+                            <div class="form-group">
+                                <label>手术名称 *</label>
+                                <input type="text" id="seSurgeryName" value="${escHtml(item.surgery_name || '')}" placeholder="如：膝关节置换术">
+                            </div>
+                            <div class="form-group">
+                                <label>手术医院 *</label>
+                                <input type="text" id="seHospitalName" value="${escHtml(item.hospital_name || '')}" placeholder="医院名称">
+                            </div>
+                            <div class="form-group">
+                                <label>主刀医生</label>
+                                <input type="text" id="seSurgeonName" value="${escHtml(item.surgeon_name || '')}" placeholder="医生姓名">
+                            </div>
+                            <div class="form-group">
+                                <label>疼痛等级</label>
+                                <input type="text" id="sePainLevel" value="${escHtml(item.pain_level || '')}" placeholder="低 / 中 / 高">
+                            </div>
+                            <div class="form-group full">
+                                <label>术后感受</label>
+                                <textarea id="sePostOpFeeling" rows="2" placeholder="术后主观感受">${escHtml(item.post_op_feeling || '')}</textarea>
+                            </div>
+                            <div class="form-group full">
+                                <label>术前诊断</label>
+                                <textarea id="seDiagnosis" rows="2" placeholder="术前诊断">${escHtml(item.diagnosis || '')}</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>麻醉方式</label>
+                                <input type="text" id="seAnesthesiaMethod" value="${escHtml(item.anesthesia_method || '')}" placeholder="如：全麻">
+                            </div>
+                            <div class="form-group">
+                                <label>因子类型</label>
+                                <input type="text" id="seFactorType" value="${escHtml(item.factor_type || '')}" placeholder="如：VIII">
+                            </div>
+                            <div class="form-group">
+                                <label>因子剂量</label>
+                                <input type="text" id="seFactorDosage" value="${escHtml(item.factor_dosage || '')}" placeholder="如：2000IU">
+                            </div>
+                            <div class="form-group full">
+                                <label>替代方案</label>
+                                <textarea id="seFactorReplacement" rows="2" placeholder="因子替代方案">${escHtml(item.factor_replacement || '')}</textarea>
+                            </div>
+                            <div class="form-group full">
+                                <label>术中所见</label>
+                                <textarea id="seSurgeryFindings" rows="2" placeholder="术中发现">${escHtml(item.surgery_findings || '')}</textarea>
+                            </div>
+                            <div class="form-group full">
+                                <label>术后计划</label>
+                                <textarea id="sePostOpPlan" rows="2" placeholder="术后康复计划">${escHtml(item.post_op_plan || '')}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="surgery-editor-foot">
+                        <button type="button" class="btn btn-outline" onclick="closeSurgeryEditor()">取消</button>
+                        <button type="button" class="btn btn-primary" id="surgeryEditorSaveBtn" onclick="submitSurgeryEditor()"><i data-lucide="save" style="display:inline-block"></i> 保存修改</button>
+                    </div>
+                </div>
+            `;
+            return modal;
+        }
+
+        function collectSurgeryEditorPayload() {
+            if (!surgeryEditorState.caseId) {
+                return { ok: false, message: '手术记录ID缺失，请重新进入修改' };
+            }
+
+            const source = surgeryEditorState.source || {};
+            const surgeryDateInput = getEditorValue('seSurgeryDate');
+            const surgeryName = getEditorValue('seSurgeryName');
+            const hospitalName = getEditorValue('seHospitalName');
+
+            if (!surgeryName || !hospitalName) {
+                return { ok: false, message: '请填写手术名称和手术医院' };
+            }
+
+            const payload = {
+                surgery_case_id: surgeryEditorState.caseId,
+                patient_id: getCurrentPatientId(),
+                surgery_date: fromLocalInputValue(surgeryDateInput, source.surgery_date || ''),
+                surgery_name: surgeryName,
+                hospital_name: hospitalName,
+                surgeon_name: getEditorValue('seSurgeonName'),
+                pain_level: getEditorValue('sePainLevel'),
+                post_op_feeling: getEditorValue('sePostOpFeeling'),
+                diagnosis: getEditorValue('seDiagnosis'),
+                anesthesia_method: getEditorValue('seAnesthesiaMethod'),
+                factor_type: getEditorValue('seFactorType'),
+                factor_dosage: getEditorValue('seFactorDosage'),
+                factor_replacement: getEditorValue('seFactorReplacement'),
+                surgery_findings: getEditorValue('seSurgeryFindings'),
+                post_op_plan: getEditorValue('sePostOpPlan')
+            };
+
+            return { ok: true, payload };
+        }
+
+        async function submitSurgeryEditor() {
+            if (!surgeryEditorState.open || surgeryEditorState.saving) return;
+            const collected = collectSurgeryEditorPayload();
+            if (!collected.ok) {
+                alert(collected.message);
+                return;
+            }
+
+            surgeryEditorState.saving = true;
+            setSurgeryEditorSaving(true);
+            try {
+                const res = await fetch(`${API_BASE_URL}/surgery_edit_api.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(collected.payload)
+                });
+                const result = await res.json();
+                if (!result || !result.success) {
+                    throw new Error(result && result.message ? result.message : '修改失败');
+                }
+                alert(result.message || '手术记录已更新');
+                closeSurgeryEditor();
+                invalidateSurgeryRecordCache();
+                await refreshSurgeryPanels(true);
+            } catch (e) {
+                alert('修改失败：' + (e && e.message ? e.message : '请稍后重试'));
+            } finally {
+                surgeryEditorState.saving = false;
+                setSurgeryEditorSaving(false);
+            }
+        }
+
+        function openSurgeryEditor(item) {
+            if (!item) {
+                alert('手术记录数据异常，请刷新后重试');
+                return;
+            }
+            const caseId = resolveBackendCaseId(item);
+            if (!caseId) {
+                alert('手术记录ID缺失，暂无法修改');
+                return;
+            }
+            closeSurgeryEditor();
+            surgeryEditorState = { open: true, caseId: String(caseId), saving: false, source: item };
+            document.body.appendChild(buildSurgeryEditorModal(item));
+        }
+
+        async function openSurgeryEditorById(caseId) {
+            const item = await resolveSurgeryItemForAction(caseId, true);
+            if (!item) {
+                alert('手术记录数据已过期，请刷新页面后重试');
+                return;
+            }
+            openSurgeryEditor(item);
+        }
+
+        async function viewSurgeryRecordById(caseId) {
+            const item = await resolveSurgeryItemForAction(caseId, false);
+            if (!item) {
+                alert('手术记录数据已过期，请刷新页面后重试');
+                return;
+            }
+            viewSurgeryRecord(item);
+        }
+
+        async function editSurgeryRecordById(caseId) {
+            const item = await resolveSurgeryItemForAction(caseId, true);
+            if (!item) {
+                alert('手术记录数据已过期，请刷新页面后重试');
+                return;
+            }
+            openSurgeryEditor(item);
+        }
+
+        async function deleteSurgeryRecordById(caseId) {
+            const item = await resolveSurgeryItemForAction(caseId, true);
+            if (!resolveBackendCaseId(item) && item && typeof item === 'object') {
+                item.__action_case_id = String(caseId || '').trim();
+            }
+            const realCaseId = resolveBackendCaseId(item);
+            if (!realCaseId) {
+                alert('手术记录ID缺失，暂无法删除');
+                return;
+            }
+            const label = item && item.surgery_name ? item.surgery_name : '手术记录';
+            await deleteSurgeryRecord(realCaseId, label, item);
+        }
+
+        // 查看手术报告（模态框表单视图）
+        function viewSurgeryRecord(item) {
+            if (!item) return;
+            const recordType = item.record_type || 'recent';
+            const isHistory = recordType === 'history';
+            const isHighRisk = item.is_high_risk == 1 && !isHistory;
+            const riskExpired = !isHistory && item.high_risk_until && new Date(item.high_risk_until) < new Date();
+            let riskLabel = '';
+            if (isHistory) riskLabel = '<span style="color:#2e7d32;font-weight:700;">&#x2705; 既往手术史</span>';
+            else if (isHighRisk && !riskExpired) riskLabel = '<span style="color:#c62828;font-weight:700;">&#x26a0;&#xfe0f; 14日高风险监测中</span>';
+            else if (isHighRisk && riskExpired) riskLabel = '<span style="color:#e65100;">&#x1f7e1; 监测期已过</span>';
+            else riskLabel = '<span style="color:#2e7d32;">&#x2705; 常规</span>';
+
+            let sourceLabel = '<span style="display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;color:#555;background:#bbb;">手动录入</span>';
+            if (item.source_type === 'ocr') sourceLabel = '<span style="display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;color:#fff;background:linear-gradient(135deg,#30302e,#42403b);">AI 识别' + (item.ai_confidence ? ' · ' + item.ai_confidence + '%' : '') + '</span>';
+            else if (item.source_type === 'ai_agent') sourceLabel = '<span style="display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;color:#fff;background:linear-gradient(135deg,#c96442,#ad5034);">AI 助手</span>';
+
+            const f = (label, val) => val ? '<div style="display:flex;padding:10px 0;border-bottom:1px solid #f0f0f0;"><div style="width:90px;flex-shrink:0;font-size:13px;color:#888;">' + label + '</div><div style="flex:1;font-size:14px;font-weight:500;">' + escHtml(val) + '</div></div>' : '';
+
+            const sec = (title, icon) => '<div style="font-size:14px;font-weight:700;color:#ad5034;border-left:4px solid #ad5034;padding-left:8px;margin:16px 0 8px;display:flex;align-items:center;gap:6px;"><i data-lucide="' + icon + '" style="font-size:12px;display:inline-block;"></i>' + title + '</div>';
+
+            let extra = '';
+            if (item.diagnosis) extra += f('术前诊断', item.diagnosis);
+            if (item.anesthesia_method) extra += sec('麻醉信息', 'syringe') + f('麻醉方式', item.anesthesia_method);
+            if (item.factor_type || item.factor_dosage || item.factor_replacement) {
+                extra += sec('因子替代治疗', 'tint');
+                if (item.factor_type) extra += f('因子类型', item.factor_type);
+                if (item.factor_dosage) extra += f('使用剂量', item.factor_dosage);
+                if (item.factor_replacement) extra += f('替代方案', item.factor_replacement);
+            }
+            if (item.surgery_findings) extra += sec('术中所见', 'search') + f('内容', item.surgery_findings.replace(/\n/g, '<br/>'));
+            if (item.post_op_plan) extra += sec('术后计划', 'clipboard-list') + f('内容', item.post_op_plan.replace(/\n/g, '<br/>'));
+
+            var html = '<div style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;" onclick="if(event.target===this)this.remove()">';
+            html += '<div style="width:92%;max-width:460px;max-height:85vh;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.2);display:flex;flex-direction:column;">';
+            html += '<div style="background:linear-gradient(135deg,#30302e,#42403b);color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">';
+            html += '<div style="font-size:1.1rem;font-weight:600;display:flex;align-items:center;gap:8px;"><i data-lucide="file-text" style="display:inline-block"></i> 手术报告</div>';
+            html += '<button onclick="this.closest(\'div[style*=z-index]\').remove()" style="background:none;border:none;color:#fff;font-size:1.2rem;cursor:pointer;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;"><i data-lucide="x" style="display:inline-block"></i></button>';
+            html += '</div>';
+            html += '<div style="flex:1;overflow-y:auto;padding:0 20px 20px;">';
+            html += '<div style="text-align:center;padding:16px 0 8px;"><div style="font-size:18px;font-weight:700;color:#333;">' + escHtml(item.surgery_name || '手术记录') + '</div>';
+            html += '<div style="margin-top:8px;display:flex;justify-content:center;gap:8px;align-items:center;">' + riskLabel + ' ' + sourceLabel + '</div></div>';
+            html += '<div style="background:#f8f9fa;padding:12px 14px;border-radius:10px;border-left:4px solid #ad5034;margin-bottom:4px;">';
+            html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">';
+            html += '<div style="font-size:12px;color:#888;">患者</div><div style="font-size:13px;font-weight:600;">' + escHtml(currentUser.name || '--') + '</div>';
+            html += '<div style="font-size:12px;color:#888;">年龄</div><div style="font-size:13px;font-weight:600;">' + (currentUser.age ? currentUser.age + ' 岁' : '--') + '</div>';
+            html += '<div style="font-size:12px;color:#888;">血友病类型</div><div style="font-size:13px;font-weight:600;">' + (currentUser.hemophilia_type ? '血友病' + currentUser.hemophilia_type + '型' : '--') + '</div>';
+            html += '<div style="font-size:12px;color:#888;">登记时间</div><div style="font-size:13px;font-weight:600;">' + escHtml(item.created_at || '--') + '</div>';
+            html += '</div></div>';
+            html += sec('手术基本信息', 'hospital');
+            html += f('手术日期', item.surgery_date) + f('手术名称', item.surgery_name) + f('手术医院', item.hospital_name) + f('主刀医生', item.surgeon_name);
+            if (isHistory) {
+                html += sec('手术信息补充', 'clipboard-check');
+                html += f('记录类型', '既往手术史存档（未触发风险监测）');
+            } else {
+                html += sec('术后评估', 'clipboard-check');
+                html += f('疼痛等级', item.pain_level) + f('术后感受', item.post_op_feeling) + (item.high_risk_until ? f('监测截止', item.high_risk_until) : '');
+            }
+            html += extra;
+            html += '</div>';
+            html += '<div style="padding:12px 20px;border-top:1px solid #eee;flex-shrink:0;background:#fafafa;"><button class="btn btn-primary" style="width:100%;" onclick="this.closest(\'div[style*=z-index]\').remove()"><i data-lucide="check" style="display:inline-block"></i> 关闭</button></div>';
+            html += '</div></div>';
+
+            var wrap = document.createElement('div');
+            wrap.innerHTML = html;
+            document.body.appendChild(wrap.firstElementChild);
+        }
+
+        async function deleteSurgeryRecord(caseId, caseLabel, item) {
+            if (!confirm('确认删除手术记录「' + caseLabel + '」？')) return;
+            try {
+                const res = await fetch(`${API_BASE_URL}/risk_monitoring.php?action=delete_surgery_case`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ surgery_case_id: caseId, patient_id: getCurrentPatientId() }) });
+                const result = await res.json();
+                if (result.success) {
+                    if (item && typeof item === 'object') {
+                        const actionCaseId = String(item.__action_case_id || '').trim();
+                        if (actionCaseId) surgeryRecordMap.delete(actionCaseId);
+                    }
+                    surgeryRecordMap.delete(String(caseId));
+                    invalidateSurgeryRecordCache();
+                    await refreshSurgeryPanels(true);
+                    alert('手术记录已删除');
+                } else { alert(result.message || '删除失败'); }
+            } catch (e) { alert('操作失败，请稍后重试'); }
+        }
+
+        async function editSurgeryRecord(item) {
+            openSurgeryEditor(item);
+        }
+    </script>
+
+    <style>.lucide-spin{display:inline-flex;vertical-align:middle}.lucide-spin svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}</style>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

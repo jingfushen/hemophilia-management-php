@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-editorial-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>血友病全病程数字化管理平台</title>
+<style>
+:root {
+  --bg: #f5f4ed;
+  --bg-alt: #eee9df;
+  --card: #faf9f5;
+  --surface: #ece6db;
+  --text: #141413;
+  --text2: #5e5d59;
+  --text3: #87867f;
+  --emerald: #ad5034;
+  --emerald-bg: rgba(201, 100, 66, 0.12);
+  --emerald-light: #f0ddd4;
+  --emerald-dark: #8f3f29;
+  --slate: #5e5d59;
+  --slate-line: rgba(77, 76, 72, 0.14);
+  --shadow-sm: 0 0 0 1px rgba(77, 76, 72, 0.035), 0 8px 26px rgba(48, 48, 46, 0.055);
+  --shadow: 0 0 0 1px rgba(77, 76, 72, 0.045), 0 14px 38px rgba(48, 48, 46, 0.075);
+  --shadow-lg: 0 0 0 1px rgba(77, 76, 72, 0.055), 0 24px 64px rgba(48, 48, 46, 0.12);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--ed-sans, 'Aptos', 'Segoe UI Variable', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Section ── */
+.section {
+  padding: 80px 48px;
+  position: relative;
+  overflow: hidden;
+}
+.section + .section { border-top: 1px solid var(--slate-line); }
+.section-inner {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.section.section-dark {
+  background: #2d2b27;
+  color: #f3eee4;
+  border-top-color: rgba(255,255,255,0.06);
+  --text: #f6f1e8;
+  --text2: #c9c1b4;
+  --text3: #a69d90;
+  --card: #36332e;
+  --surface: #2a2825;
+  --slate-line: #49443c;
+  --slate: #b9b0a2;
+}
+.section.section-dark .section-title { color: var(--text); }
+.section.section-dark .section-label { color: #d98a6f; }
+.section.section-dark .section-label::before { background: #d98a6f; }
+.section.section-dark .text-body { color: var(--text2); }
+.section.section-dark .value-tag { background: rgba(94,224,192,0.15); color: #d98a6f; }
+.section.section-dark .value-tag.accent { background: rgba(248,113,113,0.18); color: #e0a09a; }
+.section.section-dark .pain-card,
+.section.section-dark .feature-card,
+.section.section-dark .summary-card { background: var(--card); border-color: var(--slate-line); }
+.section.section-dark .pain-card .pain-title,
+.section.section-dark .feature-card .fc-title,
+.section.section-dark .summary-card .sc-title { color: var(--text); }
+.section.section-dark .pain-card .pain-num { color: #d98a6f; opacity: 0.3; }
+.section.section-dark .stats-row { border-color: var(--slate-line); }
+.section.section-dark .stat-item .stat-label { color: var(--text2); }
+.section.section-dark .agent-step { background: var(--card); border-color: var(--slate-line); }
+.section.section-dark .tech-block { background: #262420; }
+.section.section-dark .tech-block .comment { color: #5e5d59; }
+.section.section-dark .cover-meta span { background: #35322d; border-color: var(--slate-line); color: var(--text2); }
+
+/* ── Typography ── */
+.section-title {
+  font-family: var(--ed-serif, "Iowan Old Style", "Palatino Linotype", "Songti SC", Georgia, serif);
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+.section-title em { color: var(--emerald); font-style: normal; font-weight: 700; }
+.section-subtitle {
+  font-size: 1rem;
+  color: var(--text2);
+  font-weight: 400;
+  max-width: 640px;
+  line-height: 1.7;
+}
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--emerald);
+  font-family: var(--ed-mono, 'SF Mono', 'Cascadia Code', Consolas, monospace);
+}
+.section-label::before {
+  content: ''; width: 18px; height: 1.5px; background: var(--emerald);
+}
+
+/* ── Cover ── */
+.cover {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 48px 40px;
+  position: relative;
+  background-color: #f5f4ed;
+  overflow: hidden;
+}
+.cover::after {
+  content: '';
+  position: absolute;
+  top: -200px; right: -200px;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(10,124,107,0.04) 0%, transparent 60%);
+  pointer-events: none;
+}
+.cover::before {
+  content: '';
+  position: absolute;
+  bottom: -300px; left: -200px;
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(100,116,139,0.03) 0%, transparent 60%);
+  pointer-events: none;
+}
+.cover-inner {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 24px;
+  max-width: 780px;
+}
+.cover-tag {
+  display: inline-block;
+  padding: 6px 20px;
+  border: 1.5px solid var(--emerald);
+  border-radius: 20px;
+  font-family: var(--ed-mono, 'SF Mono', 'Cascadia Code', Consolas, monospace);
+  font-size: 0.72rem;
+  color: var(--emerald);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+.cover .section-title { font-size: 2.8rem; }
+.cover { background-color: #f5f4ed; background-image: linear-gradient(180deg, rgba(245,244,237,.72), rgba(250,249,245,.88)), url("assets/images/patient-classical-care-atlas-wide-v2.webp"); background-repeat: no-repeat; background-position: center, center; background-size: cover, cover; }
+@media (max-width: 767px) { .cover { background-image: linear-gradient(180deg, rgba(245,244,237,.66), rgba(250,249,245,.86)), url("assets/images/patient-classical-care-atlas-portrait-v2.webp"); background-position: center, center; background-size: cover, cover; } }
+.cover .section-subtitle { max-width: 600px; font-size: 1.05rem; }
+.cover-meta {
+  display: flex; gap: 28px; flex-wrap: wrap; justify-content: center;
+  margin-top: 8px;
+}
+.cover-meta span {
+  font-size: 0.82rem; color: var(--text3);
+  font-weight: 500;
+  padding: 4px 16px;
+  background: var(--card);
+  border: 1px solid var(--slate-line);
+  border-radius: 20px;
+}
+
+/* ── Split layout ── */
+.split-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+.split-row.wide-left { grid-template-columns: 1.2fr 0.8fr; }
+.split-row.wide-right { grid-template-columns: 0.8fr 1.2fr; }
+.text-col { display: flex; flex-direction: column; gap: 16px; }
+.img-col { position: relative; }
+
+/* ── Screenshot frame ── */
+.img-frame {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  border: 1px solid var(--slate-line);
+  position: relative;
+}
+.img-frame img { width: 100%; display: block; }
+.img-frame.phone {
+  max-width: 320px;
+  margin: 0 auto;
+  border-radius: 22px;
+  border: 2px solid var(--slate-line);
+}
+
+/* ── Placeholder image (for missing screenshots) ── */
+.placeholder-img {
+  aspect-ratio: 16/10;
+  background: linear-gradient(135deg, var(--surface), #ddd5c8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text3);
+  font-size: 0.78rem;
+  font-family: var(--ed-mono, 'SF Mono', 'Cascadia Code', Consolas, monospace);
+  border-radius: inherit;
+}
+.placeholder-img.phone-frame {
+  aspect-ratio: 9/18;
+  max-height: 420px;
+  border-radius: 20px;
+}
+
+/* ── Tech block ── */
+.tech-block {
+  background: #2d2b27;
+  color: #ddd5c8;
+  border-radius: var(--radius-sm);
+  padding: 16px 20px;
+  font-family: var(--ed-mono, 'SF Mono', 'Cascadia Code', Consolas, monospace);
+  font-size: 0.76rem;
+  line-height: 1.75;
+  position: relative;
+  overflow: hidden;
+}
+.tech-block .fn { color: #9fbfa9; }
+.tech-block .kw { color: #c9a3b1; }
+.tech-block .str { color: #d9a25f; }
+.tech-block .comment { color: #6b6862; }
+
+/* ── Value tag ── */
+.value-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--emerald-bg);
+  color: var(--emerald);
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+.value-tag.accent {
+  background: rgba(239,68,68,0.07);
+  color: #b54a40;
+}
+
+/* ── Feature grid (security slide) ── */
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.feature-card {
+  background: var(--card);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--radius-sm);
+  padding: 20px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.feature-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.feature-card .fc-icon { font-size: 1.3rem; margin-bottom: 8px; display: block; }
+.feature-card .fc-title { font-weight: 600; font-size: 0.86rem; margin-bottom: 4px; }
+.feature-card .fc-desc { font-size: 0.77rem; color: var(--text2); line-height: 1.55; }
+
+/* ── Pain point grid ── */
+.pain-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.pain-card {
+  text-align: left;
+  padding: 28px 24px;
+  background: var(--card);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--radius);
+  position: relative;
+}
+.pain-card .pain-num {
+  font-family: var(--ed-mono, 'SF Mono', 'Cascadia Code', Consolas, monospace);
+  font-size: 2rem; font-weight: 600;
+  color: var(--emerald);
+  opacity: 0.25;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+.pain-card .pain-title { font-weight: 600; font-size: 0.92rem; margin-bottom: 6px; }
+.pain-card .pain-desc { font-size: 0.8rem; color: var(--text2); line-height: 1.6; }
+
+/* ── Architecture diagram ── */
+.arch-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 12px 0;
+  position: relative;
+}
+.arch-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+}
+.arch-row.top { max-width: 320px; }
+.arch-row.mid { max-width: 700px; }
+.arch-row.bot { max-width: 320px; }
+.arch-node {
+  flex: 1;
+  padding: 16px 12px;
+  border-radius: var(--radius-sm);
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.6;
+  border: 1.5px solid;
+  background: var(--card);
+}
+.arch-node .node-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 2px; }
+.arch-node .node-sub { font-size: 0.7rem; opacity: 0.75; }
+.arch-node.patient { border-color: var(--emerald); color: var(--emerald); background: rgba(12,138,120,0.06); }
+.arch-node.ai { border-color: #a56524; color: #8c541d; background: rgba(245,158,11,0.06); }
+.arch-node.data { border-color: #e0a09a; color: #b54a40; background: rgba(239,68,68,0.04); }
+.arch-node.doctor { border-color: var(--slate); color: var(--slate); background: rgba(75,85,99,0.06); }
+.arch-node.admin { border-color: #87867f; color: #5e5d59; background: rgba(148,163,184,0.06); }
+.arch-arrow {
+  font-size: 1rem;
+  color: var(--text3);
+  flex-shrink: 0;
+  width: 24px;
+  text-align: center;
+}
+.arch-down {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  color: var(--text3);
+  font-size: 1rem;
+  position: relative;
+}
+.arch-down::before {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 1.5px;
+  background: var(--slate-line);
+}
+.section.section-dark .arch-down::before { background: #49443c; }
+/* Dark overrides */
+.section.section-dark .arch-node { background: #36332e; }
+.section.section-dark .arch-node.doctor { border-color: #87867f; color: #aaa39a; background: rgba(148,163,184,0.10); }
+.section.section-dark .arch-node.data { border-color: #e0a09a; color: #e0a09a; background: rgba(248,113,113,0.07); }
+.section.section-dark .arch-node.patient { border-color: #d98a6f; color: #d98a6f; background: rgba(94,224,192,0.08); }
+.section.section-dark .arch-node.ai { border-color: #d9a25f; color: #d9a25f; background: rgba(251,191,36,0.08); }
+.section.section-dark .arch-node.admin { border-color: #5e5d59; color: #87867f; background: rgba(100,116,139,0.08); }
+@media (max-width: 768px) {
+  .arch-row.mid { flex-wrap: wrap; gap: 6px; max-width: 280px; }
+  .arch-row.mid .arch-node { flex: 1 1 100%; }
+  .arch-row.mid .arch-arrow { display: none; }
+}
+
+/* ── Agent flow ── */
+.agent-flow {
+  display: flex; flex-direction: column; gap: 5px;
+  font-family: var(--ed-mono, 'SF Mono', 'Cascadia Code', Consolas, monospace); font-size: 0.73rem;
+}
+.agent-step {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: var(--card);
+  border: 1px solid var(--slate-line);
+}
+.agent-step .step-idx {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--emerald); color: #fffaf2;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.65rem; font-weight: 700;
+  flex-shrink: 0;
+}
+.agent-step .step-idx.warn { background: #b54a40; }
+.agent-step .step-desc { color: var(--text2); flex: 1; font-size: 0.73rem; }
+.agent-step .step-tag {
+  font-size: 0.62rem; padding: 2px 8px; border-radius: 3px;
+  background: var(--emerald-bg); color: var(--emerald);
+  white-space: nowrap;
+}
+
+/* ── Divider ── */
+.section-divider {
+  width: 100%;
+  height: 1px;
+  background: var(--slate-line);
+  margin: 0;
+}
+
+/* ── Tech specs line ── */
+.specs-row {
+  display: flex; gap: 28px; flex-wrap: wrap;
+  font-size: 0.8rem; color: var(--text2);
+}
+.specs-row span { white-space: nowrap; }
+
+/* ── Stats bar ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  padding: 32px 0;
+  border-top: 1px solid var(--slate-line);
+  border-bottom: 1px solid var(--slate-line);
+}
+.stat-item { text-align: center; }
+.stat-item .stat-num {
+  font-family: var(--ed-mono, 'SF Mono', 'Cascadia Code', Consolas, monospace);
+  font-size: 2rem; font-weight: 600;
+  color: var(--emerald); line-height: 1.2;
+}
+.stat-item .stat-label {
+  font-size: 0.78rem; color: var(--text2); margin-top: 4px;
+}
+
+/* ── Value summary cards (last slide) ── */
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.summary-card {
+  background: var(--card);
+  border: 1px solid var(--slate-line);
+  border-radius: var(--radius-sm);
+  padding: 20px 22px;
+}
+.summary-card .sc-title { font-weight: 600; font-size: 0.86rem; margin-bottom: 6px; }
+.summary-card .sc-desc { font-size: 0.78rem; color: var(--text2); line-height: 1.55; }
+.summary-card.full { grid-column: 1 / -1; }
+
+/* ── Nav ── */
+.nav-dots {
+  position: fixed; right: 18px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 7px; z-index: 100;
+}
+.nav-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #ddd5c8; cursor: pointer; transition: all 0.3s;
+}
+.nav-dot:hover, .nav-dot.active { background: var(--emerald); transform: scale(1.5); }
+
+/* ── Scroll to top ── */
+.scroll-top {
+  position: fixed; bottom: 24px; right: 24px;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 1px solid var(--slate-line);
+  color: var(--text2);
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+  transition: opacity 0.3s, transform 0.2s;
+  opacity: 0; pointer-events: none;
+}
+.scroll-top.visible { opacity: 1; pointer-events: auto; }
+.scroll-top:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+
+/* ── Entry animation ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.section-inner > * { animation: fadeUp 0.6s ease both; }
+.section-inner > *:nth-child(1) { animation-delay: 0s; }
+.section-inner > *:nth-child(2) { animation-delay: 0.1s; }
+.section-inner > *:nth-child(3) { animation-delay: 0.2s; }
+.section-inner > *:nth-child(4) { animation-delay: 0.3s; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .section { padding: 48px 20px; }
+  .cover { padding: 32px 20px; }
+  .section-title { font-size: 1.4rem; }
+  .cover .section-title { font-size: 1.7rem; }
+  .split-row, .split-row.wide-left, .split-row.wide-right {
+    grid-template-columns: 1fr; gap: 24px;
+  }
+  .pain-grid, .feature-grid { grid-template-columns: 1fr; }
+  .stats-row { grid-template-columns: 1fr; gap: 16px; }
+  .summary-grid { grid-template-columns: 1fr; }
+  .cover-meta { gap: 12px; }
+  .cover-meta span { font-size: 0.76rem; }
+  .nav-dots { right: 6px; }
+  .img-frame.phone { max-width: 240px; }
+  .specs-row { flex-direction: column; gap: 8px; }
+}
+</style>
+    <link rel="stylesheet" href="common/editorial-theme.css">
+</head>
+<body>
+
+<!-- ═══════════ COVER ═══════════ -->
+<div class="cover">
+  <div class="cover-inner">
+    <div class="cover-tag">HEMOPHILIA MANAGEMENT SYSTEM</div>
+    <h1 class="section-title">血友病全病程<br>数字化管理平台</h1>
+    <p class="section-subtitle">基于 AI Agent 的罕见病全病程管理解决方案 — 从注射记录到医生决策，患者说话就能管理疾病，医生打开页面就能看到完整病程画像</p>
+    <div class="cover-meta">
+      <span>患者端</span>
+      <span>医生端</span>
+      <span>管理端</span>
+      <span>AI Agent 驱动</span>
+      <span>多端覆盖</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 2: 临床困境 ═══════════ -->
+<div class="section">
+  <div class="section-inner">
+    <div class="section-label">问题定义</div>
+    <h2 class="section-title">血友病患者的三个核心痛点</h2>
+    <div class="pain-grid">
+      <div class="pain-card">
+        <div class="pain-num">01</div>
+        <div class="pain-title">因子活性盲盒</div>
+        <div class="pain-desc">凝血因子注射后按半衰期指数衰减，患者不知道当前还剩多少活性、何时需要补打。完全依赖经验和感觉。</div>
+      </div>
+      <div class="pain-card">
+        <div class="pain-num">02</div>
+        <div class="pain-title">医患信息断裂</div>
+        <div class="pain-desc">患者靠纸质本子记录，复诊时凭回忆口述。医生看不到两次复诊之间患者的完整病程——出血次数、因子用量、关节变化全是盲区。</div>
+      </div>
+      <div class="pain-card">
+        <div class="pain-num">03</div>
+        <div class="pain-title">罕见病知识获取难</div>
+        <div class="pain-desc">基层医生对血友病了解有限，患者只能百度自救。专业指南晦涩难懂，患者无法将医学知识与自身状况关联。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 3: 系统定位 ═══════════ -->
+<div class="section section-dark">
+  <div class="section-inner">
+    <div class="section-label">解决方案</div>
+    <h2 class="section-title">一个平台，三个角色，全病程闭环</h2>
+    <p class="section-subtitle">患者记录、AI 辅助分析、医生决策、患者执行，数据在三种角色之间无缝流转，形成持续的疾病管理闭环。</p>
+    <div class="arch-wrap">
+      <!-- 第一行：患者端 -->
+      <div class="arch-row top">
+        <div class="arch-node patient">
+          <div class="node-title">患者端</div>
+          <div class="node-sub">AI 对话 / 注射记录 / 留言 / 影像</div>
+        </div>
+      </div>
+      <!-- 下箭头 -->
+      <div class="arch-down">↓</div>
+      <!-- 第二行：AI Agent → 数据中心 ← 医生端 -->
+      <div class="arch-row mid">
+        <div class="arch-node ai">
+          <div class="node-title">AI Agent</div>
+          <div class="node-sub">意图识别 / 工具调用 / 流式</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node data" style="flex:1.2;">
+          <div class="node-title">数据中心</div>
+          <div class="node-sub">患者档案 / 注射记录 / 风险监测</div>
+        </div>
+        <div class="arch-arrow">←</div>
+        <div class="arch-node doctor">
+          <div class="node-title">医生端</div>
+          <div class="node-sub">患者面板 / 数据分析 / AI</div>
+        </div>
+      </div>
+      <!-- 下箭头 -->
+      <div class="arch-down">↓</div>
+      <!-- 第三行：管理后台 -->
+      <div class="arch-row bot">
+        <div class="arch-node admin">
+          <div class="node-title">管理后台</div>
+          <div class="node-sub">角色权限 / 日志审计</div>
+        </div>
+      </div>
+    </div>
+    <div class="specs-row">
+      <span>原生 PHP + Vanilla JS，零框架依赖</span>
+      <span>SSE 流式输出，逐字打字体验</span>
+      <span>PWA 离线可用 + PC/移动端/小程序全覆盖</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 4: AI核心创新 ═══════════ -->
+<div class="section">
+  <div class="section-inner">
+    <div class="section-label">核心创新</div>
+    <h2 class="section-title">AI 不是聊天机器人，<br>是系统的第二条 UI</h2>
+    <div class="split-row wide-left">
+      <div class="text-col">
+        <p class="text-body" style="font-size:0.92rem;color:var(--text2);line-height:1.7;">
+          传统的医疗 SaaS：用户找菜单、找页面、填表单、提交。<br>
+          <strong style="color:var(--text);">本系统的做法：用户说话，AI Agent 自动完成全部操作。</strong>
+        </p>
+        <p class="text-body" style="font-size:0.92rem;color:var(--text2);line-height:1.7;">
+          每个功能模块同时拥有传统表单 UI 和 AI 对话出口。AI 作为应用的路由器层——它理解用户意图，自主决定调用哪个工具、收集哪些参数、什么时候执行。用户从始至终只需要在对话界面说话。
+        </p>
+        <div class="tech-block">
+          <span class="comment">// AI Agent 自动路由到功能模块</span><br>
+          <span class="kw">患者</span> → "我刚打了1500单位拜科奇"<br>
+          <span class="kw">AI</span> → 识别意图 → <span class="fn">add_injection_record</span>(dosage:1500, factor:FVIII)<br>
+          <span class="kw">后端</span> → 写库 + 计算活性 + 返回卡片 → <span class="str">前端自动提交</span>
+        </div>
+      </div>
+      <div class="img-col">
+        <div class="img-frame phone">
+          <div class="placeholder-img phone-frame">AI 对话界面</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 5: AI注射记录 ═══════════ -->
+<div class="section section-dark">
+  <div class="section-inner">
+    <div class="section-label">AI Agent · 注射记录</div>
+    <h2 class="section-title">从"找页面填8个字段"<br>到"我打了1500单位"</h2>
+    <div class="split-row wide-right">
+      <div class="img-col">
+        <div class="img-frame">
+          <div class="placeholder-img">AI 注射记录流程</div>
+        </div>
+      </div>
+      <div class="text-col">
+        <div class="value-tag">临床价值：患者依从性从 30% 提升到 90%+，记录门槛几乎为零</div>
+        <div class="tech-block">
+          <span class="comment">// send_ai_message_stream.php 处理流程</span><br>
+          <span class="kw">Round1</span> 非流式调用 <span class="fn">callGLM</span>(messages, tools)<br>
+          &nbsp;&nbsp;→ 检测 tool_calls → <span class="str">空</span>（模型未调工具）<br>
+          <span class="kw">Fallback</span> <span class="fn">routeToolByIntent</span>("我打了1500单位")<br>
+          &nbsp;&nbsp;→ 关键字匹配 "注射"+"打了" → <span class="str">add_injection_record</span><br>
+          <span class="kw">Retry</span> 单工具 auto → 模型提取参数<br>
+          &nbsp;&nbsp;→ dosage:1500, injection_site:出血后治疗<br>
+          <span class="kw">Safety</span> <span class="fn">filterIncompleteToolCalls</span>()<br>
+          &nbsp;&nbsp;→ 参数完整性校验 ✓<br>
+          <span class="kw">Execute</span> → 写库 → <span class="fn">CalculateCurrentActivity</span>()<br>
+          <span class="kw">Round2</span> 流式 → 逐字推送给前端
+        </div>
+        <p style="font-size:0.8rem;color:var(--text2);">三层保底：正常路径 → 关键字路由 → 流式兜底。每层都可能失败，但总有下一层。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 6: 因子活性监测 ═══════════ -->
+<div class="section">
+  <div class="section-inner">
+    <div class="section-label">核心功能 · 活性监测</div>
+    <h2 class="section-title">让"看不见的因子活性"实时可见</h2>
+    <div class="split-row wide-left">
+      <div class="text-col">
+        <div class="value-tag">临床价值：患者知道何时需要补打，医生知道患者的因子消耗模式</div>
+        <div class="tech-block">
+          <span class="comment">// 药代动力学实时计算</span><br>
+          <span class="fn">CalculateCurrentActivity</span>(patient_id, time, dosage)<br>
+          → <span class="kw">读取</span> baseline_activity, half_life, recovery_rate, weight<br>
+          → <span class="kw">查询</span> 最近一次注射记录<br>
+          → hours_diff = TIMESTAMPDIFF(now, last_injection) / 3600<br>
+          → decay_factor = <span class="fn">pow</span>(2, hours_diff / half_life)<br>
+          → <span class="str">C(t) = baseline + max(0, post_activity - baseline) / decay_factor</span><br>
+          <span class="comment">// 基础活性不变，只衰减超出基础的部分</span><br>
+          → 返回实时活性值 (0-100%) → 前端渲染曲线
+        </div>
+        <p style="font-size:0.8rem;color:var(--text3);">
+          核心公式源自《血友病治疗中国指南(2025年版)》推荐的药代动力学模型。<br>
+          支持 VIII/VIII重组/IX/IX重组/VWF 五种因子类型的个性化参数。
+        </p>
+      </div>
+      <div class="img-col">
+        <div class="img-frame">
+          <div class="placeholder-img">凝血因子活性监测曲线</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 7: 留言+AI留言 ═══════════ -->
+<div class="section section-dark">
+  <div class="section-inner">
+    <div class="section-label">AI Agent · 医患留言</div>
+    <h2 class="section-title">从"翻菜单找留言页"<br>到"帮我跟医生说一声"</h2>
+    <div class="split-row wide-right">
+      <div class="img-col">
+        <div class="img-frame">
+          <div class="placeholder-img">AI 留言 / 消息界面</div>
+        </div>
+      </div>
+      <div class="text-col">
+        <div class="value-tag">临床价值：降低沟通门槛，不敢问的问题现在敢问了</div>
+        <div class="tech-block">
+          <span class="comment">// AI 对话中自动触发留言工具</span><br>
+          <span class="kw">患者</span> → "我想给医生留个言，最近膝盖有点疼"<br>
+          <span class="kw">Round1</span> 非流式 → <span class="fn">callGLM</span>() → tool_calls检测<br>
+          <span class="kw">Routing</span> <span class="fn">routeToolByIntent</span>()<br>
+          &nbsp;&nbsp;→ 关键字匹配 "留言"+"医生"<br>
+          &nbsp;&nbsp;→ <span class="str">send_message_to_doctor</span> (messagingMinScore=25)<br>
+          &nbsp;&nbsp;→ <span class="comment">// 留言类工具阈值更高，防止误触发</span><br>
+          <span class="kw">Extract</span> content, department → 写库<br>
+          <span class="kw">Doctor</span> <span class="fn">get_messages</span>() → 医生端实时可见<br>
+          <span class="kw">Reply</span> <span class="fn">reply_message</span>() → 患者端推送
+        </div>
+        <p style="font-size:0.8rem;color:var(--text2);">支持科室路由（血液内科/关节科/康复科/牙科等7个科室）、图片附件、DICOM关联</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 8: DICOM影像 ═══════════ -->
+<div class="section">
+  <div class="section-inner">
+    <div class="section-label">核心功能 · 医学影像</div>
+    <h2 class="section-title">DICOM 影像统一管理</h2>
+    <div class="split-row wide-left">
+      <div class="text-col">
+        <div class="value-tag">临床价值：影像数据和病程数据放在一起，医生一次看完</div>
+        <div class="tech-block">
+          <span class="comment">// DICOM 影像处理链路</span><br>
+          <span class="kw">上传</span> <span class="fn">dicom_optimized</span>() → 分片上传大文件<br>
+          <span class="kw">存储</span> → uploads/dicom/patient_{id}/{batch_id}/<br>
+          <span class="kw">预览</span> <span class="fn">dicom_preview</span>() → 服务端渲染缩略图<br>
+          <span class="kw">下载</span> <span class="fn">dicom_download</span>() → 原始DCM文件<br>
+          <span class="kw">关联</span> → dicom_batch_id 关联到留言/手术记录<br>
+          <span class="comment">// 支持 ZIP 批量上传 → 自动解包 → 逐文件入库</span>
+        </div>
+        <p style="font-size:0.8rem;color:var(--text3);">
+          支持多种 DICOM 模态（MRI/CT/X光/超声）。影像通过 batch_id 与留言、手术记录关联，形成完整证据链。
+        </p>
+      </div>
+      <div class="img-col">
+        <div class="img-frame">
+          <div class="placeholder-img">DICOM 影像管理界面</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 9: 手术管理+不良事件 ═══════════ -->
+<div class="section section-dark">
+  <div class="section-inner">
+    <div class="section-label">核心功能 · 手术管理</div>
+    <h2 class="section-title">从纸质手术记录到结构化数据</h2>
+    <div class="split-row wide-right">
+      <div class="img-col">
+        <div class="img-frame">
+          <div class="placeholder-img">手术记录管理界面</div>
+        </div>
+      </div>
+      <div class="text-col">
+        <div class="value-tag">临床价值：围手术期因子用量全记录，术后追踪不再靠电话</div>
+        <div class="tech-block">
+          <span class="comment">// 手术记录管理 + OCR 识别</span><br>
+          <span class="kw">录入</span> 手动填写 / AI 对话 / OCR 拍照识别<br>
+          <span class="fn">toolCreateSurgeryRecord</span>(db, patientId, args)<br>
+          &nbsp;&nbsp;→ 写入 surgery_monitoring 表<br>
+          &nbsp;&nbsp;→ 字段: surgery_date, surgery_type, hospital,<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;factor_usage[], notes, surgeon, department<br>
+          <span class="kw">OCR</span> <span class="fn">ocr_surgery</span>() → GLM-5V-Turbo 识别手术记录照片<br>
+          <span class="kw">编辑</span> <span class="fn">toolEditSurgeryRecord</span>() → 更新<br>
+          <span class="kw">删除</span> <span class="fn">toolDeleteSurgeryRecord</span>() → 软删除
+        </div>
+      </div>
+    </div>
+    <hr class="section-divider">
+    <div>
+      <div class="section-label" style="margin-bottom:12px;">安全监测</div>
+      <div class="split-row wide-left">
+        <div class="text-col">
+          <div class="value-tag accent">术后不良事件主动上报</div>
+          <div class="tech-block">
+            <span class="comment">// 不良事件上报流程</span><br>
+            <span class="kw">触发</span> AI对话 / 手术监测页 / 手动入口<br>
+            <span class="fn">toolReportAdverseEvent</span>(db, patientId, args)<br>
+            &nbsp;&nbsp;→ 写入 adverse_event_reports 表<br>
+            &nbsp;&nbsp;→ 字段: event_type, severity, description,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;occurrence_time, related_surgery_id<br>
+            <span class="kw">医生</span> 后台实时可见 → 风险评估 → 干预建议
+          </div>
+          <p style="font-size:0.8rem;color:var(--text2);">ensureAdverseEventReportsTable() 自动建表。与手术记录关联，形成手术→事件→处置的完整追溯链。</p>
+        </div>
+        <div class="img-col">
+          <div class="img-frame">
+            <div class="placeholder-img">不良事件报告界面</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 10: 靶关节+马塔西单抗 ═══════════ -->
+<div class="section">
+  <div class="section-inner">
+    <div class="section-label">核心功能 · 关节管理</div>
+    <h2 class="section-title">靶关节与假瘤长期追踪</h2>
+    <div class="split-row wide-left">
+      <div class="text-col">
+        <div class="value-tag">临床价值：反复出血关节的系统性监测，血友病最严重的慢性并发症</div>
+        <div class="tech-block">
+          <span class="comment">// 靶关节记录与管理</span><br>
+          <span class="fn">toolAddTargetJoint</span>(db, patientId, args)<br>
+          &nbsp;&nbsp;→ 写入 target_joint_records 表<br>
+          &nbsp;&nbsp;→ 字段: joint_code(肩/肘/腕/髋/膝/踝), side(左/右),<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;bleed_count_6m, pain_level, range_of_motion,<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;gilbert_stage, recorded_date<br>
+          <span class="fn">toolAddPseudotumorRecord</span>(db, patientId, args)<br>
+          &nbsp;&nbsp;→ 假瘤位置、大小、影像学发现
+        </div>
+        <p style="font-size:0.8rem;color:var(--text3);">基于 Gilbert 分期系统对关节病变进行分级追踪。靶关节定义：6个月内同一关节出血≥3次，系统自动标记。</p>
+      </div>
+      <div class="img-col">
+        <div class="img-frame">
+          <div class="placeholder-img">靶关节管理界面</div>
+        </div>
+      </div>
+    </div>
+    <hr class="section-divider">
+    <div>
+      <div class="section-label" style="margin-bottom:12px;">新药管理</div>
+      <div class="split-row wide-right">
+        <div class="img-col">
+          <div class="img-frame">
+            <div class="placeholder-img">马塔西单抗监测界面</div>
+          </div>
+        </div>
+        <div class="text-col">
+          <div class="value-tag">马塔西单抗（Marstacimab）168小时保护期智能倒计时</div>
+          <div class="tech-block">
+            <span class="comment">// 马塔西单抗保护期算法</span><br>
+            <span class="kw">注射记录</span> <span class="fn">save_marstacimab</span>(patient_id, spec_mg, time)<br>
+            &nbsp;&nbsp;→ spec: 150mg / 300mg<br>
+            &nbsp;&nbsp;→ protection_hours = <span class="str">168</span> (7天)<br>
+            <span class="kw">状态计算</span> <span class="fn">get_marstacimab_records</span>(patient_id)<br>
+            &nbsp;&nbsp;→ 取最近一次注射时间<br>
+            &nbsp;&nbsp;→ elapsed = now - injection_time<br>
+            &nbsp;&nbsp;→ remaining = max(0, 168*3600 - elapsed)<br>
+            &nbsp;&nbsp;→ progress = elapsed / (168*3600) * 100%
+          </div>
+          <p style="font-size:0.8rem;color:var(--text3);">传统因子半衰期8-24小时，马塔西单抗保护期长达7天——需要完全不同的管理逻辑。系统同时支持两类药物的独立追踪。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 11: 风险监测 ═══════════ -->
+<div class="section section-dark">
+  <div class="section-inner">
+    <div class="section-label">核心功能 · 风险预警</div>
+    <h2 class="section-title">出血风险自动分析，<br>从被动记录到主动预警</h2>
+    <div class="split-row wide-left">
+      <div class="text-col">
+        <div class="value-tag accent">医生看到的不再是"患者说"，而是系统计算的风险等级</div>
+        <div class="tech-block">
+          <span class="comment">// risk_monitoring.php 风险分析引擎</span><br>
+          <span class="fn">bleeding_risk_analysis</span>(patient_id)<br>
+          &nbsp;&nbsp;→ 聚合: 近期出血次数 + 出血部位 + 严重程度<br>
+          &nbsp;&nbsp;→ 因子消耗趋势 + 活性低谷时间<br>
+          &nbsp;&nbsp;→ 靶关节状态 + 抗体(inhibitor)状态<br>
+          &nbsp;&nbsp;→ 风险等级: 低/中/高<br>
+          <span class="kw">医生端</span> <span class="fn">bleeding_report</span>()<br>
+          &nbsp;&nbsp;→ 低风险出血事件汇总 → 趋势分析
+        </div>
+        <p style="font-size:0.8rem;color:var(--text2);">不只是记录出血，而是基于多次出血事件的模式识别。风险趋势变化，医生提前干预，防止靶关节形成。</p>
+      </div>
+      <div class="img-col">
+        <div class="img-frame">
+          <div class="placeholder-img">出血风险监测界面</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 12: 医生端 ═══════════ -->
+<div class="section">
+  <div class="section-inner">
+    <div class="section-label">医生端</div>
+    <h2 class="section-title">患者全病程数据一屏看完</h2>
+    <div class="split-row wide-right">
+      <div class="img-col">
+        <div class="img-frame">
+          <div class="placeholder-img">医生管理后台界面</div>
+        </div>
+      </div>
+      <div class="text-col">
+        <div class="value-tag">复诊时医生3分钟掌握患者半年病程，不再靠口述</div>
+        <div class="tech-block">
+          <span class="comment">// 医生端数据聚合</span><br>
+          <span class="fn">doctor_ai_context</span>(patient_id)<br>
+          &nbsp;&nbsp;→ 去标识化患者数据聚合<br>
+          &nbsp;&nbsp;→ 注射记录时间线 + 因子消耗趋势<br>
+          &nbsp;&nbsp;→ 出血事件统计 + 靶关节状态<br>
+          &nbsp;&nbsp;→ 手术史 + 不良事件<br>
+          &nbsp;&nbsp;→ 马塔西单抗 / 因子活性双轨监测<br>
+          <span class="kw">医生 AI</span> <span class="fn">doctor_ai_stream</span>()<br>
+          &nbsp;&nbsp;→ 基于聚合数据生成临床分析建议<br>
+          <span class="kw">权限</span> 医生只能看自己管辖的患者
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 13: AI Agent架构 ═══════════ -->
+<div class="section section-dark">
+  <div class="section-inner">
+    <div class="section-label">技术架构</div>
+    <h2 class="section-title">AI Agent 的三层防御工程架构</h2>
+    <p class="section-subtitle">send_ai_message_stream.php 从用户消息到最终回答的完整决策链，每一层都有兜底</p>
+    <div class="split-row" style="align-items:start;">
+      <div class="agent-flow">
+        <div class="agent-step"><div class="step-idx">1</div><div class="step-desc">用户消息 → 构建 messages[system, history, user] + tools[]</div><div class="step-tag">准备</div></div>
+        <div class="agent-step"><div class="step-idx">2</div><div class="step-desc">Round1 非流式 callGLM(messages, tools) → 探测 tool_calls</div><div class="step-tag">探测</div></div>
+        <div class="agent-step"><div class="step-idx">3</div><div class="step-desc">tool_calls 为空？→ routeToolByIntent() 关键字匹配</div><div class="step-tag">兜底1</div></div>
+        <div class="agent-step"><div class="step-idx">4</div><div class="step-desc">路由命中？→ 单工具 auto retry → 模型自行判断参数完整性</div><div class="step-tag">兜底2</div></div>
+        <div class="agent-step"><div class="step-idx warn">5</div><div class="step-desc">filterIncompleteToolCalls() → 后端参数安全校验，拦截残缺调用</div><div class="step-tag">安全网</div></div>
+        <div class="agent-step"><div class="step-idx">6</div><div class="step-desc">过滤后为空+无文本？→ callGLMStream 纯文本保底重试</div><div class="step-tag">兜底3</div></div>
+        <div class="agent-step"><div class="step-idx">7</div><div class="step-desc">执行工具 → 写库/查询 → 构建 tool_result → 追加到 messages</div><div class="step-tag">执行</div></div>
+        <div class="agent-step"><div class="step-idx">8</div><div class="step-desc">Round2 流式 callGLMStream → SSE 逐 token 推送前端渲染</div><div class="step-tag">输出</div></div>
+      </div>
+      <div class="text-col">
+        <p style="font-size:0.88rem;color:var(--text2);line-height:1.7;">
+          <strong>为什么不直接用流式？</strong><br>
+          DeepSeek 在流式模式下 Function Calling 不稳定。Round1 用非流式探测是否需要调工具，确定后再 Round2 流式输出——在模型能力和用户体验之间找到最优解。
+        </p>
+        <p style="font-size:0.88rem;color:var(--text2);line-height:1.7;">
+          <strong>为什么需要三层兜底？</strong><br>
+          医疗场景不允许 AI 没听懂。正常路径失败 → 关键字路由 → 流式重试。每一层都可能失败，但总有下一层接住——这是生产级 Agent 和 Demo 的分界线。
+        </p>
+        <div class="value-tag">工程亮点：~3300行 PHP，17个工具，全在后端闭环，前端只消费 SSE 事件</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 14: 数据安全 ═══════════ -->
+<div class="section">
+  <div class="section-inner">
+    <div class="section-label">安全合规</div>
+    <h2 class="section-title">医疗级数据安全与隐私保护</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <span class="fc-icon">PDO 预处理 + 参数化查询</span>
+        <div class="fc-title">SQL 注入防护</div>
+        <div class="fc-desc">所有数据库操作使用 PDO prepare/execute，从架构层面杜绝 SQL 注入。config.php 统一管理数据库连接。</div>
+      </div>
+      <div class="feature-card">
+        <span class="fc-icon">XSS + CSRF 校验</span>
+        <div class="fc-title">Web 安全</div>
+        <div class="fc-desc">security.php 提供完整的输入过滤、输出编码、CSRF token 验证。所有用户输入经过多层清洗。</div>
+      </div>
+      <div class="feature-card">
+        <span class="fc-icon">去标识化数据展示</span>
+        <div class="fc-title">隐私保护</div>
+        <div class="fc-desc">医生端 AI 分析使用 doctor_ai_context.php 对患者数据进行去标识化处理后再传给 LLM，保护患者隐私。</div>
+      </div>
+      <div class="feature-card">
+        <span class="fc-icon">三角色权限隔离</span>
+        <div class="fc-title">权限控制</div>
+        <div class="fc-desc">患者/医生/管理员各自独立入口和 API 鉴权。医生只能访问自己管辖的患者数据，管理员审计所有操作日志。</div>
+      </div>
+      <div class="feature-card">
+        <span class="fc-icon">API 安全响应头</span>
+        <div class="fc-title">协议安全</div>
+        <div class="fc-desc">X-Content-Type-Options / X-Frame-Options / Referrer-Policy / Permissions-Policy 全量配置。CORS 白名单控制。</div>
+      </div>
+      <div class="feature-card">
+        <span class="fc-icon">参数安全校验链</span>
+        <div class="fc-title">深度防御</div>
+        <div class="fc-desc">filterIncompleteToolCalls 在写库前做最后一层拦截——即使 AI 生成了残缺的工具调用，后端也会拒绝执行。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SLIDE 15: 项目价值 ═══════════ -->
+<div class="section section-dark">
+  <div class="section-inner">
+    <div class="section-label">价值总结</div>
+    <h2 class="section-title">不只是血友病——<br>一套罕见病数字化的完整实现模版</h2>
+    <div class="stats-row">
+      <div class="stat-item">
+        <div class="stat-num">12</div>
+        <div class="stat-label">核心功能模块</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">17</div>
+        <div class="stat-label">AI 工具调用</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">3</div>
+        <div class="stat-label">角色端全覆盖</div>
+      </div>
+    </div>
+    <div class="split-row">
+      <div class="text-col">
+        <p style="font-size:0.92rem;color:var(--text2);line-height:1.7;">
+          <strong>罕见病数字化的核心悖论</strong>：患者少、医生少、投入产出比差，大厂不做、SaaS 不碰。但罕见病患者恰恰最需要数字化工具——病程长、用药复杂、需要终身自我管理。
+        </p>
+        <p style="font-size:0.92rem;color:var(--text2);line-height:1.7;">
+          本系统用原生 PHP + Vanilla JS + LLM API 证明了：<strong>罕见病数字化不需要微服务和千万预算。</strong>
+        </p>
+      </div>
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="sc-title">可复用的系统框架</div>
+          <div class="sc-desc">替换医学指南 → 地中海贫血、戈谢病、庞贝病…<br>替换工具定义 → 新病种的临床路径<br>保留 AI Agent 架构 + 流式 + 三角色权限</div>
+        </div>
+        <div class="summary-card">
+          <div class="sc-title">技术栈</div>
+          <div class="sc-desc">PHP 7.4+ / MySQL 8.0 / Nginx / Vanilla JS / SSE / PWA / 微信小程序</div>
+        </div>
+        <div class="summary-card full">
+          <div class="sc-title">扩展方向</div>
+          <div class="sc-desc">多病种适配 / 可穿戴设备对接 / 多中心临床研究数据采集 / 药物依从性分析 / 智能复诊提醒</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ Navigation ═══════════ -->
+<nav class="nav-dots" id="navDots"></nav>
+<button class="scroll-top" id="scrollTop" title="回到顶部">↑</button>
+
+<script>
+(function() {
+  var sections = document.querySelectorAll('.section, .cover');
+  var navDots = document.getElementById('navDots');
+  var scrollBtn = document.getElementById('scrollTop');
+  var current = 0;
+
+  sections.forEach(function(_, i) {
+    var dot = document.createElement('div');
+    dot.className = 'nav-dot';
+    dot.onclick = function() { goTo(i); };
+    navDots.appendChild(dot);
+  });
+
+  function updateNav() {
+    var dots = navDots.querySelectorAll('.nav-dot');
+    dots.forEach(function(d, i) {
+      d.classList.toggle('active', i === current);
+    });
+  }
+
+  function goTo(i) {
+    if (i < 0 || i >= sections.length) return;
+    current = i;
+    sections[current].scrollIntoView({ behavior: 'smooth' });
+    updateNav();
+  }
+
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        var idx = Array.from(sections).indexOf(entry.target);
+        if (idx >= 0) { current = idx; updateNav(); }
+      }
+    });
+  }, { threshold: 0.4 });
+  sections.forEach(function(s) { observer.observe(s); });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+      e.preventDefault(); goTo(current + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault(); goTo(current - 1);
+    }
+  });
+
+  window.addEventListener('scroll', function() {
+    scrollBtn.classList.toggle('visible', window.scrollY > 400);
+  });
+  scrollBtn.onclick = function() { window.scrollTo({ top: 0, behavior: 'smooth' }); };
+
+  updateNav();
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: hemophilia-app
+    ports:
+      - "80:80"
+    volumes:
+      - ./uploads:/var/www/html/uploads
+      - ./logs:/var/www/html/logs
+      - ./.env:/var/www/html/.env
+    environment:
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_NAME=hemophilia_db
+      - DB_USER=hemophilia
+      - DB_PASS=${DB_PASS:-hemophilia_secret}
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      - GLM_API_KEY=${GLM_API_KEY}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.4
+    container_name: hemophilia-db
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./hemophilia_db.sql:/docker-entrypoint-initdb.d/01_schema.sql
+      - ./migrations/003_runtime_tables.sql:/docker-entrypoint-initdb.d/02_migration.sql
+      - ./migrations/004_fix_schema.sql:/docker-entrypoint-initdb.d/03_fix_schema.sql
+      - ./migrations/005_business_logic_fixes.sql:/docker-entrypoint-initdb.d/04_business_logic_fixes.sql
+      - ./migrations/006_ai_sessions.sql:/docker-entrypoint-initdb.d/05_ai_sessions.sql
+    environment:
+      - MYSQL_ROOT_PASSWORD=${DB_ROOT_PASS:-root_secret}
+      - MYSQL_DATABASE=hemophilia_db
+      - MYSQL_USER=hemophilia
+      - MYSQL_PASSWORD=${DB_PASS:-hemophilia_secret}
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+    restart: unless-stopped
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: hemophilia-pma
+    ports:
+      - "8080:80"
+    environment:
+      - PMA_HOST=db
+      - PMA_USER=hemophilia
+      - PMA_PASSWORD=${DB_PASS:-hemophilia_secret}
+    depends_on:
+      - db
+    restart: unless-stopped
+
+volumes:
+  mysql_data:

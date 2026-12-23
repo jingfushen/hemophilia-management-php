@@ -1,0 +1,3304 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-patient-theme="anthropic" data-patient-page="ai">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>血友病AI助手</title>
+    <script src="../common/auth-interceptor.js"></script>
+    <script src="../common/data-sync.js?v=20260726sync2"></script>
+    <link rel="stylesheet" href="../common/patient-mobile-ui.css?v=20260721ui4">
+    <script src="../assets/vendor/lucide/lucide.min.js?v=20260721icons2"></script>
+    <script src="../common/lucide-safe.js?v=20260721icons2"></script>
+    <!-- 底部导航栏样式 v3 (优化排版与图标) -->
+    <style>.module-nav{position:fixed!important;bottom:0!important;left:0!important;right:0!important;background:#fff!important;border-top:1px solid rgba(0,0,0,.06)!important;z-index:50!important;box-shadow:0 -2px 16px rgba(0,0,0,.05)!important;padding-bottom:env(safe-area-inset-bottom)!important}.module-scroll{display:flex;justify-content:space-around;align-items:center;gap:2px;padding:4px 6px calc(6px+env(safe-area-inset-bottom))!important;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch}.module-scroll::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}.nav-item{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px!important;padding:4px 8px!important;min-height:44px!important;min-width:52px!important;background:transparent!important;border:none!important;border-radius:12px!important;cursor:pointer!important;color:#a8a29e!important;transition:all .22s cubic-bezier(.25,.46,.45,.94)!important;font-family:-apple-system,'SF Pro Text',sans-serif!important;font-size:10px!important;font-weight:500!important;white-space:nowrap!important;line-height:1!important;text-decoration:none!important;box-shadow:none!important;flex-shrink:0!important;opacity:1!important;visibility:visible!important;-webkit-tap-highlight-color:transparent!important;user-select:none!important;position:relative!important}.nav-item i{font-size:20px!important;display:block!important;margin-right:0!important;color:inherit!important;transition:transform .25s ease, color .2s ease!important}.nav-item span{display:block!important;font-size:11px!important;letter-spacing:.02em!important;text-align:center!important;transition:color .2s ease!important}.nav-item:hover{color:#ad5034!important;background:rgba(201,100,66,.04)!important}.nav-item:hover i{transform:scale(1.08) translateY(-1px)!important}.nav-item:active{transform:scale(.9)!important}.nav-item.active{color:#ad5034!important;background:rgba(201,100,66,.07)!important;font-weight:600!important}.nav-item.active i{color:#ad5034!important;transform:scale(1.15) translateY(-1px)!important}.nav-item.active::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:14px;height:2.5px;border-radius:2px;background:linear-gradient(90deg,#ad5034,#c96442);animation:dotIn .3s ease-out}@keyframes dotIn{from{width:0;opacity:0}to{width:14px;opacity:1}}</style>
+    <link rel="stylesheet" href="style.css?v=20260721ai4">
+    <!-- 嵌入模式布局：iframe 内简洁 Flex 列布局 -->
+    <style id="embed-override">
+        /* 隐藏子页面自带的底部导航（父页面已有） */
+        body.embed-mode > main > .module-nav,
+        body.embed-mode .module-nav { display: none !important; }
+
+        body.embed-mode {
+            background: var(--bg) !important;
+            height: 100% !important;
+            overflow: hidden !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+
+        body.embed-mode .header {
+            display: none !important;
+        }
+
+        /* 主区域：占据所有剩余空间 */
+        body.embed-mode .main {
+            flex: 1 1 auto !important;
+            display: flex !important;
+            flex-direction: column !important;
+            overflow: hidden !important;
+            min-height: 0 !important;
+        }
+
+        /* 聊天区：弹性填充 */
+        body.embed-mode .chat-area {
+            flex: 1 1 auto !important;
+            overflow-y: auto !important;
+            min-height: 0 !important;
+            padding-bottom: 28px !important;
+            scroll-padding-bottom: 28px;
+        }
+
+        /* 输入栏：作为主区域的独立 Flex 子项，不覆盖消息滚动区 */
+        body.embed-mode .input-bar {
+            position: relative !important;
+            left: auto !important;
+            right: auto !important;
+            bottom: auto !important;
+            z-index: 3 !important;
+            flex-shrink: 0 !important;
+            pointer-events: auto !important;
+        }
+    </style>
+    <script src="../common/wx-h5-adapter.js?v=20260403"></script>
+    <!-- 图片上传按钮样式 -->
+    <style>
+        .img-upload-btn {
+            width: 36px; height: 36px;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(16,58,54,.05); border: none;
+            border-radius: 8px; color: #54716d;
+            cursor: pointer; flex-shrink: 0;
+            pointer-events: auto;
+            transition: transform .28s cubic-bezier(.2,.8,.2,1), color .28s cubic-bezier(.2,.8,.2,1), background .28s cubic-bezier(.2,.8,.2,1);
+            position: relative;
+        }
+        .img-upload-btn:hover { background: rgba(201,100,66,0.1); color: #30302e; }
+        .img-upload-btn:active { background: rgba(201,100,66,0.16); color: #30302e; transform: scale(0.92); }
+        .img-upload-btn svg { width: 20px; height: 20px; }
+        .img-upload-btn.has-image { color: #30302e; background: rgba(201,100,66,0.12); }
+        .img-upload-btn .img-dot {
+            position: absolute;
+            top: 2px; right: 2px;
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: #3d745b;
+            display: none;
+        }
+        .img-upload-btn.has-image .img-dot { display: block; }
+
+        /* 图片预览条（显示在输入框上方） */
+        .img-preview-bar {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: transparent;
+            pointer-events: auto;
+        }
+        .img-preview-bar.show { display: flex; }
+        .img-preview-thumb {
+            width: 48px; height: 48px;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(201,100,66,0.2);
+            flex-shrink: 0;
+            background: #fff;
+        }
+        .img-preview-thumb img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+        .img-preview-thumb .remove-img-btn {
+            position: absolute;
+            top: -5px; right: -5px;
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            background: #b54a40;
+            color: #fff;
+            border: 2px solid #fff;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+            line-height: 1;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+            transition: all 0.15s;
+        }
+        .img-preview-thumb .remove-img-btn:hover {
+            transform: scale(1.1);
+            background: #b54a40;
+        }
+        .img-preview-info {
+            flex: 1; min-width: 0;
+        }
+        .img-preview-name {
+            font-size: 0.75rem; font-weight: 600;
+            color: #2d2a26;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .img-preview-size {
+            font-size: 0.68rem; color: #9b9590;
+            margin-top: 1px;
+        }
+        .img-preview-status {
+            font-size: 0.68rem; color: #a56524;
+            margin-top: 1px;
+        }
+        .img-preview-status.uploaded { color: #3d745b; }
+        .img-preview-status.error { color: #b54a40; }
+
+        /* 移动端图片上传按钮适配 */
+        @media (max-width: 480px) {
+            .img-upload-btn {
+                width: 32px; height: 32px;
+            }
+            .img-upload-btn svg { width: 18px; height: 18px; }
+            .img-preview-thumb {
+                width: 40px; height: 40px;
+            }
+        }
+    </style>
+    <!-- 留言上传对话框样式 -->
+    <style>
+        .msg-upload-dialog {
+            background: #fff !important;
+            border: 1px solid rgba(201,100,66,0.12) !important;
+            border-radius: 14px !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+            max-width: 100% !important;
+        }
+        .msg-upload-header {
+            padding: 14px 16px 10px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .msg-upload-header .mu-icon {
+            width: 32px; height: 32px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #ad5034, #c96442);
+            color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px;
+        }
+        .msg-upload-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #2d2a26;
+        }
+        .msg-upload-subtitle {
+            font-size: 0.72rem;
+            color: #9b9590;
+        }
+        .msg-upload-body {
+            padding: 12px 16px;
+        }
+        .msg-preview-box {
+            background: #f8f7f4;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 14px;
+            font-size: 0.82rem;
+            color: #5a5550;
+            line-height: 1.5;
+            max-height: 100px;
+            overflow-y: auto;
+            word-break: break-word;
+        }
+        .msg-upload-section {
+            margin-bottom: 14px;
+        }
+        .msg-upload-section-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #555570;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .msg-upload-dropzone {
+            border: 2px dashed rgba(201,100,66,0.2);
+            border-radius: 10px;
+            padding: 14px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: rgba(201,100,66,0.02);
+        }
+        .msg-upload-dropzone:hover, .msg-upload-dropzone.drag-over {
+            border-color: #ad5034;
+            background: rgba(201,100,66,0.05);
+        }
+        .msg-upload-dropzone-icon {
+            font-size: 1.6rem;
+            margin-bottom: 4px;
+        }
+        .msg-upload-dropzone-text {
+            font-size: 0.78rem;
+            color: #555570;
+        }
+        .msg-upload-dropzone-hint {
+            font-size: 0.7rem;
+            color: #8888a0;
+        }
+        .msg-image-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .msg-image-preview-item {
+            width: 56px; height: 56px;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(0,0,0,0.08);
+        }
+        .msg-image-preview-item img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+        .msg-image-preview-item .remove-btn {
+            position: absolute;
+            top: 2px; right: 2px;
+            width: 18px; height: 18px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.5);
+            color: #fff;
+            border: none;
+            font-size: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+        .msg-image-preview-item .uploading-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(255,255,255,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        .msg-dicom-file-list {
+            margin-top: 8px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+        .msg-dicom-file-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            background: rgba(52,152,219,0.05);
+            border-radius: 6px;
+            margin-bottom: 4px;
+            font-size: 0.75rem;
+            color: #555570;
+        }
+        .msg-dicom-file-item .file-icon {
+            color: #3498db;
+            flex-shrink: 0;
+        }
+        .msg-dicom-file-item .file-name {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .msg-dicom-file-item .file-size {
+            color: #8888a0;
+            flex-shrink: 0;
+        }
+        .msg-dicom-summary {
+            font-size: 0.73rem;
+            color: #555570;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .msg-upload-clear-btn {
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(231,76,60,0.15);
+            background: #fff;
+            color: #e74c3c;
+            font-size: 0.7rem;
+            cursor: pointer;
+        }
+        .msg-upload-actions {
+            display: flex;
+            gap: 8px;
+            padding: 10px 16px 14px;
+            border-top: 1px solid rgba(0,0,0,0.05);
+        }
+        .msg-upload-submit-btn {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: none;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .msg-upload-submit-btn.primary {
+            background: linear-gradient(135deg, #ad5034, #c96442);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(201,100,66,0.3);
+        }
+        .msg-upload-submit-btn.upload {
+            background: #fff;
+            color: #ad5034;
+            border: 1.5px solid rgba(201,100,66,0.25);
+        }
+        .msg-upload-submit-btn.upload:hover {
+            background: rgba(201,100,66,0.05);
+        }
+        .msg-upload-submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .msg-upload-submit-btn:active {
+            transform: scale(0.96);
+        }
+        .msg-upload-status {
+            font-size: 0.72rem;
+            color: #8888a0;
+            text-align: center;
+            padding: 6px 16px 0;
+            min-height: 22px;
+            transition: color 0.2s;
+        }
+        .msg-upload-status.success { color: #3d745b; }
+        .msg-upload-status.error { color: #e74c3c; }
+        .msg-upload-status.uploading { color: #a56524; }
+    </style>
+<link rel="stylesheet" href="../common/patient-anthropic-overrides.css?v=20260810bookframe4">
+    <link rel="stylesheet" href="editorial-sidebar.css?v=20260810drawer2">
+    <script defer src="../common/patient-anthropic-ui.js?v=20260726a"></script>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <button type="button" class="menu-btn" data-panel-trigger onclick="togglePanel()" aria-label="打开会话与健康资料册" aria-controls="sidePanel" aria-expanded="false" title="会话与健康资料册">
+            <span class="menu-btn-mark"><i data-lucide="book-open"></i></span>
+        </button>
+        <div class="header-brand" aria-label="血友病 AI 助手">
+            <span class="header-brand-mark"><i data-lucide="bot"></i></span>
+            <span class="header-brand-copy">
+                <strong>血友病 AI 助手</strong>
+                <small>患者健康管理</small>
+            </span>
+        </div>
+        <div class="header-actions">
+            <button type="button" class="header-action-btn" onclick="window.location.href='../site/indexdetail.html#section-disclosure'" title="相关利益披露" aria-label="查看相关利益披露">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            </button>
+            <button type="button" class="header-action-btn" onclick="window.location.href='../docs.html'" title="使用说明" aria-label="查看使用说明">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </button>
+            <button type="button" class="header-action-btn" onclick="window.location.href='../site/indexdetail.html'" title="关于平台" aria-label="查看平台介绍">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- 侧滑菜单面板 -->
+    <div class="overlay" id="overlay" onclick="togglePanel()"></div>
+    <aside class="side-panel" id="sidePanel" aria-label="会话与健康资料册" aria-hidden="true">
+        <div class="panel-header">
+            <div class="panel-user-info">
+                <div class="panel-avatar">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </div>
+                <div class="panel-identity-copy">
+                    <span class="panel-identity-kicker">个人资料册</span>
+                    <div class="panel-name" id="panelName">患者</div>
+                    <div class="panel-phone" id="panelPhone">--</div>
+                </div>
+            </div>
+            <button type="button" class="panel-close" onclick="togglePanel()" aria-label="关闭会话与健康资料册" title="关闭资料册">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div class="panel-body">
+            <section class="conversation-panel" aria-labelledby="conversationPanelTitle">
+                <div class="conversation-panel-head">
+                    <div>
+                        <span class="conversation-panel-kicker">AI 对话</span>
+                        <h2 id="conversationPanelTitle">会话历史</h2>
+                    </div>
+                    <button type="button" class="conversation-new-btn" onclick="createNewAiSession()" title="新建会话">
+                        <i data-lucide="square-pen"></i>
+                        <span>新建</span>
+                    </button>
+                </div>
+                <div class="conversation-list" id="conversationList">
+                    <div class="conversation-empty">正在加载会话…</div>
+                </div>
+                <button type="button" class="conversation-more-btn" id="conversationMoreBtn" onclick="loadMoreAiSessions()" style="display:none;">
+                    加载更多
+                </button>
+            </section>
+
+            <div class="panel-section-title">
+                <i data-lucide="heart-pulse"></i>
+                <span>健康数据</span>
+            </div>
+            <div class="health-cards">
+                <div class="health-card card-blue">
+                    <div class="hc-icon">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/></svg>
+                    </div>
+                    <div class="hc-info">
+                        <span class="hc-label">体重</span>
+                        <span class="hc-value" id="dataWeight">-- kg</span>
+                    </div>
+                </div>
+                <div class="health-card card-purple">
+                    <div class="hc-icon">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    </div>
+                    <div class="hc-info">
+                        <span class="hc-label">血友病类型</span>
+                        <span class="hc-value" id="dataType">--</span>
+                    </div>
+                </div>
+                <div class="health-card card-orange">
+                    <div class="hc-icon">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </div>
+                    <div class="hc-info">
+                        <span class="hc-label">半衰期</span>
+                        <span class="hc-value" id="dataHalfLife">-- h</span>
+                    </div>
+                </div>
+                <div class="health-card card-green">
+                    <div class="hc-icon">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    </div>
+                    <div class="hc-info">
+                        <span class="hc-label">当前活性</span>
+                        <span class="hc-value" id="dataActivity">-- %</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-section-title is-spaced">
+                <i data-lucide="notebook-pen"></i>
+                <span>最近注射</span>
+            </div>
+            <div class="injection-card">
+                <div class="injection-info" id="dataLastInjection">暂无记录</div>
+            </div>
+
+            <div class="panel-section-title is-spaced">
+                <i data-lucide="info"></i>
+                <span>关于助手</span>
+            </div>
+            <section class="about-card" aria-labelledby="assistantAboutTitle">
+                <div class="about-intro">
+                    <span class="about-seal" aria-hidden="true"><i data-lucide="book-open"></i></span>
+                    <div class="about-intro-copy">
+                        <span class="about-kicker">患者辅助工具</span>
+                        <h3 id="assistantAboutTitle">记录整理与就诊准备助手</h3>
+                        <p>结合当前账户中的注射、出血、手术和关节记录，协助梳理关键信息，并生成可核对的记录或沟通草稿。</p>
+                    </div>
+                </div>
+
+                <div class="about-scope-list">
+                    <div class="about-scope-item">
+                        <span class="about-scope-icon"><i data-lucide="list-checks"></i></span>
+                        <div>
+                            <strong>可以协助</strong>
+                            <span>整理记录、解释信息、准备就诊问题</span>
+                        </div>
+                    </div>
+                    <div class="about-scope-item is-boundary">
+                        <span class="about-scope-icon"><i data-lucide="shield-check"></i></span>
+                        <div>
+                            <strong>使用边界</strong>
+                            <span>不进行诊断，不替代医生，也不自行调整用药</span>
+                        </div>
+                    </div>
+                </div>
+
+                <dl class="about-meta">
+                    <div>
+                        <dt>对话模型</dt>
+                        <dd>DeepSeek Chat</dd>
+                    </div>
+                    <div>
+                        <dt>参考范围</dt>
+                        <dd>血友病内科指南 · 当前账户健康记录</dd>
+                    </div>
+                </dl>
+
+                <p class="about-assurance"><i data-lucide="stethoscope"></i><span>涉及出血、用药或急症判断时，请以血液科医生和线下诊疗意见为准。</span></p>
+            </section>
+
+            <div class="panel-actions">
+                <button type="button" class="panel-action-btn is-primary" onclick="goToModuleItem(null, 'message')">
+                    <span class="panel-action-icon"><i data-lucide="message-square"></i></span>
+                    <span class="panel-action-copy"><strong>给医生留言</strong><small>整理后发送病情与资料</small></span>
+                    <i class="panel-action-arrow" data-lucide="chevron-right"></i>
+                </button>
+                <button type="button" class="panel-action-btn is-danger" onclick="doLogout()">
+                    <span class="panel-action-icon"><i data-lucide="log-out"></i></span>
+                    <span class="panel-action-copy"><strong>退出登录</strong><small>结束当前账户会话</small></span>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main">
+        <button type="button" class="conversation-trigger" id="conversationTrigger" data-panel-trigger onclick="togglePanel()" title="打开会话与健康资料册" aria-label="打开会话与健康资料册" aria-controls="sidePanel" aria-expanded="false">
+            <span class="conversation-trigger-mark"><i data-lucide="panel-left"></i></span>
+            <span class="conversation-trigger-copy">
+                <small>当前会话</small>
+                <strong id="currentSessionTitle">新对话</strong>
+            </span>
+            <i class="conversation-trigger-arrow" data-lucide="chevron-right"></i>
+        </button>
+        <!-- 聊天消息区 -->
+        <div class="chat-area" id="chatArea">
+            <!-- 欢迎区域 -->
+            <div class="welcome" id="welcomeCard">
+                <section class="ai-command-surface">
+                    <div class="ai-surface-shell">
+                        <div class="ai-agent-mark">
+                            <i data-lucide="bot"></i>
+                        </div>
+                        <div class="ai-surface-title">
+                            <span class="ai-eyebrow">血友病 AI 助手</span>
+                            <h2 class="welcome-greeting">Hi，<span class="greeting-nowrap">今天从哪里开始？</span></h2>
+                        </div>
+                        <button type="button" class="ai-health-link" data-panel-trigger onclick="togglePanel()" aria-label="打开会话与健康资料册" aria-controls="sidePanel" aria-expanded="false" title="打开会话与健康资料册">
+                            <span class="ai-health-link-mark"><i data-lucide="book-open"></i></span>
+                            <span class="ai-health-link-copy"><strong>资料册</strong><small>会话 · 健康档案</small></span>
+                            <i class="ai-health-link-arrow" data-lucide="chevron-right"></i>
+                        </button>
+                    </div>
+                    <p class="ai-brief-copy">我会结合你的注射、出血、手术和靶关节记录，帮你把关键信息整理成可继续追问的对话。</p>
+                    <div class="ai-brief-grid">
+                        <div class="ai-brief-card primary">
+                            <span>当前活性</span>
+                            <strong id="welcomeActivity">-- %</strong>
+                            <small>基于最近一次用药估算</small>
+                        </div>
+                        <div class="ai-brief-card">
+                            <span>最近注射</span>
+                            <strong id="welcomeLastInjection">暂无记录</strong>
+                            <small>回答时自动参考</small>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 快捷提示词 -->
+                <section class="ai-command-board">
+                    <div class="ai-board-copy">
+                        <span class="ai-eyebrow">常用指令</span>
+                        <p>直接选择任务，AI 会继续追问必要信息。</p>
+                    </div>
+                    <div class="prompt-chips-scroll">
+                        <button type="button" class="prompt-chip" onclick="sendQuick('我想记录一下注射记录')">
+                            <i data-lucide="syringe"></i>
+                            <span>记录注射</span>
+                            <small>剂量、部位、出血原因</small>
+                        </button>
+                        <button type="button" class="prompt-chip" onclick="sendQuick('我想给医生留言')">
+                            <i data-lucide="message-square"></i>
+                            <span>给医生留言</span>
+                            <small>整理病情和影像资料</small>
+                        </button>
+                        <button type="button" class="prompt-chip" onclick="sendQuick('我想上传手术记录')">
+                            <i data-lucide="hospital"></i>
+                            <span>上传手术记录</span>
+                            <small>OCR 识别手术病历</small>
+                        </button>
+                        <button type="button" class="prompt-chip" onclick="sendQuick('我想记录靶关节')">
+                            <i data-lucide="bone"></i>
+                            <span>记录靶关节</span>
+                            <small>出血频率与部位追踪</small>
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- AI 生成状态提示 -->
+            <div class="ai-status" id="aiStatus" style="display:none;">
+                <span class="ai-status-spinner"></span>
+                <span class="ai-status-text">AI 正在思考中...</span>
+            </div>
+            <!-- 消息列表 -->
+            <div id="messageList"></div>
+        </div>
+
+        <!-- 输入区域 -->
+        <div class="input-bar" id="inputBar">
+            <!-- 图片预览条 -->
+            <div class="img-preview-bar" id="imgPreviewBar">
+                <div class="img-preview-thumb" id="imgPreviewThumb" style="display:none;">
+                    <img id="imgPreviewImg" src="" alt="预览">
+                    <button class="remove-img-btn" onclick="removeUploadImage()" title="移除图片">&times;</button>
+                </div>
+                <div class="img-preview-info">
+                    <div class="img-preview-name" id="imgPreviewName"></div>
+                    <div class="img-preview-status" id="imgPreviewStatus"></div>
+                </div>
+            </div>
+
+            <!-- 隐藏的文件选择器 -->
+            <input type="file" id="imgFileInput" accept="image/*" style="display:none;" onchange="handleImageSelect(this)">
+
+            <!-- 文字/语音 统一容器 -->
+            <div class="input-box" id="textInputBox">
+                <!-- 图片上传按钮 -->
+                <button class="img-upload-btn" id="imgUploadBtn" onclick="document.getElementById('imgFileInput').click()" title="上传图片">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    <span class="img-dot"></span>
+                </button>
+                <!-- 文字输入 -->
+                <textarea id="msgInput" placeholder="输入消息..."
+                          rows="1"
+                          oninput="autoGrow(this);" onkeydown="onKey(event)"></textarea>
+
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()" aria-label="发送消息" title="发送消息">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+            </div>
+
+        </div>
+
+        <!-- 底部导航栏 -->
+        <nav class="module-nav">
+            <div class="module-scroll">
+                <button class="nav-item active" onclick="goToModuleItem(this, null)">
+                    <i data-lucide="bot"></i><span>AI</span>
+                </button>
+                <button class="nav-item" onclick="goToModuleItem(this, 'message')">
+                    <i data-lucide="stethoscope"></i><span>留言</span>
+                </button>
+                <button class="nav-item" onclick="goToModuleItem(this, 'injection')">
+                    <i data-lucide="syringe"></i><span>注射</span>
+                </button>
+                <button class="nav-item" onclick="goToModuleItem(this, 'mymessage')">
+                    <i data-lucide="message-square"></i><span>消息</span>
+                </button>
+                <button class="nav-item" onclick="goToModuleItem(this, 'surgery')">
+                    <i data-lucide="hospital"></i><span>手术</span>
+                </button>
+                <button class="nav-item" onclick="goToModuleItem(this, 'joint')">
+                    <i data-lucide="bone"></i><span>关节</span>
+                </button>
+                <button class="nav-item" onclick="goToModuleItem(this, 'profile')">
+                    <i data-lucide="user-circle"></i><span>我的</span>
+                </button>
+            </div>
+        </nav>
+    </main>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ========== 嵌入模式检测 ==========
+        var isEmbed = window.location.search.indexOf('embed=1') > -1;
+
+        var DATA_SCOPES_BY_TOOL = {
+            add_injection_record: ['injection', 'patient', 'risk'],
+            record_activity_measurement: ['injection', 'patient', 'risk'],
+            update_injection_record: ['injection', 'patient', 'risk'],
+            delete_injection_record: ['injection', 'patient', 'risk'],
+            create_surgery_record: ['surgery', 'risk'],
+            edit_surgery_record: ['surgery', 'risk'],
+            delete_surgery_record: ['surgery', 'risk'],
+            report_adverse_event: ['surgery', 'risk'],
+            send_message_to_doctor: ['messages'],
+            upload_image_to_doctor: ['messages'],
+            retract_patient_message: ['messages'],
+            add_target_joint: ['joints', 'risk'],
+            add_pseudotumor_record: ['joints', 'risk'],
+            delete_target_joint_record: ['joints', 'risk'],
+            add_marstacimab_record: ['marstacimab', 'injection', 'patient'],
+            update_marstacimab_record: ['marstacimab', 'injection', 'patient'],
+            delete_marstacimab_record: ['marstacimab', 'injection', 'patient']
+        };
+
+        var DIRECT_MUTATION_TOOLS = {
+            update_marstacimab_record: true,
+            delete_marstacimab_record: true
+        };
+
+        function notifyToolDataChanged(toolName, resultData) {
+            var scopes = DATA_SCOPES_BY_TOOL[toolName];
+            if (!scopes) return;
+
+            var detail = {
+                tool: toolName,
+                patientId: patientInfo && patientInfo.id ? String(patientInfo.id) : '',
+                recordId: resultData && (resultData.id || resultData.record_id)
+                    ? String(resultData.id || resultData.record_id)
+                    : ''
+            };
+
+            if (window.AppDataSync) {
+                window.AppDataSync.publish(scopes, detail);
+            } else if (isEmbed && window.parent) {
+                window.parent.postMessage({
+                    type: 'dataChanged',
+                    event: {
+                        type: 'hemophilia:data-changed',
+                        id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2),
+                        timestamp: Date.now(),
+                        scopes: scopes,
+                        detail: detail
+                    }
+                }, window.location.origin);
+            }
+        }
+        if (isEmbed) {
+            document.body.classList.add('embed-mode');
+            var embedComposer = document.getElementById('inputBar');
+            if (embedComposer) {
+                embedComposer.classList.add('embed-composer');
+                embedComposer.setAttribute('role', 'region');
+                embedComposer.setAttribute('aria-label', 'AI 消息输入');
+            }
+        }
+
+        // ==================== 初始化 ====================
+        var API_BASE = (() => {
+            const p = window.location.pathname;
+            return p.includes('/hemophilia-ai/') ? '../api' : '/api';
+        })();
+        var patientInfo = null;
+        var patientData = null;
+        var isLoading = false;
+        var panelOpen = false;
+        var aiSessions = [];
+        var activeSessionId = null;
+        var aiSessionCursor = null;
+        var aiSessionListLoading = false;
+        var aiSessionMessageLoading = false;
+        var aiSessionLoadToken = 0;
+        var loadedSessionMessages = [];
+        var sessionMessagesBeforeId = null;
+
+        (function init() {
+            var saved = localStorage.getItem('currentUser');
+            if (!saved || !(window.PatientAuth && window.PatientAuth.hasUsableSession())) {
+                if (window.PatientAuth) window.PatientAuth.clearSession();
+                showToast('请先登录');
+                setTimeout(function() {
+                    if (isEmbed) { parent.postMessage({ type: 'logout' }, '*'); return; }
+                    window.location.href = '/patient-messages/patient_login.html?redirect='
+                        + encodeURIComponent(window.location.href);
+                }, 1000);
+                return;
+            }
+
+            var expireStr = localStorage.getItem('sessionExpire');
+            if (expireStr && Date.now() > parseInt(expireStr)) {
+                if (window.PatientAuth) {
+                    window.PatientAuth.clearSession();
+                } else {
+                    ['currentUser', 'loginType', 'loginTime', 'sessionExpire', 'authToken'].forEach(function(key) { localStorage.removeItem(key); });
+                }
+                showToast('登录已过期，请重新登录');
+                setTimeout(function() {
+                    if (isEmbed) { parent.postMessage({ type: 'logout' }, '*'); return; }
+                    window.location.href = '/patient-messages/patient_login.html?redirect='
+                        + encodeURIComponent(window.location.href);
+                }, 1000);
+                return;
+            }
+
+            patientInfo = JSON.parse(saved);
+            document.getElementById('panelName').textContent = patientInfo.name || '患者';
+            document.getElementById('panelPhone').textContent = patientInfo.phone || '--';
+
+            // 更新欢迎语中的名字
+            var greeting = document.querySelector('.welcome-greeting');
+            if (greeting && patientInfo.name) {
+                greeting.innerHTML = 'Hi <span class="greeting-name">' + escHtml(patientInfo.name) + '，</span><span class="greeting-nowrap">今天从哪里开始？</span>';
+            }
+
+            loadPatientData();
+            loadAiSessions(true, true);
+            checkAiSubmitResult();
+        })();
+
+        // ==================== AI 持久化会话 ====================
+        function aiSessionStorageKey() {
+            return 'hemophiliaAiActiveSession:' + (patientInfo && patientInfo.id ? patientInfo.id : 'patient');
+        }
+
+        function requestAiSession(url, options) {
+            return fetch(url, options || {}).then(function(response) {
+                return response.text().then(function(text) {
+                    var payload;
+                    try { payload = JSON.parse(text); } catch (e) { payload = null; }
+                    if (!response.ok || !payload || !payload.success) {
+                        var error = new Error(payload && payload.message ? payload.message : ('HTTP ' + response.status));
+                        error.status = response.status;
+                        throw error;
+                    }
+                    return payload.data || {};
+                });
+            });
+        }
+
+        function setAiSessionUiBusy(busy) {
+            document.querySelectorAll('.conversation-new-btn,.conversation-more-btn,.conversation-action-btn,.conversation-item')
+                .forEach(function(el) {
+                    if ('disabled' in el) el.disabled = !!busy;
+                    el.classList.toggle('disabled', !!busy);
+                });
+            var sendButton = document.getElementById('sendBtn');
+            if (sendButton) sendButton.disabled = !!busy;
+        }
+
+        function formatSessionTime(value) {
+            if (!value) return '';
+            var date = new Date(String(value).replace(' ', 'T'));
+            if (isNaN(date.getTime())) return '';
+            var now = new Date();
+            if (date.toDateString() === now.toDateString()) {
+                return String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
+            }
+            return (date.getMonth() + 1) + '/' + date.getDate();
+        }
+
+        function upsertAiSession(session) {
+            if (!session || !session.id) return;
+            var found = false;
+            aiSessions = aiSessions.map(function(item) {
+                if (item.id === session.id) {
+                    found = true;
+                    return Object.assign({}, item, session);
+                }
+                return item;
+            });
+            if (!found) aiSessions.unshift(session);
+            aiSessions.sort(function(a, b) {
+                return String(b.updated_at || '').localeCompare(String(a.updated_at || ''));
+            });
+        }
+
+        function renderAiSessions() {
+            var list = document.getElementById('conversationList');
+            if (!list) return;
+            list.innerHTML = '';
+            if (!aiSessions.length) {
+                list.innerHTML = '<div class="conversation-empty">还没有历史会话。点击“新建”或直接发送消息开始。</div>';
+            } else {
+                aiSessions.forEach(function(session) {
+                    var item = document.createElement('div');
+                    item.className = 'conversation-item' + (session.id === activeSessionId ? ' active' : '');
+                    item.setAttribute('role', 'button');
+                    item.setAttribute('tabindex', '0');
+                    item.onclick = function() { selectAiSession(session.id); };
+                    item.onkeydown = function(event) {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            selectAiSession(session.id);
+                        }
+                    };
+                    item.innerHTML =
+                        '<div class="conversation-item-main">' +
+                            '<div class="conversation-item-title">' + escHtml(session.title || '新对话') + '</div>' +
+                            '<div class="conversation-item-preview">' + escHtml(session.preview || '暂无消息') + '</div>' +
+                            '<div class="conversation-item-meta">' +
+                                formatSessionTime(session.updated_at) + ' · ' + (parseInt(session.message_count || 0, 10)) + ' 条消息' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="conversation-item-actions">' +
+                            '<button type="button" class="conversation-action-btn rename" title="重命名"><i data-lucide="pencil"></i></button>' +
+                            '<button type="button" class="conversation-action-btn danger delete" title="删除"><i data-lucide="trash-2"></i></button>' +
+                        '</div>';
+                    item.querySelector('.rename').onclick = function(event) {
+                        event.stopPropagation();
+                        renameAiSession(session.id, session.title || '新对话');
+                    };
+                    item.querySelector('.delete').onclick = function(event) {
+                        event.stopPropagation();
+                        deleteAiSession(session.id, session.title || '新对话');
+                    };
+                    list.appendChild(item);
+                });
+            }
+            var more = document.getElementById('conversationMoreBtn');
+            if (more) more.style.display = aiSessionCursor ? '' : 'none';
+            setAiSessionUiBusy(isLoading || aiSessionMessageLoading);
+            if (window.renderAppIcons) {
+                window.renderAppIcons(list);
+            } else if (window.lucide) {
+                lucide.createIcons();
+            }
+        }
+
+        function loadAiSessions(reset, autoSelect) {
+            if (aiSessionListLoading) return Promise.resolve();
+            aiSessionListLoading = true;
+            var cursor = reset ? '' : aiSessionCursor;
+            var url = API_BASE + '/ai_sessions.php?action=list&limit=20'
+                + (cursor ? '&cursor=' + encodeURIComponent(cursor) : '');
+            return requestAiSession(url).then(function(data) {
+                var items = Array.isArray(data.items) ? data.items : [];
+                aiSessions = reset ? items : aiSessions.concat(items);
+                aiSessionCursor = data.next_cursor || null;
+                renderAiSessions();
+
+                if (reset && autoSelect) {
+                    var remembered = localStorage.getItem(aiSessionStorageKey());
+                    var target = aiSessions.find(function(item) { return item.id === remembered; })
+                        || aiSessions[0]
+                        || null;
+                    if (target) {
+                        return selectAiSession(target.id, true);
+                    }
+                    prepareBlankAiConversation();
+                }
+            }).catch(function(error) {
+                var list = document.getElementById('conversationList');
+                if (list) list.innerHTML = '<div class="conversation-empty">会话加载失败：' + escHtml(error.message) + '</div>';
+            }).finally(function() {
+                aiSessionListLoading = false;
+            });
+        }
+
+        function loadMoreAiSessions() {
+            if (isLoading || !aiSessionCursor) return;
+            loadAiSessions(false, false);
+        }
+
+        function prepareBlankAiConversation() {
+            activeSessionId = null;
+            loadedSessionMessages = [];
+            sessionMessagesBeforeId = null;
+            localStorage.removeItem(aiSessionStorageKey());
+            var list = document.getElementById('messageList');
+            if (list) list.innerHTML = '';
+            var title = document.getElementById('currentSessionTitle');
+            if (title) title.textContent = '新对话';
+            var welcome = document.getElementById('welcomeCard');
+            if (welcome) welcome.style.display = '';
+            renderAiSessions();
+        }
+
+        function createNewAiSession() {
+            if (isLoading || aiSessionMessageLoading) return;
+            setAiSessionUiBusy(true);
+            requestAiSession(API_BASE + '/ai_sessions.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'create', title: '新对话' })
+            }).then(function(data) {
+                var session = data.session;
+                upsertAiSession(session);
+                return selectAiSession(session.id, true);
+            }).then(function() {
+                if (panelOpen && window.innerWidth <= 720) togglePanel();
+            }).catch(function(error) {
+                showToast(error.message || '新建会话失败');
+            }).finally(function() {
+                setAiSessionUiBusy(false);
+            });
+        }
+
+        function selectAiSession(sessionId, force) {
+            if ((!force && (isLoading || aiSessionMessageLoading)) || !sessionId) return Promise.resolve();
+            activeSessionId = sessionId;
+            localStorage.setItem(aiSessionStorageKey(), sessionId);
+            var session = aiSessions.find(function(item) { return item.id === sessionId; });
+            var title = document.getElementById('currentSessionTitle');
+            if (title) title.textContent = session ? (session.title || '新对话') : '会话';
+            renderAiSessions();
+            return loadAiSessionMessages(sessionId, null, false);
+        }
+
+        function loadAiSessionMessages(sessionId, beforeId, prepend) {
+            if (aiSessionMessageLoading && !prepend) return Promise.resolve();
+            aiSessionMessageLoading = true;
+            var token = ++aiSessionLoadToken;
+            setAiSessionUiBusy(true);
+            var url = API_BASE + '/ai_sessions.php?action=messages&session_id=' + encodeURIComponent(sessionId) + '&limit=50'
+                + (beforeId ? '&before_id=' + encodeURIComponent(beforeId) : '');
+            return requestAiSession(url).then(function(data) {
+                if (token !== aiSessionLoadToken || activeSessionId !== sessionId) return;
+                var items = Array.isArray(data.items) ? data.items : [];
+                loadedSessionMessages = prepend ? items.concat(loadedSessionMessages) : items;
+                sessionMessagesBeforeId = data.next_before_id || null;
+                if (data.session) {
+                    upsertAiSession(data.session);
+                    var title = document.getElementById('currentSessionTitle');
+                    if (title) title.textContent = data.session.title || '新对话';
+                }
+                renderLoadedAiMessages();
+                renderAiSessions();
+            }).catch(function(error) {
+                if (token === aiSessionLoadToken) showToast(error.message || '消息加载失败');
+            }).finally(function() {
+                if (token === aiSessionLoadToken) {
+                    aiSessionMessageLoading = false;
+                    setAiSessionUiBusy(isLoading);
+                }
+            });
+        }
+
+        function loadOlderAiMessages() {
+            if (isLoading || aiSessionMessageLoading || !activeSessionId || !sessionMessagesBeforeId) return;
+            loadAiSessionMessages(activeSessionId, sessionMessagesBeforeId, true);
+        }
+
+        function storedMessageDisplay(message) {
+            var content = String(message.content || '');
+            var attachments = Array.isArray(message.attachments) ? message.attachments : [];
+            if (attachments.length) {
+                content = content.replace(/\n?\[用户上传(?:的图片|了一张图片):[^\]]+\]/g, '').trim();
+            }
+            return { content: content, image: attachments[0] || null };
+        }
+
+        function renderLoadedAiMessages() {
+            var list = document.getElementById('messageList');
+            if (!list) return;
+            list.innerHTML = '';
+            if (sessionMessagesBeforeId) {
+                var moreWrap = document.createElement('div');
+                moreWrap.className = 'history-more-wrap';
+                moreWrap.innerHTML = '<button type="button" class="history-more-btn" onclick="loadOlderAiMessages()">加载更早消息</button>';
+                list.appendChild(moreWrap);
+            }
+            loadedSessionMessages.forEach(function(message) {
+                if (message.role === 'user') {
+                    var display = storedMessageDisplay(message);
+                    addBubble('user', display.content, display.image);
+                } else if (message.role === 'assistant') {
+                    addBubble('ai', message.content || '');
+                }
+            });
+            var welcome = document.getElementById('welcomeCard');
+            if (welcome) welcome.style.display = loadedSessionMessages.length ? 'none' : '';
+            scrollToBottom();
+        }
+
+        function renameAiSession(sessionId, oldTitle) {
+            if (isLoading || aiSessionMessageLoading) return;
+            var title = prompt('输入新的会话标题', oldTitle || '新对话');
+            if (title === null || !title.trim()) return;
+            requestAiSession(API_BASE + '/ai_sessions.php', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'rename', session_id: sessionId, title: title.trim() })
+            }).then(function(data) {
+                upsertAiSession(data.session);
+                if (activeSessionId === sessionId) {
+                    document.getElementById('currentSessionTitle').textContent = data.session.title;
+                }
+                renderAiSessions();
+            }).catch(function(error) {
+                showToast(error.message || '重命名失败');
+            });
+        }
+
+        function deleteAiSession(sessionId, title) {
+            if (isLoading || aiSessionMessageLoading) return;
+            if (!confirm('确定删除会话“' + title + '”吗？会话将立即从列表隐藏，并在 30 天后永久清理。')) return;
+            requestAiSession(API_BASE + '/ai_sessions.php', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'delete', session_id: sessionId })
+            }).then(function() {
+                aiSessions = aiSessions.filter(function(item) { return item.id !== sessionId; });
+                if (activeSessionId === sessionId) {
+                    var next = aiSessions[0] || null;
+                    if (next) return selectAiSession(next.id, true);
+                    prepareBlankAiConversation();
+                } else {
+                    renderAiSessions();
+                }
+            }).catch(function(error) {
+                showToast(error.message || '删除会话失败');
+            });
+        }
+
+        // ==================== 图片上传功能 ====================
+        var pendingImageUrl = null;  // 当前待发送的图片URL
+        var pendingImageFile = null; // 当前待发送的图片File对象
+
+        function handleImageSelect(fileInput) {
+            var file = fileInput.files[0];
+            if (!file) return;
+
+            // 验证文件类型
+            var allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/bmp'];
+            if (allowedTypes.indexOf(file.type) === -1) {
+                showToast('不支持的文件格式，请选择 JPG/PNG/GIF/WebP/BMP 图片');
+                fileInput.value = '';
+                return;
+            }
+
+            // 验证大小 (10MB)
+            if (file.size > 10 * 1024 * 1024) {
+                showToast('图片大小不能超过 10MB');
+                fileInput.value = '';
+                return;
+            }
+
+            pendingImageFile = file;
+            pendingImageUrl = null;
+
+            // 显示预览
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('imgPreviewImg').src = e.target.result;
+                document.getElementById('imgPreviewThumb').style.display = '';
+                document.getElementById('imgPreviewName').textContent = file.name;
+                document.getElementById('imgPreviewStatus').textContent = '准备上传...';
+                document.getElementById('imgPreviewStatus').className = 'img-preview-status';
+                document.getElementById('imgPreviewBar').classList.add('show');
+                document.getElementById('imgUploadBtn').classList.add('has-image');
+            };
+            reader.readAsDataURL(file);
+
+            // 开始上传
+            uploadSelectedImage(file);
+        }
+
+        function uploadSelectedImage(file) {
+            var formData = new FormData();
+            formData.append('file', file);
+
+            document.getElementById('imgPreviewStatus').textContent = '上传中...';
+            document.getElementById('imgPreviewStatus').className = 'img-preview-status';
+
+            fetch(API_BASE + '/upload_message_image.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(result) {
+                if (result.success && result.data && result.data.url) {
+                    pendingImageUrl = result.data.url;
+                    pendingImageFile = null;
+                    document.getElementById('imgPreviewStatus').textContent = '已上传';
+                    document.getElementById('imgPreviewStatus').className = 'img-preview-status uploaded';
+                } else {
+                    throw new Error(result.message || '上传失败');
+                }
+            })
+            .catch(function(err) {
+                document.getElementById('imgPreviewStatus').textContent = '上传失败: ' + (err.message || '未知错误');
+                document.getElementById('imgPreviewStatus').className = 'img-preview-status error';
+                pendingImageUrl = null;
+            });
+        }
+
+        function removeUploadImage() {
+            pendingImageUrl = null;
+            pendingImageFile = null;
+            document.getElementById('imgPreviewBar').classList.remove('show');
+            document.getElementById('imgUploadBtn').classList.remove('has-image');
+            document.getElementById('imgPreviewThumb').style.display = 'none';
+            document.getElementById('imgPreviewImg').src = '';
+            document.getElementById('imgPreviewName').textContent = '';
+            document.getElementById('imgPreviewStatus').textContent = '';
+            document.getElementById('imgPreviewStatus').className = 'img-preview-status';
+            document.getElementById('imgFileInput').value = '';
+        }
+        // ==================== 数据加载 ====================
+        function loadPatientData() {
+            fetch(API_BASE + '/get_patient_ai_data.php?patient_id=' + patientInfo.id)
+                .then(function(res) { return res.text(); })
+                .then(function(resText) {
+                    try {
+                        var result = JSON.parse(resText);
+                        if (result.success) {
+                            patientData = result.data;
+                            updatePatientPanel(patientData);
+                        }
+                    } catch(e) {}
+                })
+                .catch(function(err) { console.error('加载患者数据错误:', err); });
+        }
+
+        function updatePatientPanel(data) {
+            document.getElementById('dataWeight').textContent =
+                (data.weight ? data.weight : '--') + ' kg';
+            document.getElementById('dataType').textContent =
+                data.hemophilia_type ? '血友病' + data.hemophilia_type : '--';
+            document.getElementById('dataHalfLife').textContent =
+                (data.half_life ? data.half_life : '--') + ' h';
+            document.getElementById('dataActivity').textContent =
+                (data.current_activity != null ? data.current_activity : '--') + ' %';
+            var welcomeActivity = document.getElementById('welcomeActivity');
+            if (welcomeActivity) {
+                welcomeActivity.textContent = (data.current_activity != null ? data.current_activity : '--') + ' %';
+            }
+
+            var injInfo = document.getElementById('dataLastInjection');
+            var welcomeLastInjection = document.getElementById('welcomeLastInjection');
+            if (data.latest_injection) {
+                var inj = data.latest_injection;
+                var reason = inj.injection_site || '未知';
+                var detail = reason;
+                var medicineName = inj.medicine_name || inj.notes || '';
+                if (inj.bleeding_site) {
+                    detail += ' / ' + inj.bleeding_site + (inj.bleeding_side ? '(' + inj.bleeding_side + ')' : '');
+                }
+                var t = new Date(inj.injection_time);
+                var timeStr = (t.getMonth()+1) + '/' + t.getDate() + ' ' +
+                    String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0');
+                if (welcomeLastInjection) welcomeLastInjection.textContent = timeStr;
+                if (medicineName) {
+                    injInfo.innerHTML = '<div class="inj-time">' + timeStr + '</div><div class="inj-detail">' + detail + '</div>' + '<div class="inj-medicine">药品：' + escHtml(medicineName) + '</div>';
+                } else {
+                    injInfo.innerHTML = '<div class="inj-time">' + timeStr + '</div><div class="inj-detail">' + detail + '</div>';
+                }
+            } else {
+                injInfo.textContent = '暂无记录';
+                if (welcomeLastInjection) welcomeLastInjection.textContent = '暂无记录';
+            }
+        }
+
+        // ==================== 面板切换 ====================
+        function panelIsPinned() {
+            return !isEmbed && window.matchMedia('(min-width: 1024px)').matches;
+        }
+
+        function syncPanelAccessibility() {
+            var sidePanel = document.getElementById('sidePanel');
+            if (sidePanel) sidePanel.setAttribute('aria-hidden', String(!(panelOpen || panelIsPinned())));
+        }
+
+        function togglePanel() {
+            panelOpen = !panelOpen;
+            var sidePanel = document.getElementById('sidePanel');
+            var panelOverlay = document.getElementById('overlay');
+            sidePanel.classList.toggle('open', panelOpen);
+            panelOverlay.classList.toggle('show', panelOpen);
+            document.querySelectorAll('[data-panel-trigger]').forEach(function(trigger) {
+                trigger.setAttribute('aria-expanded', String(panelOpen));
+            });
+            syncPanelAccessibility();
+            document.body.style.overflow = panelOpen ? 'hidden' : '';
+        }
+
+        window.addEventListener('resize', syncPanelAccessibility);
+        syncPanelAccessibility();
+
+        function doLogout() {
+            if (!confirm('确定退出登录吗？')) return;
+            if (window.PatientAuth) {
+                window.PatientAuth.clearSession();
+            } else {
+                ['currentUser', 'loginType', 'loginTime', 'sessionExpire', 'authToken'].forEach(function(key) { localStorage.removeItem(key); });
+            }
+            if (isEmbed) {
+                parent.postMessage({ type: 'logout' }, '*');
+            } else {
+                window.location.href = '/patient-messages/patient_login.html';
+            }
+        }
+
+
+
+
+        // ==================== 模块入口点击 ====================
+
+
+        function goToModuleItem(el, module) {
+            // 高亮当前选中的模块
+            document.querySelectorAll('.nav-item').forEach(function(item) {
+                item.classList.remove('active');
+            });
+            if (el) el.classList.add('active');
+
+            if (module === null) return; // AI助手本身，无需跳转
+
+            // 嵌入模式下通过 postMessage 通知父页面切换
+            if (isEmbed) {
+                var tabMap = { message:'message', injection:'injection', mymessage:'mymessage', surgery:'surgery', joint:'joint', profile:'profile' };
+                if (tabMap[module]) {
+                    parent.postMessage({ type: 'switchTab', tab: tabMap[module] }, '*');
+                    return;
+                }
+            }
+
+            switch(module) {
+                case 'message':
+                    window.location.href = '../patient-messages/patient_dashboard.html';
+                    break;
+                case 'injection':
+                    window.location.href = '../injection-activity/activity_mobile.html';
+                    break;
+                case 'mymessage':
+                    window.location.href = '../patient-messages/my_messages.html';
+                    break;
+                case 'surgery':
+                            window.location.href = '../injection-activity/surgery_monitor_v2.html?v=20260406_9';
+                    break;
+                case 'joint':
+                    window.location.href = '../injection-activity/target_joint_management.html';
+                    break;
+                case 'profile':
+                    window.location.href = '../patient-profile/profile_mobile.html';
+                    break;
+                case 'calculator':
+                    window.location.href = '../half-life-calculator/half_life_mobile.html';
+                    break;
+                case 'dicom':
+                    window.location.href = '../medical-imaging/index.html';
+                    break;
+                case 'home':
+                    window.location.href = '../index.html';
+                    break;
+                default:
+                    showToast('模块开发中');
+            }
+        }
+
+        // ==================== 静音切换 ====================
+        function toggleMute() {
+            showToast('语音功能开发中');
+        }
+
+        // ==================== 消息发送 ====================
+        function sendQuick(text) {
+            document.getElementById('msgInput').value = text;
+            sendMessage();
+        }
+
+        var finished = false;
+
+        function sendMessage() {
+            var input = document.getElementById('msgInput');
+            var message = input.value.trim();
+            var imageUrl = pendingImageUrl;
+            
+            // 没有文字也没有图片时不允许发送
+            if (!message && !imageUrl) return;
+            if (isLoading) return;
+            if (aiSessionMessageLoading) {
+                showToast('会话消息正在加载，请稍候');
+                return;
+            }
+
+            // 如果图片还在上传中，提示用户等待
+            if (pendingImageFile && !pendingImageUrl) {
+                showToast('图片正在上传中，请稍候...');
+                return;
+            }
+
+            // 隐藏欢迎卡片
+            var wc = document.getElementById('welcomeCard');
+            if (wc) wc.style.display = 'none';
+
+            isLoading = true;
+            finished = false;
+            setAiSessionUiBusy(true);
+            document.getElementById('sendBtn').disabled = true;
+            document.getElementById('sendBtn').classList.add('loading');
+            input.value = '';
+            autoGrow(input);
+
+            // 构建显示和发送的消息内容
+            var displayContent = message || '';
+            var sendContent = message || '';
+            
+            if (imageUrl) {
+                // 在用户气泡中显示图片
+                addBubble('user', message, imageUrl);
+                // 发送时附带图片URL信息
+                if (message) {
+                    sendContent = message + '\n[用户上传的图片: ' + imageUrl + ']';
+                } else {
+                    sendContent = '[用户上传了一张图片: ' + imageUrl + ']';
+                }
+            } else {
+                addBubble('user', message);
+            }
+
+            // 清除图片状态
+            removeUploadImage();
+
+            showAiStatus('AI 正在思考中...');
+
+            fetch(API_BASE + '/send_ai_message_stream.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    session_id: activeSessionId || null,
+                    message: sendContent,
+                    images: imageUrl ? [imageUrl] : []
+                })
+            })
+            .then(function(response) {
+                var contentType = response.headers.get('content-type') || '';
+                if (!response.ok && contentType.indexOf('text/event-stream') === -1) {
+                    throw new Error('HTTP ' + response.status);
+                }
+
+                var reader = response.body.getReader();
+                var decoder = new TextDecoder('utf-8');
+                var buffer = '';
+                var streamObj = null;
+                var toolCardEl = null;
+                var currentToolName = null;
+                var currentToolArgs = null;
+                var hadToolCall = false;
+                var pendingAutoSubmit = null;
+
+                function doFinish() {
+                    if (finished) return;
+                    finished = true;
+                    if (streamObj) {
+                        streamObj.finish();
+                    }
+                    isLoading = false;
+                    document.getElementById('sendBtn').disabled = false;
+                    document.getElementById('sendBtn').classList.remove('loading');
+                    setAiSessionUiBusy(false);
+                    input.focus();
+                    loadAiSessions(true, false);
+                    if (hadToolCall) {
+                        loadPatientData();
+                        // 注射/靶关节/留言工具：后端已直接写库，前端更新状态
+                        if (pendingAutoSubmit) {
+                            var sub = pendingAutoSubmit;
+                            pendingAutoSubmit = null;
+                            // 安全兜底：10秒后如果自动提交还没完成，强制更新卡片为失败
+                            var _timeout = setTimeout(function() {
+                                if (sub.cardEl) {
+                                    var st = sub.cardEl.querySelector('.tool-card-status');
+                                    if (st && st.textContent.indexOf('提交中') !== -1) {
+                                        st.className = 'tool-card-status error';
+                                        st.innerHTML = '<svg width="12"height="12"viewBox="0 0 24 24"fill="none"stroke="#e74c3c"stroke-width="3"stroke-linecap="round"><line x1="18"y1="6"x2="6"y2="18"/><line x1="6"y1="6"x2="18"y2="18"/></svg> 提交超时';
+                                    }
+                                }
+                            }, 10000);
+                            if (sub.toolType === 'add_target_joint' || sub.toolType === 'add_pseudotumor_record') {
+                                autoSubmitTargetJoint(sub.args, sub.resultData, sub.cardEl, _timeout);
+                            } else if (sub.toolType === 'send_message_to_doctor') {
+                                showMessageUploadDialog(sub.args, sub.resultData, sub.cardEl, _timeout);
+                            } else if (sub.toolType === 'add_marstacimab_record') {
+                                autoSubmitMarstacimab(sub.args, sub.resultData, sub.cardEl, _timeout);
+                            } else {
+                                autoSubmitInjection(sub.args, sub.resultData, sub.cardEl, _timeout);
+                            }
+                        }
+                    }
+                }
+
+                function read() {
+                    return reader.read().then(function(result) {
+                        if (result.done) { doFinish(); return; }
+
+                        buffer += decoder.decode(result.value, { stream: true });
+                        var lines = buffer.split('\n');
+                        buffer = lines.pop();
+
+                        for (var i = 0; i < lines.length; i++) {
+                            var line = lines[i].trim();
+                            if (line.indexOf('data: ') !== 0) continue;
+
+                            var jsonStr = line.substring(6);
+                            try { var data = JSON.parse(jsonStr); } catch(e) { continue; }
+
+                            if (data.type === 'session' && data.session) {
+                                activeSessionId = data.session.id;
+                                localStorage.setItem(aiSessionStorageKey(), activeSessionId);
+                                upsertAiSession(Object.assign({
+                                    message_count: 1,
+                                    preview: sendContent
+                                }, data.session));
+                                var activeTitle = document.getElementById('currentSessionTitle');
+                                if (activeTitle) activeTitle.textContent = data.session.title || '新对话';
+                                renderAiSessions();
+                                continue;
+                            }
+
+                            if (data.type === 'tool_call') {
+                                hideAiStatus(); hadToolCall = true;
+                                currentToolName = data.name;
+                                currentToolArgs = data.args || {};
+                                toolCardEl = addToolCard('calling', data.name, data.args);
+                                if (toolCardEl) {
+                                    toolCardEl._toolName = data.name;
+                                    toolCardEl._toolArgs = data.args || {};
+                                }
+                                // 注射记录/靶关节/留言/马塔西单抗工具：流结束后处理
+                                if (data.name === 'add_injection_record' || data.name === 'record_activity_measurement' || data.name === 'add_target_joint' || data.name === 'add_pseudotumor_record' || data.name === 'send_message_to_doctor' || data.name === 'upload_image_to_doctor' || data.name === 'create_surgery_record' || data.name === 'add_marstacimab_record') {
+                                    pendingAutoSubmit = { args: data.args || {}, cardEl: toolCardEl, toolType: data.name };
+                                }
+                                continue;
+                            }
+
+                            if (data.type === 'tool_result') {
+                                if (toolCardEl) {
+                                    toolCardEl._toolName = toolCardEl._toolName || currentToolName;
+                                    toolCardEl._toolArgs = toolCardEl._toolArgs || currentToolArgs || {};
+                                    toolCardEl._resultData = data.data || null;
+                                    updateToolCard(toolCardEl, currentToolName, data.success ? 'success' : 'error', data);
+                                }
+                                // 如果需要上传文件，显示内联上传卡片
+                                if (pendingAutoSubmit && data.data && data.data.needs_file_upload && data.data.upload_type) {
+                                    pendingAutoSubmit = null;
+                                    if (toolCardEl) {
+                                        addUploadCard(toolCardEl, data.data);
+                                    }
+                                }
+                                // 手术记录工具：非上传意图时清除自动提交（由"前往填写"按钮处理）
+                                if (pendingAutoSubmit && (pendingAutoSubmit.toolType === 'create_surgery_record') && !(data.data && data.data.needs_file_upload)) {
+                                    pendingAutoSubmit = null;
+                                }
+                                // 保存 tool_result 的 data 用于直接API提交
+                                if (pendingAutoSubmit && data.data) {
+                                    pendingAutoSubmit.resultData = data.data;
+                                }
+                                // 少数工具由流式接口直接写库，其余新增记录在前端确认成功后广播。
+                                if (data.success && DIRECT_MUTATION_TOOLS[currentToolName]) {
+                                    notifyToolDataChanged(currentToolName, data.data || {});
+                                }
+                                continue;
+                            }
+
+                            if (data.type === 'reasoning_delta' && data.content) {
+                                hideAiStatus();
+                                if (!reasoningStreamObj) {
+                                    reasoningStreamObj = createReasoningStreamBubble();
+                                }
+                                reasoningStreamObj.appendToken(data.content);
+                                continue;
+                            }
+
+                            if (data.type === 'reasoning' && data.content) {
+                                hideAiStatus();
+                                // 非流式兜底：如果内容气泡已存在，需要把 reasoning 插到前面
+                                if (streamObj) {
+                                    var reasoningWrap = document.querySelector('#messageList .reasoning-card-wrap:last-of-type');
+                                    if (!reasoningWrap) {
+                                        addReasoningCard(data.content);
+                                    }
+                                } else if (!reasoningStreamObj) {
+                                    reasoningStreamObj = createReasoningStreamBubble();
+                                    reasoningStreamObj.appendToken(data.content);
+                                    reasoningStreamObj.finish();
+                                    reasoningStreamObj = null;
+                                } else {
+                                    reasoningStreamObj.appendToken(data.content);
+                                }
+                                continue;
+                            }
+
+                            if (data.type === 'token' && data.content) {
+                                hideAiStatus();
+                                // 内容开始输出时，确保思维链卡片先完成
+                                if (reasoningStreamObj) {
+                                    reasoningStreamObj.finish();
+                                    reasoningStreamObj = null;
+                                }
+                                if (!streamObj) streamObj = createStreamingBubble();
+                                streamObj.appendToken(data.content);
+                                continue;
+                            }
+
+                            if (data.type === 'done') { doFinish(); return; }
+                            if (data.type === 'error') {
+                                hideAiStatus();
+                                if (streamObj) { streamObj.remove(); streamObj = null; }
+                                addBubble('ai', '抱歉：' + (data.message || '未知错误'));
+                                doFinish(); return;
+                            }
+                        }
+                        return read();
+                    });
+                }
+                return read();
+            })
+            .catch(function(err) {
+                if (!finished) {
+                    hideAiStatus();
+                    addBubble('ai', '请求失败: ' + err.message);
+                    isLoading = false;
+                    document.getElementById('sendBtn').disabled = false;
+                    document.getElementById('sendBtn').classList.remove('loading');
+                    setAiSessionUiBusy(false);
+                }
+            });
+        }
+
+        // ==================== 思维链渲染（流式实时） ====================
+        var reasoningStreamObj = null;
+
+        function createReasoningStreamBubble() {
+            var list = document.getElementById('messageList');
+            var wrap = document.createElement('div');
+            wrap.className = 'reasoning-card-wrap expanded';
+            wrap.innerHTML =
+                '<div class="reasoning-toggle" onclick="this.parentElement.classList.toggle(\'expanded\')">' +
+                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1.07A7.001 7.001 0 0 1 7.07 19H6a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"/><circle cx="9.5" cy="16" r="1.5"/><circle cx="14.5" cy="16" r="1.5"/></svg>' +
+                    '<span class="reasoning-label streaming">思考中...</span>' +
+                    '<span class="reasoning-count"></span>' +
+                    '<svg class="reasoning-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>' +
+                '</div>' +
+                '<div class="reasoning-body"><pre></pre></div>';
+            list.appendChild(wrap);
+            scrollToBottom();
+
+            var preEl = wrap.querySelector('pre');
+            var countEl = wrap.querySelector('.reasoning-count');
+            var labelEl = wrap.querySelector('.reasoning-label');
+            var rawText = '';
+            var charCount = 0;
+
+            return {
+                appendToken: function(token) {
+                    rawText += token;
+                    charCount = rawText.length;
+                    preEl.textContent = rawText;
+                    countEl.textContent = charCount > 1000 ? (Math.round(charCount / 1000) + 'k 字') : charCount + ' 字';
+                    scrollToBottom();
+                },
+                finish: function() {
+                    if (labelEl) labelEl.textContent = '思考过程';
+                    setTimeout(function() {
+                        wrap.classList.remove('expanded');
+                    }, 800);
+                    return rawText;
+                }
+            };
+        }
+
+        // 非流式兜底：一次性展示完整思维链
+        function addReasoningCard(content) {
+            var list = document.getElementById('messageList');
+            var wrap = document.createElement('div');
+            wrap.className = 'reasoning-card-wrap expanded';
+            var text = (typeof content === 'string') ? content : JSON.stringify(content);
+            var charCount = text.length;
+            var charLabel = charCount > 1000 ? (Math.round(charCount / 1000) + 'k') : charCount;
+            wrap.innerHTML =
+                '<div class="reasoning-toggle" onclick="this.parentElement.classList.toggle(\'expanded\')">' +
+                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1.07A7.001 7.001 0 0 1 7.07 19H6a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"/><circle cx="9.5" cy="16" r="1.5"/><circle cx="14.5" cy="16" r="1.5"/></svg>' +
+                    '<span>思考过程</span>' +
+                    '<span class="reasoning-count">' + charLabel + ' 字</span>' +
+                    '<svg class="reasoning-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>' +
+                '</div>' +
+                '<div class="reasoning-body"><pre>' + escHtml(text) + '</pre></div>';
+            list.appendChild(wrap);
+            scrollToBottom();
+        }
+
+        // ==================== 消息渲染 ====================
+        function addBubble(role, content, imageUrl) {
+            var list = document.getElementById('messageList');
+            var div = document.createElement('div');
+            div.className = 'bubble-wrap ' + role;
+
+            var iconSvg = role === 'ai'
+                ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1.07A7.001 7.001 0 0 1 7.07 19H6a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2zM9.5 16a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>'
+                : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+
+            var bubbleContent = formatContent(content);
+            if (imageUrl && role === 'user') {
+                bubbleContent = '<img src="' + escHtml(protectedMessageImageUrl(imageUrl)) + '" style="max-width:200px;max-height:200px;border-radius:10px;display:block;margin-bottom:6px;" alt="图片">' + (bubbleContent ? '<div style="margin-top:4px;">' + bubbleContent + '</div>' : '');
+            }
+
+            div.innerHTML = '<div class="bubble-avatar ' + role + '">' + iconSvg + '</div>' +
+                '<div class="bubble ' + role + '">' + bubbleContent + '</div>';
+            list.appendChild(div);
+            scrollToBottom();
+        }
+
+        function createStreamingBubble() {
+            var list = document.getElementById('messageList');
+            var wrap = document.createElement('div');
+            wrap.className = 'bubble-wrap ai';
+            var aiAvatarSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1.07A7.001 7.001 0 0 1 7.07 19H6a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2zM9.5 16a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>';
+            wrap.innerHTML = '<div class="bubble-avatar ai">' + aiAvatarSvg + '</div>' +
+                '<div class="bubble ai typing"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>';
+            list.appendChild(wrap);
+            scrollToBottom();
+
+            var bubbleEl = wrap.querySelector('.bubble');
+            var rawText = ''; var started = false;
+
+            return {
+                appendToken: function(token) {
+                    if (!started) { bubbleEl.classList.remove('typing'); bubbleEl.innerHTML = ''; started = true; }
+                    rawText += token;
+                    bubbleEl.innerHTML = formatContent(rawText);
+                    scrollToBottom();
+                },
+                finish: function() {
+                    if (!started) { wrap.remove(); return ''; }
+                    bubbleEl.innerHTML = formatContent(rawText);
+                    return rawText;
+                },
+                remove: function() { wrap.remove(); }
+            };
+        }
+
+        function formatContent(text) {
+            return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+        }
+
+        // ==================== 工具调用卡片 ====================
+        var toolNameMap = {
+            'add_injection_record': { title: '记录注射', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' },
+            'send_message_to_doctor': { title: '留言给医生', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' },
+            'report_adverse_event': { title: '上报不良事件', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>' },
+            'add_target_joint': { title: '记录靶关节', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 14s1.5 2 4 2 4-2 4-2"/><line x1="8" y1="20" x2="16" y2="20"/></svg>' },
+            'add_pseudotumor_record': { title: '记录假瘤', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 14s1.5 2 4 2 4-2 4-2"/><line x1="8" y1="20" x2="16" y2="20"/></svg>' },
+            'create_surgery_record': { title: '登记手术', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>' },
+            'list_injection_records': { title: '查看注射记录', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>' },
+            'record_activity_measurement': { title: '记录注射', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' },
+            'add_marstacimab_record': { title: '记录马塔西单抗', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>' },
+            'list_marstacimab_records': { title: '查看马塔西单抗记录', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>' },
+            'get_marstacimab_status': { title: '马塔西单抗保护状态', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' },
+            'update_marstacimab_record': { title: '修改马塔西单抗记录', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>' },
+            'delete_marstacimab_record': { title: '删除马塔西单抗记录', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>' },
+            'upload_image_to_doctor': { title: '上传图片给医生', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>' }
+        };
+
+        // 工具名称到页面模块的映射
+        var toolToModule = {
+            'add_injection_record': 'injection',
+            'list_injection_records': 'injection',
+            'update_injection_record': 'injection',
+            'delete_injection_record': 'injection',
+            'record_activity_measurement': 'injection',
+            'send_message_to_doctor': 'message',
+            'create_surgery_record': 'surgery',
+            'edit_surgery_record': 'surgery',
+            'delete_surgery_record': 'surgery',
+            'report_adverse_event': 'surgery',
+            'add_target_joint': 'joint',
+            'add_pseudotumor_record': 'joint',
+            'delete_target_joint_record': 'joint',
+            'add_marstacimab_record': 'marstacimab',
+            'list_marstacimab_records': 'marstacimab',
+            'get_marstacimab_status': 'marstacimab',
+            'update_marstacimab_record': 'marstacimab',
+            'delete_marstacimab_record': 'marstacimab',
+            'upload_image_to_doctor': 'message'
+        };
+
+        // 工具名称到页面 URL 的映射
+        var toolPageUrls = {
+            'add_injection_record': '../injection-activity/activity_mobile.html',
+            'list_injection_records': '../injection-activity/activity_mobile.html',
+            'update_injection_record': '../injection-activity/activity_mobile.html',
+            'delete_injection_record': '../injection-activity/activity_mobile.html',
+            'record_activity_measurement': '../injection-activity/activity_mobile.html',
+            'send_message_to_doctor': '../patient-messages/patient_dashboard.html',
+            'create_surgery_record': '../injection-activity/surgery_monitor_v2.html?v=20260406_9',
+            'edit_surgery_record': '../injection-activity/surgery_monitor_v2.html?v=20260406_9',
+            'report_adverse_event': '../injection-activity/surgery_monitor_v2.html?v=20260406_9',
+            'add_target_joint': '../injection-activity/target_joint_management.html',
+            'add_pseudotumor_record': '../injection-activity/target_joint_management.html',
+            'add_marstacimab_record': '../injection-activity/activity_mobile.html?mode=marstacimab',
+            'list_marstacimab_records': '../injection-activity/activity_mobile.html?mode=marstacimab',
+            'get_marstacimab_status': '../injection-activity/activity_mobile.html?mode=marstacimab',
+            'update_marstacimab_record': '../injection-activity/activity_mobile.html?mode=marstacimab',
+            'delete_marstacimab_record': '../injection-activity/activity_mobile.html?mode=marstacimab'
+        };
+
+        function getToolBodyHtml(toolName, toolArgs) {
+            if (toolName === 'add_injection_record' || toolName === 'record_activity_measurement') {
+                var site = toolArgs.injection_site || '--';
+                var dosage = toolArgs.dosage ? toolArgs.dosage + ' IU' : '';
+                var brand = toolArgs.brand_name || '';
+                var bleeding = '';
+                if (toolArgs.bleeding_site) bleeding = '<div class="tc-detail"><span class="tc-dlabel">出血部位</span><strong>' + escHtml(toolArgs.bleeding_site) + '</strong>' + (toolArgs.bleeding_side ? '（' + escHtml(toolArgs.bleeding_side) + '侧）' : '') + '</div>';
+                return '<div class="tc-detail"><span class="tc-dlabel">原因</span><strong>' + escHtml(site) + '</strong>' + (dosage ? ' · <span class="tc-dlabel">剂量</span><strong>' + dosage + '</strong>' : '') + '</div>' + (brand ? '<div class="tc-detail"><span class="tc-dlabel">药品</span><strong>' + escHtml(brand) + '</strong></div>' : '') + bleeding;
+            }
+            if (toolName === 'send_message_to_doctor') {
+                var dept = toolArgs.department || '血液内科'; var content = toolArgs.content || '';
+                return (content ? '<div class="tc-detail"><span class="tc-dlabel">内容</span><strong>' + escHtml(content.length > 50 ? content.substring(0,50)+'...' : content) + '</strong></div>' : '') + '<div class="tc-detail"><span class="tc-dlabel">科室</span><strong>' + escHtml(dept) + '</strong></div>';
+            }
+            if (toolName === 'report_adverse_event') {
+                var content = toolArgs.content || '';
+                var sevMap = { low:'轻微', medium:'一般', high:'严重', critical:'危及生命' }; var sev = sevMap[toolArgs.severity]||'一般';
+                return '<div class="tc-detail"><span class="tc-dlabel">描述</span><strong>' + escHtml(content.length>50?content.substring(0,50)+'...':content) + '</strong></div><div class="tc-detail"><span class="tc-dlabel">严重程度</span><strong>'+sev+'</strong></div>';
+            }
+            if (toolName === 'add_target_joint') {
+                var site = toolArgs.site_name || '--'; var pseudo = toolArgs.is_pseudotumor?' · 伴假瘤':''; var count6m = toolArgs.bleeding_count_6m;
+                return '<div class="tc-detail"><span class="tc-dlabel">部位</span><strong>' + escHtml(site) + '</strong>' + pseudo + '</div>' + (count6m !== undefined ? '<div class="tc-detail"><span class="tc-dlabel">半年出血</span><strong>' + count6m + '次</strong></div>' : '');
+            }
+            if (toolName === 'add_pseudotumor_record') {
+                var loc = toolArgs.location || toolArgs.site_name || '--';
+                return '<div class="tc-detail"><span class="tc-dlabel">位置</span><strong>' + escHtml(loc) + '</strong></div>';
+            }
+            if (toolName === 'create_surgery_record') {
+                var sname=toolArgs.surgery_name||'--',sdate=toolArgs.surgery_date||'未指定',shosp=toolArgs.hospital_name||'--',sdoctor=toolArgs.surgeon_name||'',html='<div class="tc-detail"><span class="tc-dlabel">手术</span><strong>'+escHtml(sname)+'</strong></div>'; html+='<div class="tc-detail"><span class="tc-dlabel">医院</span><strong>'+escHtml(shosp)+'</strong></div>'; html+='<div class="tc-detail"><span class="tc-dlabel">日期</span><strong>'+escHtml(sdate)+'</strong></div>'; if(sdoctor) html+='<div class="tc-detail"><span class="tc-dlabel">医生</span><strong>'+escHtml(sdoctor)+'</strong></div>'; return html;
+            }
+            if (toolName === 'add_marstacimab_record') {
+                var spec = toolArgs.drug_spec_mg || 150; var injTime = toolArgs.injection_time || '';
+                var html2 = '<div class="tc-detail"><span class="tc-dlabel">规格</span><strong>' + spec + 'mg</strong></div>';
+                if (injTime) html2 += '<div class="tc-detail"><span class="tc-dlabel">注射时间</span><strong>' + escHtml(injTime) + '</strong></div>';
+                return html2;
+            }
+            if (toolName === 'list_marstacimab_records' || toolName === 'get_marstacimab_status' || toolName === 'update_marstacimab_record' || toolName === 'delete_marstacimab_record') {
+                var rid = toolArgs.record_id; var html3 = '';
+                if (rid) html3 += '<div class="tc-detail"><span class="tc-dlabel">记录ID</span><strong>#' + rid + '</strong></div>';
+                if (toolArgs.drug_spec_mg) html3 += '<div class="tc-detail"><span class="tc-dlabel">规格</span><strong>' + toolArgs.drug_spec_mg + 'mg</strong></div>';
+                if (toolArgs.injection_time) html3 += '<div class="tc-detail"><span class="tc-dlabel">注射时间</span><strong>' + escHtml(toolArgs.injection_time) + '</strong></div>';
+                return html3 || toolNameMap[toolName] ? toolNameMap[toolName].title : '执行工具';
+            }
+            return toolNameMap[toolName] ? toolNameMap[toolName].title : '执行工具';
+        }
+
+        function getToolResultHtml(toolName, data) {
+            if (!data) return ''; var extra='';
+            if (toolName==='add_injection_record'||toolName==='record_activity_measurement'){if(data.id)extra+='<div class="tc-result">记录编号：#'+data.id+'</div>';if(data.post_injection_activity)extra+='<div class="tc-result tc-result-highlight">估算活性：'+data.post_injection_activity+'%</div>';if(data.factor_type)extra+='<div class="tc-result">因子类型：F'+data.factor_type+'</div>';}
+            else if(toolName==='send_message_to_doctor'){if(data.department)extra+='<div class="tc-result">已发送至：'+escHtml(data.department)+'</div>';if(data.doctor_notified)extra+='<div class="tc-result tc-result-success">医生会收到通知</div>';}
+            else if(toolName==='report_adverse_event'){if(data.severity)extra+='<div class="tc-result">严重程度：'+escHtml(data.severity)+'</div>';if(data.need_doctor_intervention)extra+='<div class="tc-result tc-result-warn">已通知医生介入</div>';if(data.linked_surgery)extra+='<div class="tc-result">已关联手术监测</div>';}
+            else if(toolName==='add_target_joint'||toolName==='add_pseudotumor_record'){if(data.site_name)extra+='<div class="tc-result">部位：'+escHtml(data.site_name)+'</div>';if(data.bleeding_count_6m!==undefined)extra+='<div class="tc-result">近半年出血：'+data.bleeding_count_6m+'次</div>';if(data.is_target_joint)extra+='<div class="tc-result tc-result-warn">已符合靶关节标准（≥3次）</div>';if(data.is_pseudotumor)extra+='<div class="tc-result">伴假瘤</div>';}
+            else if(toolName==='create_surgery_record'){if(data.surgery_case_id)extra+='<div class="tc-result">记录编号：#'+data.surgery_case_id+'</div>';if(data.surgery_name)extra+='<div class="tc-result">手术：'+escHtml(data.surgery_name)+'</div>';if(data.surgery_date)extra+='<div class="tc-result">日期：'+escHtml(data.surgery_date)+'</div>';if(data.hospital_name)extra+='<div class="tc-result">医院：'+escHtml(data.hospital_name)+'</div>';if(data.is_recent_surgery){if(data.high_risk_until)extra+='<div class="tc-result tc-result-warn">14日高风险监测已开启</div>';if(data.high_risk_until)extra+='<div class="tc-result">监测截止：'+escHtml(data.high_risk_until)+'</div>';}else{extra+='<div class="tc-result">既往手术史已存档，未触发风险监测</div>';}if(data.report_link)extra+='<div class="tc-result tc-result-success">手术报告已生成</div>';}
+            else if(toolName==='add_marstacimab_record'){if(data.drug_spec_mg)extra+='<div class="tc-result">规格：'+data.drug_spec_mg+'mg</div>';if(data.protection_period_hours)extra+='<div class="tc-result">保护期：'+data.protection_period_hours+'h</div>';if(data.id)extra+='<div class="tc-result">记录编号：#'+data.id+'</div>';if(data.is_protected)extra+='<div class="tc-result tc-result-success">保护期已开启（168小时）</div>';if(data.remaining_hours)extra+='<div class="tc-result">剩余保护：'+data.remaining_hours+'h</div>';if(data.warning&&data.warning.has_active_protection)extra+='<div class="tc-result tc-result-warn">⚠ 上次注射保护期尚余 '+data.warning.remaining_hours+'h，请确认是否重复注射</div>';}
+            else if(toolName==='get_marstacimab_status'){if(data.is_protected)extra+='<div class="tc-result tc-result-success">当前处于保护期内</div>';else extra+='<div class="tc-result tc-result-warn">当前未受保护</div>';if(data.remaining_hours!==undefined)extra+='<div class="tc-result">剩余保护时间：'+data.remaining_hours+'h</div>';if(data.last_injection){extra+='<div class="tc-result">上次注射：'+escHtml(data.last_injection.injection_time)+'</div>';extra+='<div class="tc-result">规格：'+data.last_injection.drug_spec_mg+'mg</div>';}}
+            else if(toolName==='list_marstacimab_records'){if(data.count!==undefined)extra+='<div class="tc-result">共 '+data.count+' 条记录</div>';if(data.items&&data.items.length>0){var items=data.items.slice(0,3);for(var i=0;i<items.length;i++){var it=items[i];extra+='<div class="tc-result">'+escHtml(it.injection_time)+' · '+it.drug_spec_mg+'mg'+(it.is_protected?' · <span style="color:#3d745b;">保护中</span>':' · <span style="color:#999;">已过期</span>')+'</div>';}}}
+            else if(toolName==='update_marstacimab_record'){if(data.record_id)extra+='<div class="tc-result tc-result-success">记录 #'+data.record_id+' 已更新</div>';}
+            else if(toolName==='delete_marstacimab_record'){if(data.record_id)extra+='<div class="tc-result tc-result-success">记录 #'+data.record_id+' 已删除</div>';}
+            return extra;
+        }
+
+        // 药品名到因子类型的映射（与 activity_mobile.html FACTOR_MEDICINES 一致）
+        var MEDICINE_TO_FACTOR = {};
+        (function() {
+            var map = {
+                'VIII': ['海莫莱士', '绿十字', '泰邦', '康斯平', '双林', '蓉生', '同路', '博雅', '卫光', '南岳'],
+                'VIII_RECOMB': ['任捷', '科跃奇', '诺易', '百因止', '安佳因', '绿茵止', '诺伊特-注射用培罗凝血素α'],
+                'IX': ['泰九安', '蜀阳'],
+                'IX_RECOMB': ['贝赋']
+            };
+            for (var ft in map) {
+                map[ft].forEach(function(med) { MEDICINE_TO_FACTOR[med] = ft; });
+            }
+        })();
+
+        // 直接调用 API 提交注射记录（不跳转页面）
+        function autoSubmitInjection(toolArgs, toolResultData, cardEl, _timeout) {
+            var result = toolResultData || {};
+            var dosage = parseFloat(result.dosage || toolArgs.dosage || toolArgs.dose || 0);
+            if (dosage <= 0) { clearTimeout(_timeout); showToast('剂量信息不完整，无法自动提交'); return; }
+
+            var siteMap = {
+                'regular_prophylaxis': '规律性替代治疗',
+                'post_bleeding_treatment': '出血后治疗',
+                'pre_surgery_prophylaxis': '围手术期治疗'
+            };
+            var siteRaw = result.injection_site || toolArgs.injection_site || toolArgs.site || toolArgs.reason || '';
+            var injectionSite = siteMap[siteRaw] || (siteRaw !== '' ? siteRaw : '规律性替代治疗');
+            var brandName = result.brand_name || toolArgs.brand_name || toolArgs.notes || '';
+            // 根据药名自动推断因子类型
+            var factorType = result.factor_type || toolArgs.factor_type || '';
+            if (!factorType && brandName) {
+                factorType = MEDICINE_TO_FACTOR[brandName] || '';
+            }
+            var injectionTime = result.injection_time || toolArgs.injection_time || '';
+            if (!injectionTime) {
+                var now = new Date();
+                now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+                injectionTime = now.toISOString().slice(0, 16).replace('T', ' ');
+            } else {
+                injectionTime = injectionTime.replace('T', ' ').slice(0, 19);
+            }
+            var activity = parseFloat(result.post_injection_activity || 0);
+            var bleedingSite = result.bleeding_site || toolArgs.bleeding_site || null;
+            var bleedingSide = result.bleeding_side || toolArgs.bleeding_side || null;
+
+            showToast('正在自动提交注射记录...');
+
+            fetch(API_BASE + '/add_injection_record.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    patient_id: patientInfo.id,
+                    injection_time: injectionTime,
+                    injection_dosage: dosage,
+                    factor_type: factorType,
+                    post_injection_activity: activity,
+                    injection_site: injectionSite,
+                    bleeding_site: bleedingSite,
+                    bleeding_side: bleedingSide,
+                    notes: brandName
+                })
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(res) {
+                clearTimeout(_timeout);
+                if (res.success) {
+                    // 更新工具卡片状态为"已提交"
+                    if (cardEl) {
+                        var statusEl = cardEl.querySelector('.tool-card-status');
+                        if (statusEl) {
+                            statusEl.className = 'tool-card-status success';
+                            statusEl.innerHTML = '<svg width="12"height="12"viewBox="0 0 24 24"fill="none"stroke="#3d745b"stroke-width="3"stroke-linecap="round"stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> 已提交';
+                        }
+                    }
+                    // 使用后端返回的实际活性值（后端可能自动计算了更精确的值）
+                    var actualActivity = parseFloat(res.data && res.data.post_injection_activity) || activity;
+                    var savedInjectionTime = (res.data && res.data.injection_time) || injectionTime;
+                    showInjectionSuccessBubble(actualActivity, injectionSite, dosage, savedInjectionTime);
+                    loadPatientData();
+                    notifyToolDataChanged('add_injection_record', res.data || {});
+                } else {
+                    if (cardEl) {
+                        var statusEl = cardEl.querySelector('.tool-card-status');
+                        if (statusEl) {
+                            statusEl.className = 'tool-card-status error';
+                            statusEl.innerHTML = '<svg width="12"height="12"viewBox="0 0 24 24"fill="none"stroke="#e74c3c"stroke-width="3"stroke-linecap="round"><line x1="18"y1="6"x2="6"y2="18"/><line x1="6"y1="6"x2="18"y2="18"/></svg> 提交失败';
+                        }
+                    }
+                    showToast('提交失败：' + (res.message || '未知错误'));
+                }
+            })
+            .catch(function(err) {
+                clearTimeout(_timeout);
+                console.error('注射记录提交失败:', err);
+                if (cardEl) {
+                    var statusEl = cardEl.querySelector('.tool-card-status');
+                    if (statusEl) {
+                        statusEl.className = 'tool-card-status error';
+                        statusEl.innerHTML = '<svg width="12"height="12"viewBox="0 0 24 24"fill="none"stroke="#e74c3c"stroke-width="3"stroke-linecap="round"><line x1="18"y1="6"x2="6"y2="18"/><line x1="6"y1="6"x2="18"y2="18"/></svg> 提交失败';
+                    }
+                }
+                showToast('提交失败，请检查网络');
+            });
+        }
+
+        // 在聊天中显示注射记录提交成功的气泡
+        function showInjectionSuccessBubble(activity, site, dosage, injectionTime) {
+            var statusText = '', statusColor = '';
+            if (activity < 3) { statusText = '自发性出血风险大，建议立即注射凝血因子，避免剧烈活动'; statusColor = '#e74c3c'; }
+            else if (activity < 5) { statusText = '日常生活注意安全，不可进行体育活动'; statusColor = '#e74c3c'; }
+            else if (activity < 10) { statusText = '可进行轻度体育活动，如慢跑'; statusColor = '#f39c12'; }
+            else if (activity < 50) { statusText = '可进行非剧烈对抗的体育活动'; statusColor = '#f39c12'; }
+            else if (activity < 100) { statusText = '活性正常，日常活动无碍'; statusColor = '#27ae60'; }
+            else { statusText = '活性充足，可正常活动'; statusColor = '#27ae60'; }
+
+            var list = document.getElementById('messageList');
+            var div = document.createElement('div');
+            div.className = 'bubble-wrap ai';
+            var aiAvatarSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1.07A7.001 7.001 0 0 1 7.07 19H6a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2zM9.5 16a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>';
+            div.innerHTML = '<div class="bubble-avatar ai">' + aiAvatarSvg + '</div>' +
+                '<div class="bubble ai" style="background:linear-gradient(135deg,#f7f1e8,#f2e4da);border:1px solid rgba(201,100,66,0.12);">' +
+                '<div style="font-weight:700;font-size:0.92rem;color:#ad5034;margin-bottom:8px;">&#10003; 注射记录已自动提交</div>' +
+                '<div style="display:flex;align-items:baseline;gap:6px;margin-bottom:6px;">' +
+                '<span style="font-size:0.8rem;color:#888;">预估活性</span>' +
+                '<span style="font-size:1.6rem;font-weight:800;color:' + statusColor + ';">' + activity.toFixed(1) + '%</span>' +
+                '</div>' +
+                '<div style="font-size:0.78rem;color:#999;margin-bottom:3px;">' + escHtml(site) + (dosage ? ' · ' + dosage + ' IU' : '') + '</div>' +
+                (injectionTime ? '<div style="font-size:0.76rem;color:#6b7f7c;margin-bottom:6px;font-variant-numeric:tabular-nums;">注射时间：' + escHtml(String(injectionTime).replace('T', ' ').slice(0, 19)) + '</div>' : '') +
+                '<div style="font-size:0.8rem;color:#555;line-height:1.5;">' + statusText + '</div>' +
+                '</div>';
+            list.appendChild(div);
+            scrollToBottom();
+        }
+
+        // 流式接口只返回预填数据；持久化必须经过统一风险 API，不能仅显示成功状态。
+        function autoSubmitTargetJoint(toolArgs, toolResultData, cardEl, _timeout) {
+            var data = toolResultData || {};
+            var siteName = data.site_name || toolArgs.site_name || toolArgs.location || '';
+            if (!siteName) {
+                clearTimeout(_timeout);
+                showToast('靶关节记录缺少部位信息，未提交');
+                return;
+            }
+
+            var payload = {
+                patient_id: patientInfo.id,
+                site_name: siteName,
+                bleeding_count_6m: data.bleeding_count_6m !== undefined ? data.bleeding_count_6m : toolArgs.bleeding_count_6m,
+                is_pseudotumor: (data.is_pseudotumor || toolArgs.is_pseudotumor) ? 1 : 0,
+                notes: data.notes || toolArgs.notes || ''
+            };
+            var count6m = Number(payload.bleeding_count_6m);
+            if (!payload.is_pseudotumor && (!Number.isFinite(count6m) || count6m < 3)) {
+                clearTimeout(_timeout);
+                if (cardEl) {
+                    var invalidStatus = cardEl.querySelector('.tool-card-status');
+                    if (invalidStatus) {
+                        invalidStatus.className = 'tool-card-status error';
+                        invalidStatus.textContent = '未达到靶关节标准';
+                    }
+                }
+                showToast('靶关节判定需同一部位近180天出血≥3次');
+                return;
+            }
+
+            fetch(API_BASE + '/risk_monitoring.php?action=submit_target_joint', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(result) {
+                clearTimeout(_timeout);
+                if (!result.success) throw new Error(result.message || '提交失败');
+
+                var saved = result.data || {};
+                if (cardEl) {
+                    var statusEl = cardEl.querySelector('.tool-card-status');
+                    if (statusEl) {
+                        statusEl.className = 'tool-card-status success';
+                        statusEl.innerHTML = '<svg width="12"height="12"viewBox="0 0 24 24"fill="none"stroke="#3d745b"stroke-width="3"stroke-linecap="round"stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> 已提交';
+                    }
+                }
+                var count6m = saved.bleeding_count_6m !== undefined ? saved.bleeding_count_6m : payload.bleeding_count_6m;
+                showTargetJointSuccessBubble(saved.site_name || siteName, Number(count6m) >= 3, !!payload.is_pseudotumor, count6m, toolArgs);
+                loadPatientData();
+                notifyToolDataChanged(
+                    payload.is_pseudotumor ? 'add_pseudotumor_record' : 'add_target_joint',
+                    saved
+                );
+            })
+            .catch(function(error) {
+                clearTimeout(_timeout);
+                if (cardEl) {
+                    var statusEl = cardEl.querySelector('.tool-card-status');
+                    if (statusEl) {
+                        statusEl.className = 'tool-card-status error';
+                        statusEl.innerHTML = '<svg width="12"height="12"viewBox="0 0 24 24"fill="none"stroke="#e74c3c"stroke-width="3"stroke-linecap="round"><line x1="18"y1="6"x2="6"y2="18"/><line x1="6"y1="6"x2="18"y2="18"/></svg> 提交失败';
+                    }
+                }
+                showToast('靶关节记录提交失败：' + (error.message || '未知错误'));
+            });
+        }
+
+        // 在聊天中显示靶关节提交成功的气泡
+        function showTargetJointSuccessBubble(siteName, isTarget, isPseudo, count6m, toolArgs) {
+            var title = isPseudo ? '假瘤记录已自动提交' : '靶关节记录已自动提交';
+            var details = [];
+            details.push('<strong>' + escHtml(siteName) + '</strong>');
+            if (count6m !== undefined && count6m !== null) {
+                details.push('半年出血 ' + count6m + ' 次');
+            }
+            if (isTarget) {
+                details.push('<span style="color:#e74c3c;font-weight:600;">已符合靶关节标准（≥3次）</span>');
+            }
+            if (isPseudo) {
+                details.push('<span style="color:#7b1fa2;font-weight:600;">伴有假瘤</span>');
+            }
+            var tipText = '';
+            if (isTarget) {
+                tipText = '医生将收到靶关节风险提示，建议定期复查关节功能。';
+            } else if (isPseudo) {
+                tipText = '假瘤记录已保存，请遵医嘱进行影像学检查。';
+            } else {
+                tipText = '该部位暂未达到靶关节标准（半年出血≥3次），可随时更新记录。';
+            }
+
+            var list = document.getElementById('messageList');
+            var div = document.createElement('div');
+            div.className = 'bubble-wrap ai';
+            var aiAvatarSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1.07A7.001 7.001 0 0 1 7.07 19H6a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2zM9.5 16a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>';
+            div.innerHTML = '<div class="bubble-avatar ai">' + aiAvatarSvg + '</div>' +
+                '<div class="bubble ai" style="background:linear-gradient(135deg,#f7f1e8,#f2e4da);border:1px solid rgba(201,100,66,0.12);">' +
+                '<div style="font-weight:700;font-size:0.92rem;color:#ad5034;margin-bottom:8px;">&#10003; ' + title + '</div>' +
+                '<div style="font-size:0.85rem;color:#555;margin-bottom:6px;line-height:1.6;">' + details.join(' · ') + '</div>' +
+                '<div style="font-size:0.8rem;color:#888;line-height:1.5;">' + tipText + '</div>' +
+                '</div>';
+            list.appendChild(div);
+            scrollToBottom();
+        }
+
+        // ==================== 留言上传对话框 ====================
+        // 全局状态用于留言对话框内的附件管理
+        var _msgDialogImages = [];       // { file, src, url, uploading }
+        var _msgDialogDicomFiles = [];   // File objects
+
+        function showMessageUploadDialog(toolArgs, toolResultData, cardEl, _timeout) {
+            clearTimeout(_timeout);
+            _msgDialogImages = [];
+            _msgDialogDicomFiles = [];
+
+            var data = toolResultData || {};
+            var dept = data.department || toolArgs.department || '血液内科';
+            var content = data.content || toolArgs.content || '';
+            var antibody = data.antibody || toolArgs.antibody || 'no';
+            var preview = content.length > 120 ? content.substring(0, 120) + '...' : content;
+
+            // 更新工具卡片状态为"等待上传附件"
+            if (cardEl) {
+                var stEl = cardEl.querySelector('.tool-card-status');
+                if (stEl) {
+                    stEl.className = 'tool-card-status calling';
+                    stEl.innerHTML = '<span class="tc-spinner" style="width:10px;height:10px;border-width:1.5px;"></span> 等待上传附件';
+                }
+            }
+
+            var aiAvatarSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1.07A7.001 7.001 0 0 1 7.07 19H6a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2zM9.5 16a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>';
+
+            var list = document.getElementById('messageList');
+            var wrap = document.createElement('div');
+            wrap.className = 'bubble-wrap ai';
+            wrap.id = 'msgUploadDialogWrap';
+
+            // 存储关键数据
+            wrap._dept = dept;
+            wrap._content = content;
+            wrap._antibody = antibody;
+            wrap._cardEl = cardEl;
+            wrap._toolArgs = toolArgs;
+            wrap._toolResultData = toolResultData;
+
+            wrap.innerHTML =
+                '<div class="bubble-avatar ai">' + aiAvatarSvg + '</div>' +
+                '<div class="bubble ai msg-upload-dialog">' +
+                    '<div class="msg-upload-header">' +
+                        '<div class="mu-icon">📝</div>' +
+                        '<div><div class="msg-upload-title">留言已准备就绪</div>' +
+                        '<div class="msg-upload-subtitle">发送至：' + escHtml(dept) + ' | 请附加图片或影像后提交</div></div>' +
+                    '</div>' +
+                    '<div class="msg-upload-body">' +
+                        '<div class="msg-preview-box">' + escHtml(preview) + '</div>' +
+
+                        // 图片上传区域
+                        '<div class="msg-upload-section">' +
+                            '<div class="msg-upload-section-title">📷 上传图片（可选）</div>' +
+                            '<div class="msg-upload-dropzone" id="msgDialogImageDrop">' +
+                                '<div class="msg-upload-dropzone-icon">🖼️</div>' +
+                                '<div class="msg-upload-dropzone-text">点击或拖拽图片到此处</div>' +
+                                '<div class="msg-upload-dropzone-hint">支持 JPG、PNG 格式</div>' +
+                            '</div>' +
+                            '<input type="file" id="msgDialogImageInput" multiple accept="image/*" style="display:none;">' +
+                            '<div class="msg-image-preview" id="msgDialogImagePreview"></div>' +
+                        '</div>' +
+
+                        // DICOM/ZIP 上传区域
+                        '<div class="msg-upload-section">' +
+                            '<div class="msg-upload-section-title">🩻 上传医学影像（可选）</div>' +
+                            '<div class="msg-upload-dropzone" id="msgDialogDicomDrop" role="button" tabindex="0" aria-label="选择 DICOM 文件或 ZIP 压缩包">' +
+                                '<div class="msg-upload-dropzone-icon">📁</div>' +
+                                '<div class="msg-upload-dropzone-text">选择 DICOM 文件或 ZIP 压缩包</div>' +
+                                '<div class="msg-upload-dropzone-hint">支持 .dcm、ZIP 压缩包（单文件最大 50MB）</div>' +
+                            '</div>' +
+                            '<input type="file" id="msgDialogDicomInput" multiple accept=".dcm,.dicom,.dic,.zip" style="display:none;">' +
+                            '<div id="msgDialogDicomFileList" style="display:none;"></div>' +
+                        '</div>' +
+                    '</div>' +
+
+                    // 上传状态提示
+                    '<div class="msg-upload-status" id="msgDialogStatus"></div>' +
+
+                    // 操作按钮：仅发送文字 + 带附件发送
+                    '<div class="msg-upload-actions">' +
+                        '<button type="button" class="msg-upload-submit-btn secondary" id="msgDialogTextOnly">📝 仅发送文字</button>' +
+                        '<button type="button" class="msg-upload-submit-btn primary" id="msgDialogSendAll">📤 上传附件并发送</button>' +
+                    '</div>' +
+                '</div>';
+
+            list.appendChild(wrap);
+            scrollToBottom();
+
+            // ========== 绑定图片上传事件 ==========
+            var imgDrop = wrap.querySelector('#msgDialogImageDrop');
+            var imgInput = wrap.querySelector('#msgDialogImageInput');
+            var imgPreview = wrap.querySelector('#msgDialogImagePreview');
+
+            imgDrop.onclick = function() { imgInput.click(); };
+            imgDrop.ondragover = function(e) { e.preventDefault(); imgDrop.classList.add('drag-over'); };
+            imgDrop.ondragleave = function() { imgDrop.classList.remove('drag-over'); };
+            imgDrop.ondrop = function(e) { e.preventDefault(); imgDrop.classList.remove('drag-over'); _handleMsgDialogImages(e.dataTransfer.files); };
+            imgInput.onchange = function(e) { _handleMsgDialogImages(e.target.files); };
+
+            // ========== 绑定 DICOM/ZIP 上传事件 ==========
+            var dicomDrop = wrap.querySelector('#msgDialogDicomDrop');
+            var dicomInput = wrap.querySelector('#msgDialogDicomInput');
+
+            dicomDrop.onclick = function() { dicomInput.click(); };
+            dicomDrop.onkeydown = function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    dicomInput.click();
+                }
+            };
+
+            dicomDrop.ondragover = function(e) { e.preventDefault(); dicomDrop.classList.add('drag-over'); };
+            dicomDrop.ondragleave = function() { dicomDrop.classList.remove('drag-over'); };
+            dicomDrop.ondrop = function(e) {
+                e.preventDefault();
+                dicomDrop.classList.remove('drag-over');
+                var items = e.dataTransfer.items;
+                if (items) {
+                    for (var i = 0; i < items.length; i++) {
+                        if (items[i].kind === 'file') {
+                            var entry = items[i].webkitGetAsEntry();
+                            if (entry) {
+                                _processMsgDialogDicomEntry(entry, '');
+                            }
+                        }
+                    }
+                }
+                _updateMsgDialogDicomList(wrap);
+            };
+
+            dicomInput.onchange = function(e) {
+                var files = e.target.files;
+                var hasOversize = false;
+                Array.from(files).forEach(function(file) {
+                    // ZIP 文件 50MB 校验
+                    var isZip = (file.name || '').toLowerCase().endsWith('.zip');
+                    if (isZip && file.size > 50 * 1024 * 1024) {
+                        showToast('文件 "' + file.name + '" 超过 50MB 限制，已跳过');
+                        hasOversize = true;
+                        return;
+                    }
+                    file.relativePath = file.name;
+                    _msgDialogDicomFiles.push(file);
+                });
+                if (hasOversize) {
+                    var status = wrap.querySelector('#msgDialogStatus');
+                    if (status) { status.textContent = '⚠️ 部分文件超过 50MB 限制已跳过'; status.className = 'msg-upload-status error'; }
+                }
+                _updateMsgDialogDicomList(wrap);
+                dicomInput.value = '';
+            };
+
+            // ========== 绑定操作按钮 ==========
+            // 仅发送文字：不带上附件
+            wrap.querySelector('#msgDialogTextOnly').onclick = function() {
+                _submitMsgFromDialog(wrap, true);
+            };
+            // 上传附件并发送：先上传 DICOM/ZIP 再提交
+            wrap.querySelector('#msgDialogSendAll').onclick = function() {
+                _submitMsgFromDialog(wrap, false);
+            };
+        }
+
+        // 处理图片文件
+        function _handleMsgDialogImages(files) {
+            Array.from(files).forEach(function(file) {
+                if (!file.type.startsWith('image/')) return;
+                var localUrl = URL.createObjectURL(file);
+                var item = { file: file, src: localUrl, url: null, uploading: true };
+                _msgDialogImages.push(item);
+                _uploadMsgDialogImage(item);
+            });
+            _renderMsgDialogImagePreview();
+        }
+
+        // 上传单张图片
+        function _uploadMsgDialogImage(item) {
+            var formData = new FormData();
+            formData.append('file', item.file);
+
+            fetch(API_BASE + '/upload_message_image.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(result) {
+                if (result.success && result.data && result.data.url) {
+                    item.url = result.data.url;
+                    item.src = result.data.url;
+                    item.uploading = false;
+                } else {
+                    showToast('图片上传失败: ' + (result.message || '未知错误'));
+                    var idx = _msgDialogImages.indexOf(item);
+                    if (idx !== -1) _msgDialogImages.splice(idx, 1);
+                }
+                URL.revokeObjectURL(item.src);
+                _renderMsgDialogImagePreview();
+            })
+            .catch(function(err) {
+                console.error('图片上传错误:', err);
+                showToast('图片上传失败，请重试');
+                var idx = _msgDialogImages.indexOf(item);
+                if (idx !== -1) _msgDialogImages.splice(idx, 1);
+                URL.revokeObjectURL(item.src);
+                _renderMsgDialogImagePreview();
+            });
+        }
+
+        // 渲染图片预览
+        function _renderMsgDialogImagePreview() {
+            var wrap = document.getElementById('msgUploadDialogWrap');
+            if (!wrap) return;
+            var preview = wrap.querySelector('#msgDialogImagePreview');
+            if (!preview) return;
+            preview.innerHTML = '';
+            _msgDialogImages.forEach(function(item, index) {
+                var div = document.createElement('div');
+                div.className = 'msg-image-preview-item';
+                div.innerHTML =
+                    '<img src="' + item.src + '">' +
+                    (item.uploading ? '<div class="uploading-overlay">⏳</div>' : '') +
+                    '<button class="remove-btn" onclick="_removeMsgDialogImage(' + index + ')">✕</button>';
+                preview.appendChild(div);
+            });
+        }
+
+        // 移除图片
+        function _removeMsgDialogImage(index) {
+            _msgDialogImages.splice(index, 1);
+            _renderMsgDialogImagePreview();
+        }
+
+        // 递归处理DICOM拖拽目录
+        function _processMsgDialogDicomEntry(entry, path) {
+            if (entry.isFile) {
+                return new Promise(function(resolve) {
+                    entry.file(function(file) {
+                        file.relativePath = path + file.name;
+                        _msgDialogDicomFiles.push(file);
+                        resolve();
+                    });
+                });
+            } else if (entry.isDirectory) {
+                var reader = entry.createReader();
+                return new Promise(function(resolve) {
+                    reader.readEntries(function(entries) {
+                        var promises = [];
+                        for (var i = 0; i < entries.length; i++) {
+                            promises.push(_processMsgDialogDicomEntry(entries[i], path + entry.name + '/'));
+                        }
+                        Promise.all(promises).then(resolve);
+                    });
+                });
+            }
+        }
+
+        // 更新DICOM文件列表显示
+        function _updateMsgDialogDicomList(wrap) {
+            var container = wrap.querySelector('#msgDialogDicomFileList');
+            if (!container) return;
+
+            if (_msgDialogDicomFiles.length === 0) {
+                container.style.display = 'none';
+                return;
+            }
+
+            container.style.display = 'block';
+            var totalSize = _msgDialogDicomFiles.reduce(function(s, f) { return s + f.size; }, 0);
+
+            var html = '<div class="msg-dicom-summary">' +
+                '<span>📎 <strong>' + _msgDialogDicomFiles.length + '</strong> 个文件，共 <strong>' + _formatMsgFileSize(totalSize) + '</strong></span>' +
+                '<button class="msg-upload-clear-btn" onclick="_clearMsgDialogDicom()">清空</button>' +
+                '</div>';
+
+            var displayFiles = _msgDialogDicomFiles.slice(0, 8);
+            html += '<div class="msg-dicom-file-list">';
+            displayFiles.forEach(function(file) {
+                html += '<div class="msg-dicom-file-item">' +
+                    '<span class="file-icon">' + _getMsgDialogFileIcon(file.name) + '</span>' +
+                    '<span class="file-name" title="' + escHtml(file.relativePath || file.name) + '">' + escHtml(file.relativePath || file.name) + '</span>' +
+                    '<span class="file-size">' + _formatMsgFileSize(file.size) + '</span>' +
+                    '</div>';
+            });
+            if (_msgDialogDicomFiles.length > 8) {
+                html += '<div style="font-size:0.72rem;color:#888;padding:4px 10px;">...还有 ' + (_msgDialogDicomFiles.length - 8) + ' 个文件</div>';
+            }
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function _getMsgDialogFileIcon(filename) {
+            var ext = (filename || '').split('.').pop().toLowerCase();
+            if (['dcm','dicom','dic'].indexOf(ext) !== -1) return '🩻';
+            if (['jpg','jpeg','png','bmp','tiff'].indexOf(ext) !== -1) return '🖼️';
+            if (ext === 'zip') return '🗜️';
+            return '📄';
+        }
+
+        function _formatMsgFileSize(bytes) {
+            if (!bytes) return '0 B';
+            if (bytes >= 1073741824) return (bytes / 1073741824).toFixed(2) + ' GB';
+            if (bytes >= 1048576) return (bytes / 1048576).toFixed(2) + ' MB';
+            if (bytes >= 1024) return (bytes / 1024).toFixed(2) + ' KB';
+            return bytes + ' B';
+        }
+
+        function _clearMsgDialogDicom() {
+            _msgDialogDicomFiles = [];
+            var wrap = document.getElementById('msgUploadDialogWrap');
+            if (wrap) {
+                var fi = wrap.querySelector('#msgDialogDicomInput');
+                if (fi) fi.value = '';
+                _updateMsgDialogDicomList(wrap);
+            }
+        }
+
+        // 上传DICOM文件并获取 batch_id
+        function _uploadMsgDialogDicomFiles() {
+            if (_msgDialogDicomFiles.length === 0) return Promise.resolve(null);
+
+            var now = new Date();
+            var y = String(now.getFullYear()).slice(-2);
+            var mo = String(now.getMonth() + 1).padStart(2, '0');
+            var d = String(now.getDate()).padStart(2, '0');
+            var h = String(now.getHours()).padStart(2, '0');
+            var mi = String(now.getMinutes()).padStart(2, '0');
+            var s = String(now.getSeconds()).padStart(2, '0');
+            var rnd = Math.random().toString(36).substr(2, 8);
+            var batchId = y + mo + d + '_' + h + mi + s + '_' + rnd;
+
+            var uploadedCount = 0;
+            var failedCount = 0;
+
+            function uploadOne(i) {
+                if (i >= _msgDialogDicomFiles.length) {
+                    if (uploadedCount === 0) {
+                        alert('所有文件上传失败！请检查网络连接或文件格式');
+                        return Promise.resolve(null);
+                    }
+                    return Promise.resolve(batchId);
+                }
+
+                var file = _msgDialogDicomFiles[i];
+                showToast('正在上传 (' + (i + 1) + '/' + _msgDialogDicomFiles.length + '): ' + file.name, false, 2000);
+
+                var formData = new FormData();
+                formData.append('patient_id', patientInfo.id);
+                formData.append('batch_id', batchId);
+                formData.append('notes', 'AI助手留言附带影像');
+                formData.append('files[]', file);
+                formData.append('relative_paths[]', file.relativePath || file.name);
+
+                if (file.relativePath && file.relativePath.indexOf('/') !== -1) {
+                    var folderName = file.relativePath.split('/')[0];
+                    formData.append('folder_name', folderName);
+                }
+
+                return fetch(API_BASE + '/upload_dicom.php', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(function(res) {
+                    if (!res.ok) {
+                        if (res.status === 413) {
+                            failedCount++;
+                            alert('文件 ' + file.name + ' 太大，请减少文件数量');
+                            return Promise.resolve(null);
+                        }
+                    }
+                    return res.json();
+                })
+                .then(function(result) {
+                    if (!result) return uploadOne(i + 1);
+                    if (result.success) {
+                        uploadedCount++;
+                        showToast('✓ ' + file.name + ' 上传成功', true, 1500);
+                    } else {
+                        failedCount++;
+                        console.error('上传失败:', result.message);
+                        showToast('✗ ' + file.name + ' 上传失败', true, 2000);
+                    }
+                    // 文件间延迟
+                    return new Promise(function(resolve) {
+                        setTimeout(function() { resolve(uploadOne(i + 1)); }, 500);
+                    });
+                })
+                .catch(function(err) {
+                    failedCount++;
+                    console.error('DICOM上传错误:', err);
+                    return uploadOne(i + 1);
+                });
+            }
+
+            return uploadOne(0).then(function(id) {
+                return id;
+            });
+        }
+
+        // 最终提交留言
+        function _submitMsgFromDialog(wrap, textOnly) {
+            var dept = wrap._dept;
+            var content = wrap._content;
+            var antibody = wrap._antibody || 'no';
+            var cardEl = wrap._cardEl;
+
+            var submitBtn = textOnly ?
+                wrap.querySelector('#msgDialogTextOnly') :
+                wrap.querySelector('#msgDialogSendAll');
+            var statusEl = wrap.querySelector('#msgDialogStatus');
+            var allBtns = wrap.querySelectorAll('.msg-upload-submit-btn');
+
+            // 检查是否有正在上传的图片
+            var uploadingImgs = _msgDialogImages.filter(function(img) { return img.uploading; });
+            if (uploadingImgs.length > 0) {
+                if (statusEl) { statusEl.textContent = '⏳ 图片正在上传中，请稍候...'; statusEl.className = 'msg-upload-status uploading'; }
+                return;
+            }
+
+            allBtns.forEach(function(b) { b.disabled = true; });
+            if (submitBtn) submitBtn.innerHTML = '⏳ 处理中...';
+            if (statusEl) { statusEl.textContent = '⏳ 正在提交...'; statusEl.className = 'msg-upload-status uploading'; }
+
+            function doSubmit(dicomBatchId) {
+                var imageUrls = _msgDialogImages
+                    .filter(function(img) { return img.url; })
+                    .map(function(img) { return img.url; });
+
+                var messageData = {
+                    patient_id: patientInfo.id,
+                    patient_name: patientInfo.name || '匿名患者',
+                    antibody: antibody,
+                    department: dept,
+                    age: parseInt(patientInfo.age || 0) || 0,
+                    province: patientInfo.province || '',
+                    city: patientInfo.city || '',
+                    phone: patientInfo.phone || '',
+                    content: content,
+                    images: imageUrls.length > 0 ? imageUrls : null,
+                    dicom_batch_id: dicomBatchId
+                };
+
+                fetch(API_BASE + '/submit_message.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(messageData)
+                })
+                .then(function(res) { return res.json(); })
+                .then(function(result) {
+                    if (result.success) {
+                        if (cardEl) {
+                            var stEl = cardEl.querySelector('.tool-card-status');
+                            if (stEl) {
+                                stEl.className = 'tool-card-status success';
+                                stEl.innerHTML = '<svg width="12"height="12"viewBox="0 0 24 24"fill="none"stroke="#3d745b"stroke-width="3"stroke-linecap="round"stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> 已提交';
+                            }
+                        }
+
+                        var imgList = _msgDialogImages.filter(function(im) { return im.url; }).map(function(im) { return im.url; });
+                        showMessageSuccessBubble(dept, content, result.id || (result.data && result.data.id), imgList);
+
+                        wrap.style.opacity = '0.3';
+                        wrap.style.transform = 'scale(0.96)';
+                        setTimeout(function() { wrap.remove(); }, 300);
+
+                        _msgDialogImages = [];
+                        _msgDialogDicomFiles = [];
+                        loadPatientData();
+                        notifyToolDataChanged('send_message_to_doctor', result.data || result);
+                    } else {
+                        if (statusEl) { statusEl.textContent = '❌ ' + (result.message || '提交失败'); statusEl.className = 'msg-upload-status error'; }
+                        allBtns.forEach(function(b) { b.disabled = false; });
+                        if (submitBtn) submitBtn.innerHTML = textOnly ? '📝 仅发送文字' : '📤 上传附件并发送';
+                    }
+                })
+                .catch(function(err) {
+                    console.error('提交留言错误:', err);
+                    if (statusEl) { statusEl.textContent = '❌ 网络错误，请稍后重试'; statusEl.className = 'msg-upload-status error'; }
+                    allBtns.forEach(function(b) { b.disabled = false; });
+                    if (submitBtn) submitBtn.innerHTML = textOnly ? '📝 仅发送文字' : '📤 上传附件并发送';
+                });
+            }
+
+            if (textOnly || _msgDialogDicomFiles.length === 0) {
+                doSubmit(null);
+            } else {
+                // 上传DICOM/ZIP文件再提交
+                if (statusEl) { statusEl.textContent = '⏳ 正在上传 ' + _msgDialogDicomFiles.length + ' 个文件...'; }
+                _uploadMsgDialogDicomFiles().then(function(batchId) {
+                    if ((batchId === undefined || batchId === null) && _msgDialogDicomFiles.length > 0) {
+                        if (statusEl) { statusEl.textContent = '⚠️ 文件上传失败，请重试'; statusEl.className = 'msg-upload-status error'; }
+                        allBtns.forEach(function(b) { b.disabled = false; });
+                        if (submitBtn) submitBtn.innerHTML = '📤 上传附件并发送';
+                        return;
+                    }
+                    doSubmit(batchId);
+                });
+            }
+        }
+
+        // 留言给医生：后端已在 buildPreviewToolResult 中直接写库，前端更新卡片状态并显示成功气泡（保留兼容）
+        function autoSubmitMessage(toolArgs, toolResultData, cardEl) {
+            var data = toolResultData || {};
+            if (data.success || data.id) {
+                if (cardEl) {
+                    var statusEl = cardEl.querySelector('.tool-card-status');
+                    if (statusEl) {
+                        statusEl.className = 'tool-card-status success';
+                        statusEl.innerHTML = '<svg width="12"height="12"viewBox="0 0 24 24"fill="none"stroke="#3d745b"stroke-width="3"stroke-linecap="round"stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> 已提交';
+                    }
+                }
+                var dept = data.department || toolArgs.department || '血液内科';
+                var content = data.content || toolArgs.content || '';
+                var msgImages = data.images || toolArgs.images || [];
+                showMessageSuccessBubble(dept, content, data.id, msgImages);
+                loadPatientData();
+                notifyToolDataChanged('send_message_to_doctor', data);
+            } else {
+                if (cardEl) {
+                    var statusEl = cardEl.querySelector('.tool-card-status');
+                    if (statusEl) {
+                        statusEl.className = 'tool-card-status error';
+                        statusEl.innerHTML = '<svg width="12"height="12"viewBox="0 0 24 24"fill="none"stroke="#e74c3c"stroke-width="3"stroke-linecap="round"><line x1="18"y1="6"x2="6"y2="18"/><line x1="6"y1="6"x2="18"y2="18"/></svg> 提交失败';
+                    }
+                }
+                showToast('留言提交失败：' + (data.message || '未知错误'));
+            }
+        }
+
+        // 在聊天中显示留言提交成功的气泡
+        function showMessageSuccessBubble(dept, content, msgId, images) {
+            var preview = content.length > 80 ? content.substring(0, 80) + '...' : content;
+            var list = document.getElementById('messageList');
+            var div = document.createElement('div');
+            div.className = 'bubble-wrap ai';
+            var aiAvatarSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1.07A7.001 7.001 0 0 1 7.07 19H6a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2zM9.5 16a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>';
+
+            var imagesHtml = '';
+            if (images && images.length > 0) {
+                imagesHtml = '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">';
+                images.forEach(function(u) {
+                    imagesHtml += '<img src="' + escHtml(protectedMessageImageUrl(u)) + '" style="width:60px;height:60px;object-fit:cover;border-radius:6px;cursor:pointer;" onclick="window.open(\'' + escHtml(protectedMessageImageUrl(u)) + '\',\'_blank\')">';
+                });
+                imagesHtml += '</div>';
+            }
+
+            div.innerHTML = '<div class="bubble-avatar ai">' + aiAvatarSvg + '</div>' +
+                '<div class="bubble ai" style="background:linear-gradient(135deg,#f7f1e8,#f2e4da);border:1px solid rgba(201,100,66,0.12);">' +
+                '<div style="font-weight:700;font-size:0.92rem;color:#ad5034;margin-bottom:8px;">&#10003; 留言已自动提交</div>' +
+                '<div style="font-size:0.82rem;color:#555;margin-bottom:6px;"><strong>发送至：</strong>' + escHtml(dept) + (msgId ? ' · <span style="color:#aaa;">#' + msgId + '</span>' : '') + (images && images.length > 0 ? ' · <span style="color:#ad5034;">📎 ' + images.length + '张图片</span>' : '') + '</div>' +
+                '<div style="font-size:0.8rem;color:#888;line-height:1.5;background:rgba(255,255,255,0.5);padding:8px 10px;border-radius:8px;margin-top:4px;">' + escHtml(preview) + '</div>' +
+                imagesHtml +
+                '<div style="font-size:0.78rem;color:#999;margin-top:6px;">医生会尽快回复，您可在「消息」页面查看</div>' +
+                '</div>';
+            list.appendChild(div);
+            scrollToBottom();
+        }
+
+        // 马塔西单抗：后端已在 buildPreviewToolResult 中直接写库，前端更新卡片状态并显示成功气泡
+        function autoSubmitMarstacimab(toolArgs, toolResultData, cardEl, _timeout) {
+            var data = toolResultData || {};
+            var spec = data.drug_spec_mg || toolArgs.drug_spec_mg || 150;
+            var injTime = data.injection_time || toolArgs.injection_time || '';
+            if (!injTime) {
+                var now = new Date();
+                now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+                injTime = now.toISOString().slice(0, 19).replace('T', ' ');
+            }
+            var warning = data.warning;
+
+            // 安全约束：如果上次注射保护期尚未结束，在对话中显示确认卡片
+            if (warning && warning.has_active_protection) {
+                // 更新工具卡片状态为"待确认"
+                if (cardEl) {
+                    var st = cardEl.querySelector('.tool-card-status');
+                    if (st) {
+                        st.className = 'tool-card-status warning';
+                        st.innerHTML = '<span class="tc-spinner" style="width:10px;height:10px;border-width:1.5px;border-color:rgba(217,119,6,0.2);border-top-color:#a56524;"></span> 待确认';
+                    }
+                }
+                // 在对话中插入安全确认卡片
+                showMarstacimabSafetyCard(warning, spec, injTime, toolArgs, toolResultData, cardEl, _timeout);
+                return;
+            }
+
+            // 无需确认，直接提交
+            doMarstacimabSubmit(spec, injTime, toolArgs, toolResultData, cardEl, _timeout, null);
+        }
+
+        // 显示马塔西单抗安全确认卡片
+        function showMarstacimabSafetyCard(warning, spec, injTime, toolArgs, toolResultData, cardEl, _timeout) {
+            var list = document.getElementById('messageList');
+            var wrap = document.createElement('div');
+            wrap.className = 'bubble-wrap ai';
+            var aiAvatarSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1.07A7.001 7.001 0 0 1 7.07 19H6a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2zM9.5 16a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>';
+
+            var lastTime = warning.last_injection_time || '';
+            var remainH = warning.remaining_hours || 0;
+            var lastSpec = warning.last_drug_spec_mg || '';
+
+            wrap.innerHTML = '<div class="bubble-avatar ai">' + aiAvatarSvg + '</div>' +
+                '<div class="bubble ai" style="background:#fff;border:1px solid #fcd34d;padding:0;overflow:hidden;">' +
+                '<div class="tc-safety-card" style="margin-top:0;border:none;background:linear-gradient(135deg,rgba(165,101,36,.08),rgba(165,101,36,.13));">' +
+                '<div class="tc-safety-title">' +
+                '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a56524" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>' +
+                ' 安全提示：保护期尚未结束</div>' +
+                '<div class="tc-safety-detail">' +
+                '上次注射（<strong>' + (lastSpec ? lastSpec + 'mg</strong> · ' : '</strong>') + escHtml(lastTime) + '）的保护期尚余 <strong>' + remainH + ' 小时</strong>。<br>' +
+                '本次即将记录 <strong>' + spec + 'mg</strong> 马塔西单抗注射，请核实是否需要重复注射。' +
+                '</div>' +
+                '<div class="tc-safety-actions">' +
+                '<button class="tc-safety-btn tc-safety-btn-cancel">取消</button>' +
+                '<button class="tc-safety-btn tc-safety-btn-confirm">确认提交</button>' +
+                '</div>' +
+                '</div></div>';
+
+            list.appendChild(wrap);
+            scrollToBottom();
+
+            // 绑定按钮事件（用 querySelector 避免 ID 冲突）
+            var confirmBtn = wrap.querySelector('.tc-safety-btn-confirm');
+            var cancelBtn = wrap.querySelector('.tc-safety-btn-cancel');
+            confirmBtn.onclick = function() {
+                // 移除确认卡片
+                wrap.style.opacity = '0.3';
+                wrap.style.transform = 'scale(0.96)';
+                setTimeout(function() { wrap.remove(); }, 300);
+                // 执行提交
+                doMarstacimabSubmit(spec, injTime, toolArgs, toolResultData, cardEl, _timeout, warning);
+            };
+            cancelBtn.onclick = function() {
+                clearTimeout(_timeout);
+                // 移除确认卡片
+                wrap.style.opacity = '0.3';
+                wrap.style.transform = 'scale(0.96)';
+                setTimeout(function() { wrap.remove(); }, 300);
+                // 更新工具卡片状态为"已取消"
+                if (cardEl) {
+                    var st = cardEl.querySelector('.tool-card-status');
+                    if (st) {
+                        st.className = 'tool-card-status warning';
+                        st.innerHTML = '<svg width="12"height="12"viewBox="0 0 24 24"fill="none"stroke="#a56524"stroke-width="3"stroke-linecap="round"stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="12" x2="12" y2="12.01"/></svg> 已取消';
+                    }
+                }
+                showToast('已取消马塔西单抗注射记录');
+            };
+        }
+
+        // 执行马塔西单抗记录提交
+        function doMarstacimabSubmit(spec, injTime, toolArgs, toolResultData, cardEl, _timeout, warning) {
+            showToast('正在自动提交马塔西单抗记录...');
+
+            fetch('../marstacimab-monitor/api/save_marstacimab.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    patient_id: patientInfo.id,
+                    drug_spec_mg: parseInt(spec),
+                    injection_time: injTime ? injTime.replace('T', ' ').slice(0, 19) : ''
+                })
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(res) {
+                clearTimeout(_timeout);
+                if (res.success) {
+                    if (cardEl) {
+                        var statusEl = cardEl.querySelector('.tool-card-status');
+                        if (statusEl) {
+                            statusEl.className = 'tool-card-status success';
+                            statusEl.innerHTML = '<svg width="12"height="12"viewBox="0 0 24 24"fill="none"stroke="#3d745b"stroke-width="3"stroke-linecap="round"stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> 已提交';
+                        }
+                    }
+                    var resData = res.data || {};
+                    var isProtected = resData.is_protected;
+                    var remainH = resData.remaining_hours || 0;
+                    showMarstacimabSuccessBubble(spec, resData.injection_time || injTime, isProtected, remainH, warning);
+                    loadPatientData();
+                    notifyToolDataChanged('add_marstacimab_record', resData);
+                } else {
+                    if (cardEl) {
+                        var statusEl = cardEl.querySelector('.tool-card-status');
+                        if (statusEl) {
+                            statusEl.className = 'tool-card-status error';
+                            statusEl.innerHTML = '<svg width="12"height="12"viewBox="0 0 24 24"fill="none"stroke="#e74c3c"stroke-width="3"stroke-linecap="round"><line x1="18"y1="6"x2="6"y2="18"/><line x1="6"y1="6"x2="18"y2="18"/></svg> 提交失败';
+                        }
+                    }
+                    showToast('马塔西单抗记录提交失败：' + (res.message || '未知错误'));
+                }
+            })
+            .catch(function(err) {
+                clearTimeout(_timeout);
+                console.error('马塔西单抗记录提交失败:', err);
+                if (cardEl) {
+                    var statusEl = cardEl.querySelector('.tool-card-status');
+                    if (statusEl) {
+                        statusEl.className = 'tool-card-status error';
+                        statusEl.innerHTML = '<svg width="12"height="12"viewBox="0 0 24 24"fill="none"stroke="#e74c3c"stroke-width="3"stroke-linecap="round"><line x1="18"y1="6"x2="6"y2="18"/><line x1="6"y1="6"x2="18"y2="18"/></svg> 提交失败';
+                    }
+                }
+                showToast('提交失败，请检查网络');
+            });
+        }
+
+        // 在聊天中显示马塔西单抗提交成功的气泡
+        function showMarstacimabSuccessBubble(spec, injTime, isProtected, remainH, warning) {
+            var list = document.getElementById('messageList');
+            var div = document.createElement('div');
+            div.className = 'bubble-wrap ai';
+            var aiAvatarSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1.07A7.001 7.001 0 0 1 7.07 19H6a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2zM9.5 16a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>';
+            var html = '<div class="bubble-avatar ai">' + aiAvatarSvg + '</div>' +
+                '<div class="bubble ai" style="background:linear-gradient(135deg,rgba(61,116,91,.10),rgba(61,116,91,.08));border:1px solid rgba(61,116,91,0.15);">' +
+                '<div style="font-weight:700;font-size:0.92rem;color:#305e49;margin-bottom:8px;">&#10003; 马塔西单抗注射记录已提交</div>' +
+                '<div style="font-size:0.85rem;color:#555;margin-bottom:4px;">规格：<strong>' + spec + 'mg</strong>' + (injTime ? ' · ' + escHtml(injTime) : '') + '</div>';
+            if (isProtected && remainH > 0) {
+                html += '<div style="font-size:0.85rem;color:#305e49;margin-bottom:4px;">保护期剩余：<strong>' + remainH + ' 小时</strong></div>';
+            }
+            if (warning && warning.has_active_protection) {
+                html += '<div style="font-size:0.82rem;color:#8c541d;background:rgba(245,158,11,0.1);padding:8px 10px;border-radius:8px;margin-bottom:4px;">⚠ 注意：上次注射（' + (warning.last_drug_spec_mg ? warning.last_drug_spec_mg + 'mg · ' : '') + (warning.last_injection_time || '') + '）保护期尚余 <strong>' + warning.remaining_hours + 'h</strong>，本次注射已覆盖上一剂保护期</div>';
+            }
+            html += '<div style="font-size:0.78rem;color:#999;margin-top:6px;">保护期为168小时（7天），可在「马塔西单抗监测」页面查看详情</div></div>';
+            div.innerHTML = html;
+            list.appendChild(div);
+            scrollToBottom();
+        }
+
+        // 将工具参数存储到 localStorage 并导航到目标页面
+        function navigateToToolPage(toolName, toolArgs, toolResultData) {
+            if (!toolName || !toolArgs) return;
+            // 将预填数据存入 localStorage（包含后端预计算的活性值）
+            var prefillData = {
+                tool: toolName,
+                args: toolArgs,
+                timestamp: Date.now()
+            };
+            if (toolResultData) {
+                prefillData.result = toolResultData;
+            }
+            localStorage.setItem('ai_prefill', JSON.stringify(prefillData));
+            var url = toolPageUrls[toolName];
+            if (url) {
+                if (isEmbed) {
+                    // 嵌入模式下：根据工具名映射到对应 tab，或使用 navigate
+                    var toolTabMap = {
+                        'add_injection_record': 'injection', 'list_injection_records': 'injection',
+                        'update_injection_record': 'injection', 'delete_injection_record': 'injection',
+                        'record_activity_measurement': 'injection',
+                        'send_message_to_doctor': 'message',
+                        'create_surgery_record': 'surgery', 'edit_surgery_record': 'surgery', 'report_adverse_event': 'surgery',
+                        'add_target_joint': 'joint', 'add_pseudotumor_record': 'joint'
+                    };
+                    var targetTab = toolTabMap[toolName];
+                    if (targetTab) {
+                        parent.postMessage({ type: 'switchTab', tab: targetTab }, '*');
+                    } else {
+                        parent.postMessage({ type: 'navigate', url: url }, '*');
+                    }
+                } else {
+                    window.location.href = url;
+                }
+            } else {
+                showToast('暂不支持该操作的表单预填');
+            }
+        }
+
+        function addToolCard(status, toolName, toolArgs) {
+            var list=document.getElementById('messageList'); var info=toolNameMap[toolName]||{title:toolName,icon:'<svg width="14"height="14"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="2"><circle cx="12"cy="12"r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'};
+            var wrap=document.createElement('div'); wrap.className='tool-card-wrap';
+            var bodyHtml=getToolBodyHtml(toolName,toolArgs); var statusLabel=status==='calling'?'<span class="tc-spinner"></span> 预填中':'';
+            wrap.innerHTML='<div class="tool-card-icon '+status+'">'+info.icon+'</div>'+
+                '<div class="tool-card">'+
+                '<div class="tool-card-header">'+info.title+' <span class="tool-card-status '+status+'">'+statusLabel+'</span></div>'+
+                '<div class="tool-card-body">'+bodyHtml+'</div></div>';
+            list.appendChild(wrap); scrollToBottom(); return wrap;
+        }
+
+        function updateToolCard(wrap, toolName, status, result) {
+            if(!wrap)return; var iconEl=wrap.querySelector('.tool-card-icon'),statusEl=wrap.querySelector('.tool-card-status'),bodyEl=wrap.querySelector('.tool-card-body'); if(!iconEl||!bodyEl)return;
+            iconEl.className='tool-card-icon '+status;
+            if(statusEl){statusEl.className='tool-card-status '+status; var statusLabel=status==='success'?'已提交':'失败';
+            // 注射/靶关节/留言工具显示"提交中"动态状态
+            if((toolName==='add_injection_record'||toolName==='record_activity_measurement'||toolName==='add_target_joint'||toolName==='add_pseudotumor_record'||toolName==='send_message_to_doctor'||toolName==='upload_image_to_doctor'||toolName==='create_surgery_record'||toolName==='add_marstacimab_record')&&status==='success'){statusLabel='<span class="tc-spinner" style="width:10px;height:10px;border-width:1.5px;"></span> 待处理...';}
+            statusEl.innerHTML=status==='success'?(statusLabel.includes('提交中')?statusLabel:'<svg width="12"height="12"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="3"stroke-linecap="round"stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> '+statusLabel):'<svg width="12"height="12"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="3"stroke-linecap="round"><line x1="18"y1="6"x2="6"y2="18"/><line x1="6"y1="6"x2="18"y2="18"/></svg> '+statusLabel;}
+            if(result.data){var extra=getToolResultHtml(toolName,result.data); bodyEl.innerHTML+=extra;}else if(result.message){bodyEl.innerHTML+='<div class="tc-result tc-result-error">'+escHtml(result.message)+'</div>';}
+            // 为非自动提交类的工具添加"前往填写"按钮
+            var skipNavTools = ['add_injection_record', 'record_activity_measurement', 'add_target_joint', 'add_pseudotumor_record', 'send_message_to_doctor', 'upload_image_to_doctor', 'add_marstacimab_record'];
+            if (status === 'success' && toolPageUrls[toolName] && skipNavTools.indexOf(toolName) === -1) {
+                var navBtn = document.createElement('button');
+                navBtn.className = 'tc-nav-btn';
+                navBtn.textContent = '前往填写 →';
+                navBtn.style.cssText = 'display:inline-flex;align-items:center;gap:4px;margin-top:10px;padding:8px 16px;background:linear-gradient(135deg,#ad5034,#c96442);color:#fff;border:none;border-radius:8px;font-size:0.82rem;font-weight:600;cursor:pointer;transition:all .2s ease;';
+                navBtn.onclick = function() {
+                    // 从卡片中提取工具名和参数及 resultData
+                    if (wrap._toolName && wrap._toolArgs) {
+                        navigateToToolPage(wrap._toolName, wrap._toolArgs, wrap._resultData);
+                    }
+                };
+                navBtn.onmousedown = function() { this.style.transform = 'scale(0.96)'; };
+                navBtn.onmouseup = function() { this.style.transform = ''; };
+                bodyEl.appendChild(navBtn);
+            }
+            scrollToBottom();
+        }
+
+        // ==================== 内联上传卡片 ====================
+        function addUploadCard(wrap, resultData) {
+            if (!wrap) return;
+            var bodyEl = wrap.querySelector('.tool-card-body');
+            var statusEl = wrap.querySelector('.tool-card-status');
+            if (statusEl) {
+                statusEl.className = 'tool-card-status success';
+                statusEl.innerHTML = '<svg width="12"height="12"viewBox="0 0 24 24"fill="none"stroke="#ad5034"stroke-width="3"stroke-linecap="round"stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg> 待上传';
+            }
+            if (!bodyEl) return;
+
+            var uploadType = resultData.upload_type || 'message_image';
+            var dept = resultData.department || '血液内科';
+            var content = resultData.content || '';
+
+            // 创建隐藏的文件输入
+            var fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.style.display = 'none';
+            if (uploadType === 'surgery_record') {
+                fileInput.accept = 'image/*';
+            } else {
+                fileInput.accept = 'image/*';
+            }
+            document.body.appendChild(fileInput);
+
+            // 上传区域提示
+            var uploadArea = document.createElement('div');
+            uploadArea.style.cssText = 'margin-top:8px;border:2px dashed rgba(201,100,66,0.25);border-radius:12px;padding:16px 12px;text-align:center;background:rgba(201,100,66,0.03);transition:all .2s ease;';
+            uploadArea.innerHTML = '<div style="font-size:2rem;margin-bottom:6px;">📎</div>' +
+                '<div style="font-size:0.85rem;color:#555570;margin-bottom:4px;">' + (uploadType === 'surgery_record' ? '点击上传手术记录图片' : '点击上传图片或文件') + '</div>' +
+                '<div style="font-size:0.75rem;color:#8888a0;">支持 JPG/PNG/GIF/WebP，最大 10MB</div>';
+
+            // 上传按钮
+            var uploadBtn = document.createElement('button');
+            uploadBtn.className = 'tc-upload-btn';
+            uploadBtn.textContent = uploadType === 'surgery_record' ? '📷 上传手术记录' : '📷 上传图片';
+            uploadBtn.style.cssText = 'display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:10px 22px;background:linear-gradient(135deg,#ad5034,#c96442);color:#fff;border:none;border-radius:22px;font-size:0.85rem;font-weight:600;cursor:pointer;transition:all .2s ease;box-shadow:0 4px 14px rgba(201,100,66,0.3);';
+            uploadBtn.onmousedown = function() { this.style.transform = 'scale(0.96)'; };
+            uploadBtn.onmouseup = function() { this.style.transform = ''; };
+            uploadBtn.onclick = function() { fileInput.click(); };
+
+            // 进度条
+            var progressBar = document.createElement('div');
+            progressBar.style.cssText = 'display:none;margin-top:10px;height:6px;background:rgba(201,100,66,0.1);border-radius:3px;overflow:hidden;';
+            progressBar.innerHTML = '<div class="tc-upload-progress-inner" style="height:100%;width:0%;background:linear-gradient(90deg,#ad5034,#c96442);border-radius:3px;transition:width .3s ease;"></div>';
+
+            // 状态文字
+            var statusText = document.createElement('div');
+            statusText.style.cssText = 'display:none;margin-top:6px;font-size:0.78rem;color:#ad5034;text-align:center;';
+
+            uploadArea.appendChild(uploadBtn);
+            uploadArea.appendChild(progressBar);
+            uploadArea.appendChild(statusText);
+            bodyEl.appendChild(uploadArea);
+
+            // 文件选择处理
+            fileInput.onchange = function() {
+                var file = fileInput.files[0];
+                if (!file) return;
+
+                uploadBtn.disabled = true;
+                uploadBtn.style.opacity = '0.5';
+                uploadBtn.textContent = '上传中...';
+                progressBar.style.display = 'block';
+                progressBar.querySelector('.tc-upload-progress-inner').style.width = '30%';
+                statusText.style.display = 'block';
+                statusText.textContent = '正在上传...';
+
+                var formData = new FormData();
+                formData.append('file', file);
+
+                var apiUrl;
+                if (uploadType === 'surgery_record') {
+                    apiUrl = API_BASE + '/ocr_surgery.php';
+                    if (patientInfo && patientInfo.id) {
+                        formData.append('patient_id', patientInfo.id);
+                    }
+                } else {
+                    apiUrl = API_BASE + '/upload_message_image.php';
+                }
+
+                fetch(apiUrl, { method: 'POST', body: formData })
+                    .then(function(res) { return res.json(); })
+                    .then(function(result) {
+                        progressBar.querySelector('.tc-upload-progress-inner').style.width = '100%';
+
+                        if (result.success) {
+                            statusText.textContent = '上传成功！';
+                            statusText.style.color = '#3d745b';
+                            uploadBtn.textContent = '✓ 已上传';
+                            uploadBtn.style.background = '#3d745b';
+
+                            if (statusEl) {
+                                statusEl.className = 'tool-card-status success';
+                                statusEl.innerHTML = '<svg width="12"height="12"viewBox="0 0 24 24"fill="none"stroke="#3d745b"stroke-width="3"stroke-linecap="round"stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> 已上传';
+                            }
+
+                            if (uploadType === 'surgery_record') {
+                                // OCR 结果处理
+                                var surgeryData = result.data && result.data.surgery ? result.data.surgery : result;
+                                showSurgeryOcrResult(dept, content, surgeryData, result.data);
+                            } else {
+                                // 图片上传成功，自动提交留言
+                                var imageUrl = result.data && result.data.url ? result.data.url : '';
+                                if (imageUrl) {
+                                    autoSubmitMessageWithImage(dept, content, imageUrl, wrap);
+                                }
+                            }
+                        } else {
+                            statusText.textContent = '上传失败：' + (result.message || '未知错误');
+                            statusText.style.color = '#e74c3c';
+                            uploadBtn.textContent = '重新上传';
+                            uploadBtn.style.background = '#e74c3c';
+                            uploadBtn.disabled = false;
+                            uploadBtn.style.opacity = '1';
+                        }
+                    })
+                    .catch(function(err) {
+                        statusText.textContent = '上传失败：' + err.message;
+                        statusText.style.color = '#e74c3c';
+                        uploadBtn.textContent = '重新上传';
+                        uploadBtn.style.background = '#e74c3c';
+                        uploadBtn.disabled = false;
+                        uploadBtn.style.opacity = '1';
+                        progressBar.querySelector('.tc-upload-progress-inner').style.width = '0%';
+                    });
+            };
+        }
+
+        // 图片上传成功后自动提交留言（带图片URL）
+        function autoSubmitMessageWithImage(dept, content, imageUrl, cardWrap) {
+            var payload = {
+                patient_id: patientInfo.id,
+                patient_name: patientInfo.name || '匿名患者',
+                phone: patientInfo.phone || '',
+                age: parseInt(patientInfo.age || 0) || 0,
+                province: patientInfo.province || '',
+                city: patientInfo.city || '',
+                content: content,
+                department: dept,
+                images: [imageUrl]
+            };
+
+            fetch(API_BASE + '/submit_message.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(result) {
+                if (result.success) {
+                    showMessageSuccessBubble(dept, content, result.id || result.data?.id, [imageUrl]);
+                    loadPatientData();
+                    notifyToolDataChanged('send_message_to_doctor', result.data || result);
+                } else {
+                    showToast('留言提交失败：' + (result.message || '未知错误'));
+                }
+                if (cardWrap) {
+                    var st = cardWrap.querySelector('.tool-card-status');
+                    if (st) {
+                        st.className = 'tool-card-status success';
+                        st.innerHTML = '<svg width="12"height="12"viewBox="0 0 24 24"fill="none"stroke="#3d745b"stroke-width="3"stroke-linecap="round"stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> 已提交';
+                    }
+                }
+            })
+            .catch(function(err) {
+                showToast('留言提交失败：' + err.message);
+            });
+        }
+
+        // 显示手术记录OCR识别结果
+        function showSurgeryOcrResult(dept, content, surgeryData, rawData) {
+            var list = document.getElementById('messageList');
+            var div = document.createElement('div');
+            div.className = 'bubble-wrap ai';
+            var aiAvatarSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1.07A7.001 7.001 0 0 1 7.07 19H6a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2zM9.5 16a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>';
+
+            var detailsHtml = '';
+            if (surgeryData) {
+                var fields = [
+                    ['手术日期', surgeryData.surgery_date],
+                    ['手术名称', surgeryData.surgery_name],
+                    ['医院', surgeryData.hospital_name],
+                    ['主刀医生', surgeryData.surgeon_name],
+                    ['诊断', surgeryData.diagnosis],
+                    ['麻醉方式', surgeryData.anesthesia_method],
+                    ['因子类型', surgeryData.factor_type],
+                    ['因子用量', surgeryData.factor_dosage],
+                    ['因子替代方案', surgeryData.factor_replacement],
+                    ['手术发现', surgeryData.surgery_findings],
+                    ['术后计划', surgeryData.post_op_plan],
+                    ['疼痛等级', surgeryData.pain_level],
+                    ['术后感受', surgeryData.post_op_feeling]
+                ];
+                var hasAny = false;
+                fields.forEach(function(f) {
+                    if (f[1]) { hasAny = true; detailsHtml += '<div style="margin-bottom:3px;"><strong>' + f[0] + '：</strong>' + escHtml(String(f[1])) + '</div>'; }
+                });
+                if (!hasAny) {
+                    detailsHtml = '<div style="color:#888;">未能识别到手术信息，请手动填写</div>';
+                }
+            } else {
+                detailsHtml = '<div style="color:#888;">未能识别到手术信息，请手动填写</div>';
+            }
+
+            var confidence = (rawData && rawData.confidence) ? rawData.confidence : null;
+            var confidenceHtml = confidence ? '<div style="font-size:0.75rem;color:#888;margin-top:6px;">识别置信度：' + Math.round(confidence * 100) + '%</div>' : '';
+
+            div.innerHTML = '<div class="bubble-avatar ai">' + aiAvatarSvg + '</div>' +
+                '<div class="bubble ai" style="background:linear-gradient(135deg,#f7f1e8,#f2e4da);border:1px solid rgba(201,100,66,0.12);">' +
+                '<div style="font-weight:700;font-size:0.92rem;color:#ad5034;margin-bottom:8px;">&#10003; 手术记录识别结果</div>' +
+                '<div style="font-size:0.82rem;color:#555;line-height:1.6;">' + detailsHtml + '</div>' +
+                confidenceHtml +
+                '<div style="margin-top:10px;font-size:0.78rem;color:#999;">如需修改，请前往「手术监测」页面编辑</div>' +
+                '</div>';
+            list.appendChild(div);
+            scrollToBottom();
+
+            // 如果有识别到手术名称，自动创建手术记录
+            if (surgeryData && (surgeryData.surgery_name || surgeryData.surgery_date)) {
+                fetch(API_BASE + '/risk_monitoring.php?action=create_surgery_case', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        patient_id: patientInfo.id,
+                        surgery_date: surgeryData.surgery_date || '',
+                        surgery_name: surgeryData.surgery_name || '未命名手术',
+                        hospital_name: surgeryData.hospital_name || '',
+                        surgeon_name: surgeryData.surgeon_name || '',
+                        diagnosis: surgeryData.diagnosis || '',
+                        anesthesia_method: surgeryData.anesthesia_method || '',
+                        factor_type: surgeryData.factor_type || '',
+                        factor_dosage: surgeryData.factor_dosage || '',
+                        factor_replacement: surgeryData.factor_replacement || '',
+                        surgery_findings: surgeryData.surgery_findings || '',
+                        post_op_plan: surgeryData.post_op_plan || '',
+                        pain_level: surgeryData.pain_level || '',
+                        post_op_feeling: surgeryData.post_op_feeling || ''
+                    })
+                })
+                .then(function(res) { return res.json(); })
+                .then(function() { loadPatientData(); })
+                .catch(function() {});
+            }
+        }
+
+        // 当留言需要上传文件时，在工具卡片中添加上传提示和跳转按钮（保留兼容）
+        function addNavigateToMessageBtn(wrap, resultData) {
+            if (!wrap) return;
+            var bodyEl = wrap.querySelector('.tool-card-body');
+            var statusEl = wrap.querySelector('.tool-card-status');
+            if (statusEl) {
+                statusEl.className = 'tool-card-status success';
+                statusEl.innerHTML = '<svg width="12"height="12"viewBox="0 0 24 24"fill="none"stroke="#ad5034"stroke-width="3"stroke-linecap="round"stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg> 待上传';
+            }
+            if (!bodyEl) return;
+
+            var dept = resultData.department || '血液内科';
+            var content = resultData.content || '';
+
+            // 提示用户点击上传按钮
+            var tipEl = document.createElement('div');
+            tipEl.style.cssText = 'margin-top:8px;font-size:0.8rem;color:#ad5034;background:rgba(201,100,66,0.06);padding:8px 10px;border-radius:8px;line-height:1.5;';
+            tipEl.innerHTML = '📎 前往留言页可上传图片等附件，医生将一并查看。';
+            bodyEl.appendChild(tipEl);
+
+            var navBtn = document.createElement('button');
+            navBtn.className = 'tc-nav-btn';
+            navBtn.textContent = '前往留言页上传附件 →';
+            navBtn.style.cssText = 'display:inline-flex;align-items:center;gap:4px;margin-top:10px;padding:8px 16px;background:linear-gradient(135deg,#ad5034,#c96442);color:#fff;border:none;border-radius:8px;font-size:0.82rem;font-weight:600;cursor:pointer;transition:all .2s ease;';
+            navBtn.onclick = function() {
+                var prefill = {
+                    tool: 'send_message_to_doctor',
+                    department: dept,
+                    content: content,
+                    timestamp: Date.now()
+                };
+                localStorage.setItem('ai_prefill', JSON.stringify(prefill));
+                if (isEmbed) {
+                    parent.postMessage({ type: 'switchTab', tab: 'message' }, '*');
+                } else {
+                    window.location.href = '../patient-messages/patient_dashboard.html';
+                }
+            };
+            navBtn.onmousedown = function() { this.style.transform = 'scale(0.96)'; };
+            navBtn.onmouseup = function() { this.style.transform = ''; };
+            bodyEl.appendChild(navBtn);
+            scrollToBottom();
+        }
+
+        function escHtml(str){var div=document.createElement('div');div.textContent=str||'';return div.innerHTML;}
+        function protectedMessageImageUrl(url){
+            var raw=String(url||'');
+            if(raw.indexOf('/uploads/messages/')!==0&&raw.indexOf('uploads/messages/')!==0&&raw.indexOf('/api/message_image.php')!==0)return raw;
+            var token=localStorage.getItem('authToken')||'';
+            if(raw.indexOf('/api/message_image.php')===0){
+                return raw+(token&&raw.indexOf('token=')===-1?(raw.indexOf('?')===-1?'?':'&')+'token='+encodeURIComponent(token):'');
+            }
+            return '/api/message_image.php?path='+encodeURIComponent(raw)+(token?'&token='+encodeURIComponent(token):'');
+        }
+
+        // ==================== AI 状态 ====================
+        function showAiStatus(text){var el=document.getElementById('aiStatus');if(!el)return;el.querySelector('.ai-status-text').textContent=text||'AI 正在思考中...';el.style.display='flex';scrollToBottom();}
+        function hideAiStatus(){var el=document.getElementById('aiStatus');if(el)el.style.display='none';}
+        function scrollToBottom(){var area=document.getElementById('chatArea');setTimeout(function(){area.scrollTop=area.scrollHeight;},50);}
+
+        /* iOS 安全：限制最大行数，防止撑高 */
+        function autoGrow(el){
+            el.style.height = '20px';
+            var newH = Math.min(el.scrollHeight, 68);
+            el.style.height = newH + 'px';
+        }
+        function onKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}}
+        function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2500);}
+        // ==================== 自动提交结果检查 ====================
+        function checkAiSubmitResult() {
+            try {
+                var raw = localStorage.getItem('ai_submit_result');
+                if (!raw) return;
+                localStorage.removeItem('ai_submit_result');
+                var result = JSON.parse(raw);
+                if (!result || !result.success) return;
+
+                var activity = parseFloat(result.activity) || 0;
+                var statusText = '', statusColor = '';
+                if (activity < 3) { statusText = '自发性出血风险大，建议立即注射凝血因子，避免剧烈活动'; statusColor = '#e74c3c'; }
+                else if (activity < 5) { statusText = '日常生活注意安全，不可进行体育活动'; statusColor = '#e74c3c'; }
+                else if (activity < 10) { statusText = '可进行轻度体育活动，如慢跑'; statusColor = '#f39c12'; }
+                else if (activity < 50) { statusText = '可进行非剧烈对抗的体育活动'; statusColor = '#f39c12'; }
+                else if (activity < 100) { statusText = '活性正常，日常活动无碍'; statusColor = '#27ae60'; }
+                else { statusText = '活性充足，可正常活动'; statusColor = '#27ae60'; }
+
+                var wc = document.getElementById('welcomeCard');
+                if (wc) wc.style.display = 'none';
+
+                var list = document.getElementById('messageList');
+                var div = document.createElement('div');
+                div.className = 'bubble-wrap ai';
+                var aiAvatarSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1.07A7.001 7.001 0 0 1 7.07 19H6a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2zM9.5 16a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>';
+                div.innerHTML = '<div class="bubble-avatar ai">' + aiAvatarSvg + '</div>' +
+                    '<div class="bubble ai" style="background:linear-gradient(135deg,#f7f1e8,#f2e4da);border:1px solid rgba(201,100,66,0.12);">' +
+                    '<div style="font-weight:700;font-size:0.92rem;color:#ad5034;margin-bottom:8px;">✓ 注射记录已自动提交</div>' +
+                    '<div style="display:flex;align-items:baseline;gap:6px;margin-bottom:6px;">' +
+                    '<span style="font-size:0.8rem;color:#888;">预估活性</span>' +
+                    '<span style="font-size:1.6rem;font-weight:800;color:' + statusColor + ';">' + activity.toFixed(1) + '%</span>' +
+                    '</div>' +
+                    '<div style="font-size:0.8rem;color:#555;line-height:1.5;">' + statusText + '</div>' +
+                    '</div>';
+                list.appendChild(div);
+                scrollToBottom();
+            } catch (e) {
+                localStorage.removeItem('ai_submit_result');
+            }
+        }
+
+        function goBack(){window.location.href='/index.html';}
+
+    </script>
+    <script>
+        (function initLucideIcons() {
+            function refresh() {
+                if (window.renderAppIcons) {
+                    window.renderAppIcons(document);
+                } else if (window.lucide && typeof window.lucide.createIcons === 'function' && document.querySelector('i[data-lucide]')) {
+                    window.lucide.createIcons();
+                }
+            }
+            refresh();
+            document.addEventListener('DOMContentLoaded', refresh);
+            window.addEventListener('load', refresh);
+            setTimeout(refresh, 300);
+        })();
+    </script>
+</body>
+</html>

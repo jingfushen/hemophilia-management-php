@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-patient-theme="anthropic" data-patient-page="my-messages">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的留言 - 血友病管理系统</title>
+    <meta name="cache-control" content="no-cache, no-store, must-revalidate">
+    <link rel="stylesheet" href="../common/theme.css">
+    <script src="../common/auth-interceptor.js"></script>
+    <script src="../common/data-sync.js?v=20260726sync2"></script>
+    <script src="../common/wx-h5-adapter.js?v=20260405"></script>
+    <script src="/assets/vendor/lucide/lucide.min.js"></script>
+    <!-- 底部导航栏样式 v3 (优化排版与图标) -->
+    <style>.module-nav{position:fixed!important;bottom:0!important;left:0!important;right:0!important;background:#fff!important;border-top:1px solid rgba(0,0,0,.06)!important;z-index:50!important;box-shadow:0 -2px 16px rgba(0,0,0,.05)!important;padding-bottom:env(safe-area-inset-bottom)!important}.module-scroll{display:flex;justify-content:space-around;align-items:center;gap:2px;padding:4px 6px calc(6px+env(safe-area-inset-bottom))!important;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch}.module-scroll::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}.nav-item{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px!important;padding:4px 8px!important;min-height:44px!important;min-width:52px!important;background:transparent!important;border:none!important;border-radius:12px!important;cursor:pointer!important;color:#a8a29e!important;transition:all .22s cubic-bezier(.25,.46,.45,.94)!important;font-family:-apple-system,'SF Pro Text',sans-serif!important;font-size:10px!important;font-weight:500!important;white-space:nowrap!important;line-height:1!important;text-decoration:none!important;box-shadow:none!important;flex-shrink:0!important;opacity:1!important;visibility:visible!important;-webkit-tap-highlight-color:transparent!important;user-select:none!important;position:relative!important}.nav-item i{font-size:20px!important;display:block!important;margin-right:0!important;color:inherit!important;transition:transform .25s ease, color .2s ease!important}.nav-item span{display:block!important;font-size:11px!important;letter-spacing:.02em!important;text-align:center!important;transition:color .2s ease!important}.nav-item:hover{color:#ad5034!important;background:rgba(201,100,66,.04)!important}.nav-item:hover i{transform:scale(1.08) translateY(-1px)!important}.nav-item:active{transform:scale(.9)!important}.nav-item.active{color:#ad5034!important;background:rgba(201,100,66,.07)!important;font-weight:600!important}.nav-item.active i{color:#ad5034!important;transform:scale(1.15) translateY(-1px)!important}.nav-item.active::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:14px;height:2.5px;border-radius:2px;background:linear-gradient(90deg,#ad5034,#c96442);animation:dotIn .3s ease-out}@keyframes dotIn{from{width:0;opacity:0}to{width:14px;opacity:1}}</style>
+    <link rel="stylesheet" href="../common/patient-mobile-ui.css">
+    <style>
+        /* === CSS变量（与其他模块统一）=== */
+        :root {
+            --bg: #f5f4ed;
+            --bg-soft: #faf9f5;
+            --bg-tint: #ece6db;
+            --card: #ffffff;
+            --primary: #c96442;
+            --primary-soft: rgba(201,100,66,0.14);
+            --primary-light: rgba(201,100,66,0.08);
+            --primary-gradient: var(--charcoal, #30302e);
+            --text: #141413;
+            --text2: #536966;
+            --text3: #839693;
+            --border-light: rgba(77,76,72,0.065);
+            --border-strong: rgba(201,100,66,0.22);
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --shadow-sm: 0 1px 3px rgba(48,48,46,0.06), 0 1px 0 rgba(255,255,255,0.65) inset;
+            --shadow-md: 0 8px 24px rgba(48,48,46,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', 'PingFang SC', sans-serif;
+            background:
+                radial-gradient(circle at 18px 18px, rgba(201,100,66,0.045) 1px, transparent 1px),
+                var(--bg);
+            background-size: 26px 26px;
+            color: var(--text); font-size: 15px; line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .lucide, svg.lucide { width: 1em; height: 1em; stroke-width: 2.15; }
+
+        .mobile-container { max-width: 480px; margin: 0 auto; background: transparent; }
+        .main-container { padding: 10px 0 70px; min-height: 100vh; }
+
+        /* === 顶部导航已移除 === */
+
+        /* === 主内容区 === */
+        .page-card {
+            margin: 0; background: var(--card); border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm); overflow: hidden; border:1px solid rgba(255,255,255,.78);
+        }
+        .card-header {
+            padding: 16px 18px 14px; border-bottom: 1px solid var(--border-light);
+        }
+        .card-title { font-size: 0.9rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
+        .card-title i, .card-title svg { width:28px;height:28px;padding:7px;border-radius:10px;background:var(--primary-light);color:var(--primary);border:1px solid var(--border-strong); }
+
+        /* === 筛选栏 === */
+        .filter-bar { display: flex; gap: 8px; padding: 12px 18px; }
+        .filter-btn {
+            padding: 7px 16px; border: 1.5px solid var(--border-light); border-radius: 20px;
+            background: #fff; font-size: 0.78rem; font-weight: 600; color: var(--text3);
+            cursor: pointer; transition: all 0.2s ease; font-family: inherit;
+        }
+        .filter-btn.active { background: var(--primary-gradient); color: #fff; border-color: var(--primary); box-shadow: 0 6px 14px rgba(201,100,66,0.18); }
+        .filter-btn:hover:not(.active) { border-color: var(--primary); color: var(--primary); }
+
+        /* === 留言列表 === */
+        .messages-list { padding: 0 18px 18px; }
+
+        .message-item {
+            padding: 15px 16px; margin-bottom: 12px; background: var(--bg-soft);
+            border-radius: var(--radius-sm); border: 1px solid var(--border-light);
+            transition: all 0.2s ease;
+        }
+        .message-item:last-child { margin-bottom: 0; }
+        .message-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); background:#fff; border-color:var(--border-strong); }
+
+        .message-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+        .message-tags { display: flex; flex-wrap: wrap; gap: 5px; flex: 1; }
+        .tag {
+            display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 0.7rem; font-weight: 600; white-space: nowrap;
+        }
+        .tag-department { background: rgba(201,100,66,0.12); color: #ad5034; }
+        .tag-pending { background: rgba(165,101,36,0.13); color: #a56524; }
+        .tag-replied { background: rgba(61,116,91,0.12); color: #3d745b; }
+        .tag-dicom { background: var(--primary-light); color: var(--primary); }
+
+        .message-status-area { text-align: right; flex-shrink: 0; margin-left: 10px; }
+        .message-time { font-size: 0.72rem; color: var(--text3); margin-top: 3px; }
+
+        .message-content {
+            font-size: 0.84rem; line-height: 1.65; color: var(--text2); word-break: break-word;
+        }
+
+        /* 回复区域 */
+        .message-reply {
+            margin-top: 12px; padding: 12px 14px; background: linear-gradient(135deg, rgba(201,100,66,0.06), rgba(201,100,66,0.045));
+            border-left: 3px solid var(--primary); border-radius: 0 10px 10px 0;
+        }
+        .reply-header { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+        .reply-time { font-size: 0.7rem; color: var(--text3); margin-left: auto; }
+        .reply-content { font-size: 0.82rem; line-height: 1.6; color: var(--text2); }
+        .reply-doctor { font-size: 0.74rem; color: var(--text3); margin-top: 5px; text-align: right; }
+
+        /* 图片 */
+        .message-images { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+        .message-images img { width: 70px; height: 70px; object-fit: cover; border-radius: 8px; cursor: pointer; transition: transform 0.2s; }
+        .message-images img:hover { transform: scale(1.05); }
+
+        /* DICOM信息 */
+        .message-dicom-info { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding: 10px 12px; background: var(--primary-light); border-radius: 8px; font-size: 0.78rem; color: var(--text2); }
+        .dicom-view-btn { padding: 5px 12px; background: var(--primary-gradient); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 0.75rem; font-weight: 600; }
+
+        /* 撤回按钮 */
+        .retract-btn {
+            width: 28px; height: 28px; border: none; border-radius: 50%; background: rgba(239,68,68,0.08);
+            color: var(--danger, #b54a40); cursor: pointer; font-size: 0.72rem; display: inline-flex; align-items: center; justify-content: center;
+            transition: all 0.15s; margin-left: 6px;
+        }
+        .retract-btn:hover { background: rgba(239,68,68,0.18); }
+
+        /* 状态/加载/空状态 */
+        .loading, .empty-state { text-align: center; padding: 40px 20px; color: var(--text3); font-size: 0.85rem; }
+        .loading i, .loading svg { width: 28px; height: 28px; color: var(--primary); margin: 0 auto 10px; display: block; animation: spin 1s linear infinite; }
+        .empty-state i, .empty-state svg { width: 38px; height: 38px; color: var(--primary); opacity:.45; margin: 0 auto 10px; display: block; }
+
+        /* 错误状态 + 重试 */
+        .error-state { text-align: center; padding: 32px 20px; color: var(--text3); font-size: 0.85rem; }
+        .error-state i { font-size: 36px; color: var(--danger, #b54a40); margin-bottom: 10px; display: block; opacity: 0.6; }
+        .retry-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            margin-top: 14px; padding: 9px 22px;
+            background: var(--primary-gradient); color: #fff;
+            border: none; border-radius: 20px; font-size: 0.82rem; font-weight: 600;
+            cursor: pointer; box-shadow: 0 6px 14px rgba(201,100,66,0.18); transition: all 0.2s; font-family: inherit;
+        }
+        .retry-btn:active { transform: scale(0.95); }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Toast */
+        .toast {
+            position: fixed; top: calc(60px + env(safe-area-inset-top, 0)); left: 50%;
+            transform: translateX(-50%) translateY(-200%); opacity: 0; pointer-events: none;
+            background: var(--text); color: #fff;
+            padding: 10px 22px; border-radius: 24px; font-size: 0.83rem; z-index: 9999;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease; box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+            white-space: nowrap; display: flex; align-items: center; gap: 6px;
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
+        .toast i { color: #86efac; }
+
+        /* 响应式 */
+        @media (min-width: 481px) { .mobile-container { max-width: 480px; } }
+    </style>
+    <link rel="stylesheet" href="../common/patient-anthropic-overrides.css?v=20260810bookframe4">
+    <script defer src="../common/patient-anthropic-ui.js?v=20260726a"></script>
+</head>
+<body>
+    <div class="mobile-container">
+        <div class="main-container">
+
+            <!-- 留言列表卡片 -->
+            <div class="page-card">
+                <div class="card-header">
+                    <div class="card-title"><i data-lucide="inbox"></i> 留言记录</div>
+                </div>
+
+                <!-- 筛选栏 -->
+                <div class="filter-bar" id="filterBar">
+                    <button class="filter-btn active" data-filter="all">全部</button>
+                    <button class="filter-btn" data-filter="pending">待回复</button>
+                    <button class="filter-btn" data-filter="replied">已回复</button>
+                </div>
+
+                <!-- 列表 -->
+                <div class="messages-list" id="messagesList">
+                    <div class="loading"><i data-lucide="loader-2"></i> 加载中...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部导航栏 -->
+        <nav class="module-nav">
+            <div class="module-scroll">
+                <button class="nav-item" onclick="goToModule(this,'ai')"><i data-lucide="bot"></i><span>AI</span></button>
+                <button class="nav-item" onclick="goToModule(this,'message')"><i data-lucide="stethoscope"></i><span>留言</span></button>
+                <button class="nav-item" onclick="goToModule(this,'injection')"><i data-lucide="syringe"></i><span>注射</span></button>
+                <button class="nav-item active" onclick="goToModule(this,'mymessage')"><i data-lucide="message-square"></i><span>消息</span></button>
+                <button class="nav-item" onclick="goToModule(this,'surgery')"><i data-lucide="hospital"></i><span>手术</span></button>
+                <button class="nav-item" onclick="goToModule(this,'joint')"><i data-lucide="bone"></i><span>关节</span></button>
+                <button class="nav-item" onclick="goToModule(this,'profile')"><i data-lucide="user-circle"></i><span>我的</span></button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"><i data-lucide="check-circle"></i><span id="toastMsg"></span></div>
+
+    <script>
+        // ========== 嵌入模式检测 ==========
+        var isEmbed = window.location.search.indexOf('embed=1') > -1;
+        if (isEmbed) {
+            var _navEl = document.querySelector('.module-nav');
+            if (_navEl) _navEl.style.display = 'none';
+            var _mc = document.querySelector('.main-container');
+            if (_mc) { _mc.style.paddingBottom = '0'; }
+            // 嵌入模式：html/body 锁定，main-container 负责滚动
+            var _mc = document.querySelector('.main-container');
+            if (_mc) {
+                _mc.style.minHeight = '100%';
+                _mc.style.height = '100%';
+                _mc.style.paddingBottom = '0';
+                _mc.style.overflowY = 'auto';
+                _mc.style.webkitOverflowScrolling = 'touch';
+            }
+            var _fixStyle = document.createElement('style');
+            _fixStyle.textContent = 'html,body{height:100%!important;overflow:hidden!important;}';
+            document.head.appendChild(_fixStyle);
+        }
+
+        let currentUser = null;
+        const API_BASE_URL = (() => {
+            const p = window.location.pathname;
+            return p.includes('/patient-messages/') ? '../api' : '/api';
+        })();
+
+        function getCurrentPatientId() {
+            if (!currentUser) return '';
+            const id = currentUser.id || currentUser.patient_id || currentUser.patientId || '';
+            return String(id || '').trim();
+        }
+
+        function getCurrentPatientPhone() {
+            if (!currentUser) return '';
+            const phone = currentUser.phone || currentUser.mobile || '';
+            return String(phone || '').trim();
+        }
+
+        function hasPatientIdentity() {
+            return !!(getCurrentPatientId() || getCurrentPatientPhone());
+        }
+
+        function buildApiCandidates(pathWithQuery) {
+            const path = String(pathWithQuery || '');
+            const normalizedPath = path.startsWith('/') ? path : ('/' + path);
+            const bases = [API_BASE_URL, '/api', '../api', './api'];
+            const seen = new Set();
+            const urls = [];
+            bases.forEach(base => {
+                const normalizedBase = String(base || '').replace(/\/+$/, '');
+                const url = normalizedBase + normalizedPath;
+                if (!seen.has(url)) {
+                    seen.add(url);
+                    urls.push(url);
+                }
+            });
+            return urls;
+        }
+
+        function normalizeMessagesData(data) {
+            if (Array.isArray(data)) return data;
+            if (!data || typeof data !== 'object') return [];
+            return Object.keys(data)
+                .filter(key => /^\d+$/.test(key))
+                .sort((a, b) => Number(a) - Number(b))
+                .map(key => data[key])
+                .filter(item => item && typeof item === 'object');
+        }
+
+        // ==================== 初始化 ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                var raw = localStorage.getItem('currentUser');
+                if (!raw || !(window.PatientAuth && window.PatientAuth.hasUsableSession())) {
+                    if (window.PatientAuth) window.PatientAuth.clearSession();
+                    /* 未登录：显示提示，不自动跳转避免循环 */
+                    var el = document.getElementById('messagesList');
+                    var loginLink = isEmbed
+                        ? '<a href="javascript:void(0)" onclick="parent.postMessage({type:\'logout\'},\'*\')" style="margin-top:12px;display:inline-block;padding:8px 24px;background:#ad5034;color:#fff;border-radius:8px;text-decoration:none;">去登录</a>'
+                        : '<a href="patient_login.html?redirect='+encodeURIComponent(location.href)+'" style="margin-top:12px;display:inline-block;padding:8px 24px;background:#ad5034;color:#fff;border-radius:8px;text-decoration:none;">去登录</a>';
+                    if (el) el.innerHTML = '<div class="empty-state"><i data-lucide="log-in"></i><p>请先登录后查看留言</p>'+loginLink+'</div>';
+                    if (el) lucide.createIcons({ elements: [el] });
+                    return;
+                }
+                currentUser = JSON.parse(raw);
+                if (!currentUser || !hasPatientIdentity()) {
+                    throw new Error('用户数据无效');
+                }
+                var ne = document.getElementById('userName');
+                if (ne) ne.textContent = currentUser.name || '患者';
+                loadMessages();
+            } catch(e) {
+                console.error('[my_messages]', e);
+                if (window.PatientAuth) window.PatientAuth.clearSession();
+                var el = document.getElementById('messagesList');
+                if (el) el.innerHTML = '<div class="error-state"><i data-lucide="alert-triangle"></i><p>用户信息异常</p><button onclick="(window.PatientAuth?window.PatientAuth.clearSession():localStorage.removeItem(\'currentUser\'));location.reload();" class="retry-btn">重置并刷新</button></div>';
+                if (el) lucide.createIcons({ elements: [el] });
+            }
+
+            // 监听父页面切换 tab 时的刷新通知
+            window.addEventListener('message', function(e) {
+                if (e.data && e.data.type === 'refreshData') {
+                    if (currentUser && hasPatientIdentity()) {
+                        loadMessages({ silent: true });
+                    }
+                }
+            });
+
+            if (!isEmbed && window.AppDataSync) {
+                window.AppDataSync.subscribe('messages', function() {
+                    if (currentUser && hasPatientIdentity()) {
+                        loadMessages({ silent: true });
+                    }
+                });
+            }
+        });
+
+        // ==================== 导航 ====================
+        function goToModule(el, module) {
+            document.querySelectorAll('.nav-item').forEach(function(item) { item.classList.remove('active'); });
+            if (el) el.classList.add('active');
+
+            // 嵌入模式下通过 postMessage 通知父页面切换
+            if (isEmbed && module !== 'mymessage') {
+                parent.postMessage({ type: 'switchTab', tab: module }, '*');
+                return;
+            }
+
+            switch(module) {
+                case 'ai': window.location.href = '../hemophilia-ai/index.html'; break;
+                case 'message': window.location.href = 'patient_dashboard.html'; break;
+                case 'mymessage': break; /* 当前页 */
+                case 'injection': window.location.href = '../injection-activity/activity_mobile.html'; break;
+                case 'surgery': window.location.href = '../injection-activity/surgery_monitor_v2.html?v=20260406_9'; break;
+                case 'joint': window.location.href = '../injection-activity/target_joint_management.html'; break;
+                case 'profile': window.location.href = '../patient-profile/profile_mobile.html'; break;
+            }
+        }
+
+        // ==================== 筛选切换 ====================
+        document.getElementById('filterBar').addEventListener('click', function(e) {
+            var btn = e.target.closest('.filter-btn');
+            if (!btn) return;
+            this.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            renderMessages(btn.dataset.filter);
+        });
+
+        function getActiveFilter() {
+            var activeBtn = document.querySelector('#filterBar .filter-btn.active');
+            return activeBtn ? activeBtn.dataset.filter : 'all';
+        }
+
+        // ==================== 数据加载 ====================
+        async function loadMessages(options) {
+            options = options || {};
+            var silent = !!options.silent;
+            var container = document.getElementById('messagesList');
+
+            if (!currentUser || !hasPatientIdentity()) {
+                container.innerHTML = buildErrorHTML('用户信息缺失，请重新登录', true);
+                lucide.createIcons({ elements: [container] });
+                return;
+            }
+
+            try {
+                if (!silent) {
+                    container.innerHTML = '<div class="loading"><i data-lucide="loader-2"></i> 加载中...</div>';
+                    lucide.createIcons({ elements: [container] });
+                }
+                var patientId = getCurrentPatientId();
+                var patientPhone = getCurrentPatientPhone();
+                var query = [];
+                if (patientId) query.push('patient_id=' + encodeURIComponent(patientId));
+                if (patientPhone) query.push('patient_phone=' + encodeURIComponent(patientPhone));
+                query.push('_ts=' + Date.now());
+                if (!query.length) throw new Error('缺少患者标识');
+
+                var requestPath = '/get_patient_messages.php?' + query.join('&');
+                var urls = buildApiCandidates(requestPath);
+                var loaded = false;
+                var lastErrMsg = '';
+
+                for (var i = 0; i < urls.length; i++) {
+                    var res = await fetch(urls[i], {
+                        credentials: 'same-origin',
+                        cache: 'no-store'
+                    });
+                    if (!res.ok) {
+                        lastErrMsg = 'HTTP ' + res.status + ' ' + res.statusText;
+                        continue;
+                    }
+
+                    var result = await res.json();
+                    if (result && result.success) {
+                        window._allMessages = normalizeMessagesData(result.data);
+                        renderMessages(getActiveFilter());
+                        loaded = true;
+                        break;
+                    }
+                    lastErrMsg = (result && result.message) ? result.message : '未知错误';
+                }
+
+                if (!loaded) {
+                    container.innerHTML = buildErrorHTML('加载失败：' + (lastErrMsg || '未知错误'), true);
+                    lucide.createIcons({ elements: [container] });
+                }
+            } catch (e) {
+                console.error('[my_messages] 加载错误:', e);
+                container.innerHTML = buildErrorHTML('网络错误：' + e.message, true);
+                lucide.createIcons({ elements: [container] });
+            }
+        }
+
+        // 构建错误HTML（带重试按钮）
+        function buildErrorHTML(msg, showRetry) {
+            var html = '<div class="error-state">';
+            html += '<i data-lucide="alert-triangle"></i>';
+            html += '<p>' + msg + '</p>';
+            if (showRetry) {
+                html += '<button class="retry-btn" onclick="loadMessages()"><i data-lucide="refresh-cw"></i> 重新加载</button>';
+            }
+            html += '</div>';
+            return html;
+        }
+
+        // ==================== 渲染列表 ====================
+        function renderMessages(filter) {
+            var container = document.getElementById('messagesList');
+            var msgs = (window._allMessages || []).slice().reverse();
+
+            if (filter !== 'all') msgs = msgs.filter(function(m) { return m.status === filter; });
+
+            if (!msgs.length) {
+                var icon, text;
+                if (filter === 'pending') { icon = 'clock'; text = '暂无待回复的留言'; }
+                else if (filter === 'replied') { icon = 'check-circle'; text = '暂无已回复的留言'; }
+                else { icon = 'inbox'; text = '暂无留言记录'; }
+                container.innerHTML = '<div class="empty-state"><i data-lucide="' + icon + '"></i><p>' + text + '</p></div>';
+                lucide.createIcons({ elements: [container] });
+                return;
+            }
+
+            var html = '';
+            for (var i = 0; i < msgs.length; i++) {
+                html += buildMessageItem(msgs[i]);
+            }
+            container.innerHTML = html;
+            lucide.createIcons({ elements: [container] });
+        }
+
+        function esc(s) {
+            if (!s) return '';
+            var d = document.createElement('div');
+            d.textContent = s;
+            return d.innerHTML;
+        }
+
+        function protectedMessageImageUrl(url) {
+            var raw = String(url || '');
+            if (raw.indexOf('/uploads/messages/') !== 0 && raw.indexOf('uploads/messages/') !== 0 && raw.indexOf('/api/message_image.php') !== 0) {
+                return raw;
+            }
+            var token = localStorage.getItem('authToken') || '';
+            var separator = raw.indexOf('?') === -1 ? '?' : '&';
+            if (raw.indexOf('/api/message_image.php') === 0) {
+                return raw + (token && raw.indexOf('token=') === -1 ? separator + 'token=' + encodeURIComponent(token) : '');
+            }
+            return '/api/message_image.php?path=' + encodeURIComponent(raw) + (token ? '&token=' + encodeURIComponent(token) : '');
+        }
+
+        function openMessageImage(url) {
+            window.open(protectedMessageImageUrl(url), '_blank');
+        }
+
+        function buildMessageItem(m) {
+            var html = '<div class="message-item">';
+            html += '<div class="message-header">';
+            html += '<div class="message-tags">';
+            html += '<span class="tag tag-department">' + esc(m.department) + '</span>';
+            if (m.dicom_batch_id) html += '<span class="tag tag-dicom"><i data-lucide="scan"></i> 有影像</span>';
+            html += '</div>';
+            html += '<div class="message-status-area">';
+            html += '<span class="tag ' + (m.status === 'pending' ? 'tag-pending' : 'tag-replied') + '">' + (m.status === 'pending' ? '待回复' : '已回复') + '</span>';
+            html += '<div class="message-time">' + esc(m.created_at) + '</div>';
+            if (m.status === 'pending') {
+                var safePreview = esc(m.content).substring(0,40).replace(/'/g, "\\'").replace(/[\r\n]/g, ' ');
+                html += '<button class="retract-btn" onclick="retractMessage(' + m.id + ',\'' + safePreview + '\')" title="撤回留言"><i data-lucide="x"></i></button>';
+            }
+            html += '</div>';
+            html += '</div>';
+
+            html += '<div class="message-content">' + esc(m.content) + '</div>';
+
+            if (m.images && m.images.length) {
+                html += '<div class="message-images">';
+                for (var j = 0; j < m.images.length; j++) {
+                    var imgUrl = protectedMessageImageUrl(m.images[j]);
+                    html += '<img src="' + esc(imgUrl) + '" alt="" onclick="openMessageImage(\'' + esc(m.images[j]).replace(/'/g, "\\'") + '\')">';
+                }
+                html += '</div>';
+            }
+
+            if (m.dicom_batch_id) {
+                html += '<div class="message-dicom-info">';
+                html += '<span><i data-lucide="scan"></i> 已上传医学影像</span>';
+                html += '<button class="dicom-view-btn" onclick="openDicomViewer(' + esc(m.patient_id) + ',\'' + esc(m.dicom_batch_id) + '\')"><i data-lucide="eye"></i> 查看</button>';
+                html += '</div>';
+            }
+
+            if (m.reply) {
+                html += '<div class="message-reply">';
+                html += '<div class="reply-header"><i data-lucide="stethoscope"></i><span>医生回复</span><span class="reply-time">' + esc(m.reply.created_at) + '</span></div>';
+                html += '<div class="reply-content">' + esc(m.reply.content) + '</div>';
+                html += '<div class="reply-doctor">—— ' + esc(m.reply.doctor_name) + '</div>';
+                html += '</div>';
+            }
+
+            html += '</div>';
+            return html;
+        }
+
+        // ==================== 撤回留言 ====================
+        async function retractMessage(id, preview) {
+            if (!confirm('确定要撤回以下留言吗？\n\n"' + preview + '..."')) return;
+
+            try {
+                var res = await fetch(API_BASE_URL + '/retract_message.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message_id: id,
+                        patient_id: getCurrentPatientId(),
+                        patient_phone: getCurrentPatientPhone()
+                    })
+                });
+                var result = await res.json();
+                showToast(result.success ? '留言已撤回' : '撤回失败：' + (result.message));
+                if (result.success) {
+                    // 先本地同步移除，立即刷新当前筛选视图
+                    if (Array.isArray(window._allMessages)) {
+                        window._allMessages = window._allMessages.filter(function(m) {
+                            return String(m.id) !== String(id);
+                        });
+                        renderMessages(getActiveFilter());
+                    }
+                    // 再强制无缓存拉取后端，确保前后端最终一致
+                    loadMessages({ silent: true });
+                }
+            } catch (e) {
+                showToast('操作失败，请检查网络');
+            }
+        }
+
+        // ==================== DICOM查看 ====================
+        function openDicomViewer(patientId, batchId) {
+            window.open('../medical-imaging/index.html?patient_id=' + patientId + '&batch_id=' + batchId, '_blank');
+        }
+
+        // ==================== Toast ====================
+        var toastTimer = null;
+        function showToast(msg, duration) {
+            if (!duration) duration = 2200;
+            var t = document.getElementById('toast');
+            document.getElementById('toastMsg').innerHTML = msg;
+            t.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function() { t.classList.remove('show'); }, duration);
+        }
+    </script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

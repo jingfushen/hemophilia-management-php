@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-patient-theme="anthropic" data-patient-page="login">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>患者登录 - 血友病管理系统</title>
+    <link rel="stylesheet" href="../common/theme.css">
+    <script src="../common/wx-h5-adapter.js?v=20260403"></script>
+    <script src="/assets/vendor/lucide/lucide.min.js"></script>
+    <link rel="stylesheet" id="login-css">
+    <script>(function(){var c=document.getElementById('login-css'),p=window.location.pathname;c.href=p.substring(0,p.lastIndexOf('/')+1)+'css/patient_login_mobile.css?v=20260626patient';})();</script>
+    <style>
+        @keyframes lucideSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .lucide-spin { animation: lucideSpin 1s linear infinite; }
+    </style>
+
+    <link rel="stylesheet" href="../common/patient-anthropic-overrides.css?v=20260810bookframe4">
+    <script defer src="../common/patient-anthropic-ui.js?v=20260726a"></script>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <div class="logo-circle">
+                    <i data-lucide="heart-pulse"></i>
+                </div>
+                <h1>患者登录</h1>
+                <p>血友病管理系统 - 患者端</p>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label><i data-lucide="phone"></i>手机号</label>
+                    <input type="tel" id="phone" placeholder="请输入手机号" maxlength="11" required>
+                </div>
+
+                <div class="form-group">
+                    <label><i data-lucide="lock"></i>密码</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="password" placeholder="请输入密码" required>
+                        <button type="button" class="toggle-password" id="togglePassword">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-options">
+                    <label class="remember-me">
+                        <input type="checkbox" id="rememberMe">
+                        <span>记住我</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="login-btn">
+                    <i data-lucide="log-in"></i> 登录
+                </button>
+            </form>
+
+            <div class="register-link">
+                还没有账号？ <a href="../injection-activity/info.html">立即注册</a>
+            </div>
+
+            <div class="login-footer">
+                <a href="../index.html"><i data-lucide="house"></i> 返回主页</a>
+                <span class="divider">|</span>
+                <a href="../doctor-messages/doctor_login.html"><i data-lucide="stethoscope"></i> 医生入口</a>
+                <span class="divider">|</span>
+                <a href="../admin-panel/admin_login.html"><i data-lucide="shield-check"></i> 管理员入口</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div class="toast" id="toast">
+        <i data-lucide="alert-circle"></i> <span id="toastMessage">提示信息</span>
+    </div>
+
+    <script>
+        // ==================== 统一登录逻辑 ====================
+        // 获取 redirect 参数，决定登录成功后跳转到哪个页面
+        const urlParams = new URLSearchParams(window.location.search);
+        const redirectUrl = urlParams.get('redirect') || '../app.html';
+
+        // API 地址 - 使用统一的 api 目录
+        const API_BASE = '../api';
+
+        function clearStoredSession() {
+            ['currentUser', 'loginType', 'loginTime', 'sessionExpire', 'authToken'].forEach(key => {
+                localStorage.removeItem(key);
+            });
+        }
+
+        // 密码显示/隐藏
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const pwd = document.getElementById('password');
+            const icon = this.querySelector('i');
+            if (pwd.type === 'password') {
+                pwd.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+                lucide.createIcons({elements: [icon]});
+            } else {
+                pwd.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+                lucide.createIcons({elements: [icon]});
+            }
+        });
+
+        // 提示消息
+        function showToast(message, isSuccess = false) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            toast.className = 'toast' + (isSuccess ? ' success' : '') + ' show';
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // 登录表单提交
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const phone = document.getElementById('phone').value.trim();
+            const password = document.getElementById('password').value;
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const rememberMe = document.getElementById('rememberMe').checked;
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i data-lucide="loader-2" class="lucide-spin"></i> 登录中...';
+
+            try {
+                const response = await fetch(`${API_BASE}/patient_login.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone, password })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    if (!result.data || !result.data.token) {
+                        clearStoredSession();
+                        showToast('登录会话创建失败，请联系管理员检查 sessions 表');
+                        return;
+                    }
+
+                    // 统一存储用户信息
+                    const patientInfo = {
+                        id: result.data.id,
+                        phone: result.data.phone,
+                        name: result.data.name,
+                        age: result.data.age,
+                        gender: result.data.gender,
+                        province: result.data.province,
+                        city: result.data.city,
+                        hemophilia_type: result.data.hemophilia_type || 'A',
+                        baseline_activity: parseFloat(result.data.baseline_activity) || 0,
+                        weight: parseFloat(result.data.weight) || 0,
+                        half_life: result.data.half_life ? parseFloat(result.data.half_life) : null,
+                        recovery_rate: result.data.recovery_rate ? parseFloat(result.data.recovery_rate) : null,
+                        inhibitor: result.data.inhibitor || 0,
+                    };
+
+                    // 使用 AuthManager 存储会话（带过期时间 + token）
+                    const now = Date.now();
+                    localStorage.setItem('currentUser', JSON.stringify(patientInfo));
+                    localStorage.setItem('loginType', 'patient');
+                    localStorage.setItem('loginTime', now.toString());
+                    localStorage.setItem('sessionExpire', (now + 30 * 24 * 60 * 60 * 1000).toString());
+                    localStorage.setItem('authToken', result.data.token);
+
+                    if (rememberMe) {
+                        localStorage.setItem('rememberedPhone', phone);
+                    } else {
+                        localStorage.removeItem('rememberedPhone');
+                    }
+
+                    showToast('登录成功！', true);
+                    setTimeout(() => {
+                        // 如果在 iframe 中，需要跳转到顶层页面
+                        if (window.top && window.top !== window.self) {
+                            window.top.location.href = redirectUrl;
+                        } else {
+                            window.location.href = redirectUrl;
+                        }
+                    }, 800);
+                } else {
+                    showToast(result.message || '手机号或密码错误');
+                }
+            } catch (error) {
+                console.error('登录错误:', error);
+                showToast('网络错误，请检查网络连接');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i data-lucide="log-in"></i> 登录';
+            }
+        });
+
+        // 自动填充记住的手机号 & 已登录自动跳转（带防循环保护）
+        window.onload = function() {
+            const remembered = localStorage.getItem('rememberedPhone');
+            if (remembered) {
+                document.getElementById('phone').value = remembered;
+                document.getElementById('rememberMe').checked = true;
+            }
+            
+            // 防止循环重定向
+            const _loopCount = parseInt(sessionStorage.getItem('_loginLoopCount') || '0');
+            if (_loopCount > 5) {
+                sessionStorage.removeItem('_loginLoopCount');
+                console.warn('[login] 检测到循环跳转，停止自动跳转，显示登录表单');
+                return; // 停在登录页让用户手动处理
+            }
+
+            // 如果已登录，直接跳转回目标页面
+            const savedUser = localStorage.getItem('currentUser');
+            const token = localStorage.getItem('authToken');
+            const expireStr = localStorage.getItem('sessionExpire');
+            if (savedUser && (!token || !expireStr || Date.now() > parseInt(expireStr, 10))) {
+                clearStoredSession();
+                sessionStorage.setItem('_loginLoopCount', String(_loopCount + 1));
+                return;
+            }
+
+            if (savedUser) {
+                try {
+                    const user = JSON.parse(savedUser);
+                    // 验证用户数据完整性
+                    if (user && user.id && user.phone && user.name) {
+                        showToast('已自动登录，正在跳转...', true);
+                        setTimeout(() => {
+                            if (window.top && window.top !== window.self) {
+                                window.top.location.href = redirectUrl;
+                            } else {
+                                window.location.replace(redirectUrl); // 用replace避免历史堆积
+                            }
+                        }, 800);
+                        return;
+                    }
+                } catch(e) {
+                    console.warn('[login] 用户数据解析失败:', e);
+                }
+                // 数据无效，清除并停在登录页
+                clearStoredSession();
+                sessionStorage.setItem('_loginLoopCount', String(_loopCount + 1));
+            }
+        };
+    </script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

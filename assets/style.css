@@ -1,0 +1,94 @@
+/* ==========================================================================
+   血友病管理系统 - 全局样式入口
+   统一设计语言：Editorial / Classical Book（暖纸底 + 墨色 + 赤陶强调）
+   说明：本文件保留旧变量别名以兼容历史页面；新页面请直接使用 common/editorial-theme.css。
+   ========================================================================== */
+@import url('../common/editorial-theme.css');
+
+:root {
+    --bg-deep: var(--ed-bg-alt);
+    --bg-base: var(--ed-bg);
+    --bg-surface: var(--ed-surface-muted);
+    --bg-elevated: var(--ed-surface);
+    --bg-card: var(--ed-surface);
+    --bg-card-hover: var(--ed-surface-hover);
+    --bg-input: rgba(255, 253, 248, 0.94);
+    --bg-hover: var(--ed-surface-hover);
+
+    --border: var(--ed-line);
+    --border-light: var(--ed-line-strong);
+    --border-active: var(--ed-accent-line);
+    --border-focus: var(--ed-accent);
+
+    --text-primary: var(--ed-text);
+    --text-secondary: var(--ed-text-2);
+    --text-dim: var(--ed-text-3);
+    --text-muted: var(--ed-text-4);
+    --text-inverse: var(--ed-text-inverse);
+
+    --primary: var(--ed-accent);
+    --primary-soft: var(--ed-accent-strong);
+    --primary-dark: var(--ed-charcoal);
+    --primary-bg: var(--ed-accent-soft);
+    --primary-bg-solid: #f3e6df;
+
+    --accent-green: var(--ed-success);
+    --accent-green-bg: var(--ed-success-soft);
+    --accent-blue: var(--ed-info);
+    --accent-blue-bg: var(--ed-info-soft);
+    --accent-purple: #7a5a73;
+    --accent-purple-bg: rgba(122, 90, 115, 0.12);
+    --accent-red: var(--ed-danger);
+    --accent-red-bg: var(--ed-danger-soft);
+    --accent-amber: var(--ed-warning);
+    --accent-amber-bg: var(--ed-warning-soft);
+    --accent-teal: var(--ed-accent);
+    --accent-teal-bg: var(--ed-accent-soft);
+    --accent-orange: var(--ed-warning);
+    --accent-orange-bg: var(--ed-warning-soft);
+    --accent-pink: #a87a8c;
+
+    --gradient-primary: var(--ed-charcoal);
+    --gradient-green: linear-gradient(135deg, #3d745b, #6fa088);
+    --gradient-blue: linear-gradient(135deg, #5d6f7e, #8a9ca9);
+    --gradient-purple: linear-gradient(135deg, #7a5a73, #a88b9f);
+    --gradient-red: linear-gradient(135deg, #b54a40, #d7877f);
+    --gradient-amber: linear-gradient(135deg, #a56524, #d29a5e);
+    --gradient-teal: var(--ed-charcoal);
+    --gradient-orange: linear-gradient(135deg, #a56524, #d29a5e);
+    --gradient-bg: var(--ed-bg);
+    --gradient-nav: linear-gradient(180deg, rgba(250, 249, 245, 0.94), rgba(245, 244, 237, 0.98));
+    --gradient-login:
+        linear-gradient(rgba(245, 244, 237, 0.76), rgba(250, 249, 245, 0.92)),
+        var(--ed-atlas-image) 82% top / max(980px, 100vw) auto no-repeat;
+
+    --shadow-sm: var(--ed-shadow-sm);
+    --shadow-md: var(--ed-shadow-md);
+    --shadow-lg: var(--ed-shadow-lg);
+    --shadow-glow: 0 0 24px rgba(201, 100, 66, 0.12);
+    --shadow-card: var(--ed-shadow-sm);
+
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 18px;
+    --radius-xl: 22px;
+    --radius-full: 9999px;
+
+    --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+
+    --font: var(--ed-sans);
+    --font-mono: var(--ed-mono);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--ed-line-strong); border-radius: 20px; }
+::-webkit-scrollbar-thumb:hover { background: var(--ed-text-3); }
+
+a { color: var(--ed-accent-strong); text-decoration: none; }
+a:hover { color: var(--ed-accent); }
+
+h1, h2, h3, h4, h5, h6 { letter-spacing: -0.01em; line-height: 1.3; }

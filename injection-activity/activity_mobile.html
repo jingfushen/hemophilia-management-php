@@ -1,0 +1,2435 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" data-patient-theme="anthropic" data-patient-page="activity">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>血友病管理 - 注射记录与马塔西单抗监测</title>
+    <link rel="stylesheet" href="../common/theme.css">
+    <script src="../common/auth-interceptor.js"></script>
+    <script src="../common/data-sync.js?v=20260726sync2"></script>
+    <script src="../common/wx-h5-adapter.js?v=20260405"></script>
+    <script src="/assets/vendor/lucide/lucide.min.js"></script>
+    
+    <link rel="stylesheet" id="activity-css">
+
+    <script>(function(){var c=document.getElementById('activity-css'),p=window.location.pathname;c.href=p.substring(0,p.lastIndexOf('/')+1)+'css/activity_mobile.css?v=20260626patient';})();</script>
+<link rel="stylesheet" href="../common/patient-anthropic-overrides.css?v=20260810bookframe4">
+    <script defer src="../common/patient-anthropic-ui.js?v=20260726a"></script>
+</head>
+<body>
+    <div class="mobile-container">
+        <!-- 顶部模式切换条 -->
+        <div style="display:flex;gap:0;margin:10px 16px 0;background:#ece6db;border-radius:10px;padding:3px;">
+            <button class="mode-switch-btn active" id="modeInjection" onclick="switchMode('injection')" style="flex:1;padding:9px 12px;border:none;border-radius:8px;font-size:0.84rem;font-weight:600;cursor:pointer;transition:all 0.25s ease;display:flex;align-items:center;justify-content:center;gap:6px;font-family:-apple-system,'SF Pro Text','PingFang SC',sans-serif;background:#fff;color:#ad5034;box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+                <i data-lucide="syringe" style="display:inline-block"></i> 因子注射
+            </button>
+            <button class="mode-switch-btn" id="modeMarstacimab" onclick="switchMode('marstacimab')" style="flex:1;padding:9px 12px;border:none;border-radius:8px;font-size:0.84rem;font-weight:600;cursor:pointer;background:transparent;color:#87867f;transition:all 0.25s ease;display:flex;align-items:center;justify-content:center;gap:6px;font-family:-apple-system,'SF Pro Text','PingFang SC',sans-serif;">
+                <i data-lucide="shield" style="display:inline-block"></i> 马塔西单抗
+            </button>
+        </div>
+        <!-- 主页面（因子注射） -->
+        <div class="main-container" id="mainPage">
+            <!-- 当前活性卡片 -->
+            <div class="activity-card">
+                <div class="activity-label">
+                    <i data-lucide="droplet" style="display:inline-block"></i> 当前活性水平
+                </div>
+                <div class="activity-value" id="currentActivity">--</div>
+                <div class="activity-unit">%</div>
+                <div class="activity-status" id="activityStatus">计算中...</div>
+                
+                <div class="activity-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="activityProgress"></div>
+                    </div>
+                    <div class="progress-labels">
+                        <span>0%</span>
+                        <span>50%</span>
+                        <span>100%</span>
+                        <span>150%</span>
+                        <span>200%+</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 患者信息网格 -->
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-item-icon icon-blue">
+                        <i data-lucide="weight" style="display:inline-block"></i>
+                    </div>
+                    <div class="info-item-label">体重</div>
+                    <div class="info-item-value" id="userWeight">-- kg</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-item-icon icon-green">
+                        <i data-lucide="percent" style="display:inline-block"></i>
+                    </div>
+                    <div class="info-item-label">基础活性</div>
+                    <div class="info-item-value" id="userBaseline">-- %</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-item-icon icon-orange">
+                        <i data-lucide="clock" style="display:inline-block"></i>
+                    </div>
+                    <div class="info-item-label">半衰期</div>
+                    <div class="info-item-value" id="userHalfLife">-- h</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-item-icon icon-amber">
+                        <i data-lucide="trending-up" style="display:inline-block"></i>
+                    </div>
+                    <div class="info-item-label">回收率</div>
+                    <div class="info-item-value" id="userRecovery">--</div>
+                </div>
+            </div>
+
+            <!-- 上次注射信息 -->
+            <div class="last-injection">
+                <div class="section-title">
+                    <i data-lucide="history" style="display:inline-block"></i> 上次注射
+                </div>
+                <div class="last-injection-content">
+                    <div>
+                        <div class="last-injection-time" id="lastInjectionTime">暂无记录</div>
+                        <div style="font-size: 0.8rem; color: #95a5a6; margin-top: 4px;">
+                            剂量: <span id="lastDosage">--</span> IU
+                        </div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div class="time-ago" id="hoursAgo">--</div>
+                        <div class="time-unit">小时前</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 活性预测 -->
+            <div class="prediction-section">
+                <div class="section-title">
+                    <i data-lucide="chart-bar" style="display:inline-block"></i> 未来活性预测
+                </div>
+                <div class="prediction-list" id="predictionList">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+
+            <!-- 注射记录列表 -->
+            <div class="records-section">
+                <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;">
+                    <span><i data-lucide="clipboard-list" style="display:inline-block"></i> 注射记录</span>
+                    <button class="btn btn-secondary" onclick="exportPDF()" style="padding:6px 12px;font-size:0.78rem;margin:0;">
+                        <i data-lucide="file-text" style="display:inline-block"></i> 导出PDF
+                    </button>
+                </div>
+                <div id="recordsList">
+                    <!-- 动态生成 -->
+                </div>
+                <!-- 分页控制 -->
+                <div id="paginationContainer" class="pagination" style="display: none;">
+                    <button class="pagination-btn" id="prevPageBtn" onclick="changePage(-1)" disabled>
+                        <i data-lucide="chevron-left" style="display:inline-block"></i>
+                    </button>
+                    <div class="pagination-pages" id="pageNumbers"></div>
+                    <button class="pagination-btn" id="nextPageBtn" onclick="changePage(1)" disabled>
+                        <i data-lucide="chevron-right" style="display:inline-block"></i>
+                    </button>
+                </div>
+                <div id="paginationInfo" class="pagination-info" style="text-align: center; margin-top: 8px;"></div>
+            </div>
+
+            <!-- 记录注射操作栏 -->
+            <div class="action-toolbar">
+                <button class="record-injection-btn" onclick="openCalcModal()" id="recordBtn">
+                    <i data-lucide="syringe" style="display:inline-block"></i> 记录注射
+                </button>
+                <div class="refresh-hint">
+                    <i data-lucide="refresh-cw" style="display:inline-block"></i> 活性每60秒自动更新
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ==================== 马塔西单抗模块 ==================== -->
+        <div id="marstacimabPage" class="marstacimab-page" style="display:none; padding: 10px 0 24px;">
+            <!-- ====== 保护状态卡片（状态响应式） ====== -->
+            <div class="ms-status-card state-neutral" id="msStatusCard">
+                <!-- 标题行：图标 + 状态标签 -->
+                <div class="ms-status-header" id="msStatusHeader">
+                    <i id="msStatusIcon" data-lucide="shield" style="display:inline-block"></i>
+                    <span id="msStatusLabel">暂无保护</span>
+                </div>
+
+                <!-- 主数字区：倒计时 / 提示文字 -->
+                <div class="ms-status-body" id="msStatusBody">
+                    <div class="ms-status-countdown" id="msCountdownZone">
+                        <span class="ms-status-big" id="msCountdownValue">--</span>
+                        <span class="ms-status-sub" id="msCountdownUnit">记录注射后开始追踪保护期</span>
+                    </div>
+                </div>
+
+                <!-- 进度条区 -->
+                <div class="ms-status-progress" id="msProgressZone">
+                    <div class="ms-countdown-bar-wrap">
+                        <div class="ms-countdown-segments" id="msCountdownSegments"></div>
+                        <div class="ms-countdown-cursor" id="msCountdownCursor" style="display:none"></div>
+                    </div>
+                    <div class="ms-status-meta" id="msProgressMeta">
+                        <span id="msMetaElapsed"></span>
+                        <span id="msMetaTotal">保护期 168 小时</span>
+                        <span id="msMetaExpire"></span>
+                    </div>
+                </div>
+
+                <!-- 底部提示 / CTA -->
+                <div class="ms-status-footer" id="msStatusFooter">
+                    <span id="msStatusHint">记录注射后系统将自动追踪168小时保护期</span>
+                    <button class="ms-status-cta" id="msStatusCTA" style="display:none" onclick="msTriggerRecord()"><i data-lucide="syringe" style="display:inline-block"></i> 记录注射</button>
+                </div>
+            </div>
+
+            <!-- Warning Card -->
+            <div class="card warning-card" id="msWarningCard" style="display:none;margin:0 16px 14px;background:rgba(165,101,36,.08);border:1px solid rgba(245,158,11,0.2);border-left:4px solid #a56524;">
+                <div class="card-title" style="color:#8c541d"><i data-lucide="alert-triangle" style="display:inline-block"></i> 安全警示</div>
+                <p id="msWarningText" style="color:#8c541d;font-size:0.83rem;line-height:1.6;margin-bottom:0"></p>
+            </div>
+
+            <!-- Info Grid (drug info) -->
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-item-icon" style="background:linear-gradient(135deg,#ad5034,#c96442)"><i data-lucide="syringe" style="display:inline-block"></i></div>
+                    <div class="info-item-label">规格</div>
+                    <div class="info-item-value">150mg</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-item-icon" style="background:linear-gradient(135deg,#5d6f7e,#8a9ca9)"><i data-lucide="calendar" style="display:inline-block"></i></div>
+                    <div class="info-item-label">频率</div>
+                    <div class="info-item-value">每周</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-item-icon" style="background:linear-gradient(135deg,#305e49,#6fa088)"><i data-lucide="clock" style="display:inline-block"></i></div>
+                    <div class="info-item-label">保护期</div>
+                    <div class="info-item-value">168h</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-item-icon" style="background:linear-gradient(135deg,#a56524,#d29a5e)"><i data-lucide="hourglass" style="display:inline-block"></i></div>
+                    <div class="info-item-label">下次注射</div>
+                    <div class="info-item-value" id="msNextDose">--</div>
+                </div>
+            </div>
+
+            <!-- Last Injection -->
+            <div class="last-injection">
+                <div class="section-title"><i data-lucide="history" style="display:inline-block"></i> 上次注射</div>
+                <div class="last-injection-content">
+                    <div>
+                        <div class="last-injection-time" id="msLastInjectionTime">暂无记录</div>
+                        <div style="font-size:0.8rem;color:#95a5a6;margin-top:4px;">规格: <span id="msLastSpec">--</span></div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div class="time-ago" id="msHoursAgo">--</div>
+                        <div class="time-unit">小时前</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form + History card -->
+            <div class="records-section" id="msFormCard">
+                <div class="section-title" id="msFormTitle" style="display:flex;justify-content:space-between;align-items:center;">
+                    <span><i data-lucide="pen" style="display:inline-block"></i> 记录注射</span>
+                    <span style="font-size:0.78rem;font-weight:400;color:var(--text3)">共 <span id="msTotalCount">0</span> 条</span>
+                </div>
+                <div class="ms-edit-info" id="msEditInfo" style="display:none;background:rgba(165,101,36,.08);border:1px solid rgba(245,158,11,0.15);border-radius:10px;padding:12px;margin-bottom:14px;font-size:0.78rem;color:#8c541d;">
+                    <div style="display:flex;justify-content:space-between;align-items:center">
+                        <span><i data-lucide="pencil" style="display:inline-block"></i>修改模式 — 原始：<strong id="msEditOriginalSpec"></strong> / <strong id="msEditOriginalTime"></strong></span>
+                        <button onclick="cancelMarstacimabEditMode()" style="background:#fff;border:1px solid rgba(245,158,11,0.3);color:#8c541d;padding:4px 12px;border-radius:8px;font-size:0.75rem;font-weight:500;cursor:pointer;">取消</button>
+                    </div>
+                </div>
+                <div style="margin-bottom:12px;">
+                    <label style="display:block;font-size:0.78rem;font-weight:500;color:var(--text-secondary,#5a5550);margin-bottom:5px;">药物规格</label>
+                    <div style="display:flex;gap:8px;margin-bottom:12px;">
+                        <div class="ms-spec-pill active" data-spec="150" onclick="selectMarstacimabSpec(this)" style="flex:1;padding:12px 6px;border-radius:12px;border:2px solid #ad5034;background:rgba(201,100,66,0.06);color:#ad5034;text-align:center;font-size:0.84rem;font-weight:600;cursor:pointer;transition:all 0.2s ease;">150mg</div>
+                        <div class="ms-spec-pill" data-spec="300" onclick="selectMarstacimabSpec(this)" style="flex:1;padding:12px 6px;border-radius:12px;border:2px solid #e5e7eb;background:#fafafa;text-align:center;font-size:0.84rem;font-weight:600;cursor:pointer;color:#9ca3af;transition:all 0.2s ease;">300mg</div>
+                    </div>
+                    <input type="hidden" id="msInputSpec" value="150">
+                </div>
+                <div style="margin-bottom:12px;">
+                    <label style="display:block;font-size:0.78rem;font-weight:500;color:var(--text-secondary,#5a5550);margin-bottom:5px;">注射时间</label>
+                    <input type="datetime-local" id="msInputTime" style="width:100%;min-width:0;padding:11px 13px;border:1.5px solid rgba(0,0,0,0.08);border-radius:10px;font-size:0.87rem;background:#fff;outline:none;font-family:inherit;">
+                </div>
+                <button class="btn-primary" onclick="handleMarstacimabSave()" id="msSaveBtn" style="width:100%;justify-content:center;padding:12px;font-weight:600;font-size:0.88rem;"><i data-lucide="plus" style="display:inline-block"></i> 记录注射</button>
+                <div style="height:1px;background:var(--border-light,rgba(0,0,0,0.06));margin:16px 0;"></div>
+                <div class="section-title"><i data-lucide="clipboard-list" style="display:inline-block"></i> 注射历史</div>
+                <div id="msHistoryList"><div style="text-align:center;color:#95a5a6;padding:20px;">加载中...</div></div>
+            </div>
+        </div>
+
+        <!-- 计算弹窗 -->
+        <div class="modal-overlay" id="calcModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="modal-title">
+                        <i data-lucide="calculator" style="display:inline-block"></i> 记录注射并计算活性
+                    </div>
+                    <button class="close-btn" onclick="closeCalcModal()">
+                        <i data-lucide="x" style="display:inline-block"></i>
+                    </button>
+                </div>
+
+                <div class="formula-box">
+                    <strong>计算公式：</strong><br>
+                    活性 = 基础活性 + (剂量×回收率/体重) + 上次剩余活性 - 基础活性<br>
+                    <span style="color: #e74c3c;">活性上限：250%</span>
+                </div>
+
+                <form id="calcForm">
+                    <div class="form-group">
+                        <label>注射时间</label>
+                        <input type="datetime-local" id="injectionTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label>注射剂量 (IU)</label>
+                        <input type="number" id="dosage" placeholder="请输入剂量" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>因子类型</label>
+                        <select id="factorType">
+                            <option value="VIII">VIII因子</option>
+                            <option value="VIII_RECOMB">VIII因子（重组）</option>
+                            <option value="IX">IX因子</option>
+                            <option value="IX_RECOMB">IX因子（重组）</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>注射部位/原因</label>
+                        <select id="injectionSite" onchange="toggleBleedingFields('calc')">
+                            <option value="规律性替代治疗">规律性替代治疗</option>
+                            <option value="出血后治疗">出血后治疗</option>
+                            <option value="围手术期治疗">围手术期治疗</option>
+                        </select>
+                    </div>
+                    <div id="calcBleedingFields" style="display: none;">
+                        <div class="form-group">
+                            <label>出血部位</label>
+                            <select id="calcBleedingSite">
+                                <option value="">请选择出血部位</option>
+                                <option value="肩">肩</option>
+                                <option value="肘">肘</option>
+                                <option value="腕">腕</option>
+                                <option value="髋">髋</option>
+                                <option value="膝">膝</option>
+                                <option value="踝">踝</option>
+                                <option value="髂腰肌">髂腰肌</option>
+                                <option value="其他肌肉">其他肌肉</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>出血侧</label>
+                            <select id="calcBleedingSide">
+                                <option value="">请选择出血侧</option>
+                                <option value="左">左</option>
+                                <option value="右">右</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>药品名称</label>
+                        <select id="notes" required></select>
+                    </div>
+
+                    <div class="calc-result-box" id="calcResultBox" style="display: none;">
+                        <div class="calc-result-value" id="calculatedActivity">--</div>
+                        <div class="calc-result-label">计算活性 (%)</div>
+                    </div>
+
+                    <button type="button" class="btn btn-secondary" onclick="calculateActivity()" style="margin-bottom: 12px;">
+                        <i data-lucide="calculator" style="display:inline-block"></i> 计算活性
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i data-lucide="save" style="display:inline-block"></i> 保存记录
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 编辑弹窗 -->
+        <div class="modal-overlay" id="editModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="modal-title">
+                        <i data-lucide="pencil" style="display:inline-block"></i> 编辑注射记录
+                    </div>
+                    <button class="close-btn" onclick="closeEditModal()">
+                        <i data-lucide="x" style="display:inline-block"></i>
+                    </button>
+                </div>
+
+                <form id="editForm">
+                    <input type="hidden" id="editRecordId">
+                    <div class="form-group">
+                        <label>注射时间</label>
+                        <input type="datetime-local" id="editInjectionTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label>注射剂量 (IU)</label>
+                        <input type="number" id="editDosage" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>因子类型</label>
+                        <select id="editFactorType">
+                            <option value="VIII">VIII因子</option>
+                            <option value="VIII_RECOMB">VIII因子（重组）</option>
+                            <option value="IX">IX因子</option>
+                            <option value="IX_RECOMB">IX因子（重组）</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>注射部位/原因</label>
+                        <select id="editSite" onchange="toggleBleedingFields('edit')">
+                            <option value="规律性替代治疗">规律性替代治疗</option>
+                            <option value="出血后治疗">出血后治疗</option>
+                            <option value="围手术期治疗">围手术期治疗</option>
+                        </select>
+                    </div>
+                    <div id="editBleedingFields" style="display: none;">
+                        <div class="form-group">
+                            <label>出血部位</label>
+                            <select id="editBleedingSite">
+                                <option value="">请选择出血部位</option>
+                                <option value="肩">肩</option>
+                                <option value="肘">肘</option>
+                                <option value="腕">腕</option>
+                                <option value="髋">髋</option>
+                                <option value="膝">膝</option>
+                                <option value="踝">踝</option>
+                                <option value="髂腰肌">髂腰肌</option>
+                                <option value="其他肌肉">其他肌肉</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>出血侧</label>
+                            <select id="editBleedingSide">
+                                <option value="">请选择出血侧</option>
+                                <option value="左">左</option>
+                                <option value="右">右</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>药品名称</label>
+                        <select id="editNotes" required></select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i data-lucide="check" style="display:inline-block"></i> 保存修改
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 删除确认对话框 -->
+        <div class="confirm-dialog" id="deleteConfirm">
+            <div class="confirm-content">
+                <h3><i data-lucide="alert-triangle" style="display:inline-block"></i> 确认删除</h3>
+                <p>确定要删除这条注射记录吗？此操作不可撤销。</p>
+                <div class="confirm-buttons">
+                    <button class="btn btn-danger" onclick="confirmDelete()">删除</button>
+                    <button class="btn btn-secondary" onclick="cancelDelete()">取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== 嵌入模式检测 ==========
+        var isEmbed = window.location.search.indexOf('embed=1') > -1;
+        if (isEmbed) {
+            document.documentElement.classList.add('embed-mode');
+            var _mc = document.querySelector('.main-container');
+            if (_mc) _mc.style.paddingBottom = '0';
+            // 嵌入模式：html/body 锁定，mobile-container 负责滚动
+            var _mc2 = document.querySelector('.mobile-container');
+            if (_mc2) {
+                _mc2.style.minHeight = '100%';
+                _mc2.style.height = '100%';
+                _mc2.style.paddingBottom = '0';
+                _mc2.style.overflowY = 'auto';
+                _mc2.style.webkitOverflowScrolling = 'touch';
+            }
+            var _fixStyle = document.createElement('style');
+            _fixStyle.textContent =
+                'html.embed-mode,html.embed-mode body{height:100%!important;overflow:hidden!important;}' +
+                'html.embed-mode .mobile-container{padding-top:0!important;}' +
+                'html.embed-mode .activity-card{margin-top:8px!important;margin-bottom:10px!important;}' +
+                'html.embed-mode .info-grid{margin-bottom:8px!important;}' +
+                'html.embed-mode .prediction-section{margin-bottom:12px!important;}' +
+                'html.embed-mode .records-section{margin-bottom:12px!important;}' +
+                'html.embed-mode .action-toolbar{margin-bottom:0!important;padding-bottom:16px!important;}' +
+                'html.embed-mode .last-injection{margin-bottom:8px!important;}';
+            document.head.appendChild(_fixStyle);
+
+            // 监听父页面切换 tab 时的刷新通知
+            window.addEventListener('message', function(e) {
+                if (e.data && e.data.type === 'refreshData') {
+                    requestActivityRefresh(e.data.scopes);
+                }
+            });
+        }
+
+        if (!isEmbed && window.AppDataSync) {
+            window.AppDataSync.subscribe(['injection', 'marstacimab', 'risk'], function(event) {
+                requestActivityRefresh(event && event.scopes);
+            });
+        }
+
+        // 页面可见性控制：切走暂停非当前模式定时器，切回恢复
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                if (msCurrentMode === 'marstacimab') {
+                    stopMarstacimabTimer();
+                } else {
+                    if (currentActivityTimer) { clearInterval(currentActivityTimer); currentActivityTimer = null; }
+                }
+            } else {
+                if (msCurrentMode === 'marstacimab') {
+                    startMarstacimabTimer();
+                } else {
+                    calculateCurrentActivity();
+                    startCurrentActivityUpdate();
+                }
+            }
+        });
+
+        // ============================================
+        // 注射记录数据（从API加载）
+        // ============================================
+        let injectionRecords = [];
+
+        // ============================================
+        // 全局变量
+        // ============================================
+        let currentUser = null;
+        let tempCalculatedActivity = null;
+        let recordToDelete = null;
+        let currentActivityTimer = null;
+        let pendingActivityRefresh = false;
+        let pendingActivityRefreshScopes = [];
+        let latestInjectionLoadRequest = 0;
+        const MAX_ACTIVITY = 250;
+        const IS_DEVELOPMENT = true; // 开发模式：true，生产模式：false
+        const FACTOR_MEDICINES = {
+            VIII: ['海莫莱士', '绿十字', '泰邦', '康斯平', '双林', '蓉生', '同路', '博雅', '卫光', '南岳'],
+            VIII_RECOMB: ['任捷', '科跃奇', '诺易', '百因止', '安佳因', '绿茵止', '诺伊特-注射用培罗凝血素α'],
+            IX: ['泰九安', '蜀阳'],
+            IX_RECOMB: ['贝赋']
+        };
+
+        function updateMedicineOptions(prefix, selectedMedicine = '') {
+            const isCalc = prefix === 'calc';
+            const factorTypeId = isCalc ? 'factorType' : 'editFactorType';
+            const medicineId = isCalc ? 'notes' : 'editNotes';
+            const factorType = document.getElementById(factorTypeId).value;
+            const medicines = FACTOR_MEDICINES[factorType] || [];
+            const medicineSelect = document.getElementById(medicineId);
+
+            medicineSelect.innerHTML = '<option value="">请选择药品名称</option>';
+            medicines.forEach((medicine) => {
+                const option = document.createElement('option');
+                option.value = medicine;
+                option.textContent = medicine;
+                medicineSelect.appendChild(option);
+            });
+
+            if (selectedMedicine) {
+                const exists = medicines.includes(selectedMedicine);
+                if (!exists) {
+                    const customOption = document.createElement('option');
+                    customOption.value = selectedMedicine;
+                    customOption.textContent = selectedMedicine;
+                    medicineSelect.appendChild(customOption);
+                }
+                medicineSelect.value = selectedMedicine;
+                return;
+            }
+
+            medicineSelect.value = '';
+        }
+
+        // ============================================
+        // 页面加载时检查登录状态
+        // ============================================
+        window.onload = function() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser && window.PatientAuth && window.PatientAuth.hasUsableSession()) {
+                try {
+                    currentUser = JSON.parse(savedUser) || {};
+                } catch (e) {
+                    currentUser = null;
+                }
+                if (currentUser && !currentUser.id) {
+                    currentUser.id = currentUser.patient_id || currentUser.patientId || '';
+                }
+                if (!hasCurrentPatientId()) {
+                    if (window.PatientAuth) window.PatientAuth.clearSession();
+                    else ['currentUser', 'loginType', 'loginTime', 'sessionExpire', 'authToken'].forEach(key => localStorage.removeItem(key));
+                    window.location.href = '../patient-messages/patient_login.html?redirect=' + encodeURIComponent(window.location.href);
+                    return;
+                }
+                showMainPage().finally(function() {
+                    flushPendingActivityRefresh();
+                });
+            } else {
+                if (window.PatientAuth) window.PatientAuth.clearSession();
+                // 跳转到统一登录页，带上 redirect 参数
+                window.location.href = '../patient-messages/patient_login.html?redirect=' + encodeURIComponent(window.location.href);
+                return;
+            }
+        };
+
+        // API 基础地址配置 - 自动检测当前访问方式
+        const API_BASE_URL = (() => {
+            const currentPath = window.location.pathname;
+            if (currentPath.includes('/injection-activity/')) {
+                return '../api';
+            }
+            return '/api';
+        })();
+
+        function getCurrentPatientId() {
+            if (!currentUser) return '';
+            const rawId = currentUser.id || currentUser.patient_id || currentUser.patientId || '';
+            return String(rawId).trim();
+        }
+
+        function redirectToPatientLogin() {
+            if (window.PatientAuth) {
+                window.PatientAuth.clearSession();
+            } else {
+                ['currentUser', 'loginType', 'loginTime', 'sessionExpire', 'authToken'].forEach(key => localStorage.removeItem(key));
+            }
+            window.location.href = '../patient-messages/patient_login.html?redirect=' + encodeURIComponent(window.location.href);
+        }
+
+        function hasCurrentPatientId() {
+            return !!getCurrentPatientId();
+        }
+
+        function filterRecordsForCurrentUser(records) {
+            const patientId = getCurrentPatientId();
+            const phone = currentUser && currentUser.phone ? String(currentUser.phone).trim() : '';
+            if ((!patientId && !phone) || !Array.isArray(records)) return [];
+            return records.filter(record => {
+                const recordPatientId = record && (record.patient_id || record.patientId || record.patientID || '');
+                const normalizedRecordPatientId = String(recordPatientId).trim();
+                if (patientId && normalizedRecordPatientId === patientId) return true;
+                if (phone && normalizedRecordPatientId === phone) return true;
+                return false;
+            });
+        }
+
+        function buildApiCandidates(pathWithQuery) {
+            const path = String(pathWithQuery || '');
+            const normalizedPath = path.startsWith('/') ? path : ('/' + path);
+            const bases = [API_BASE_URL, '/api', '../api', './api'];
+            const seen = new Set();
+            const urls = [];
+            bases.forEach(base => {
+                const normalizedBase = String(base || '').replace(/\/+$/, '');
+                const url = normalizedBase + normalizedPath;
+                if (!seen.has(url)) {
+                    seen.add(url);
+                    urls.push(url);
+                }
+            });
+            return urls;
+        }
+
+        function normalizeRecordsData(data) {
+            if (Array.isArray(data)) return data;
+            if (!data || typeof data !== 'object') return [];
+
+            // 兼容后端缓存包装：数组可能被序列化成 { "0": {...}, "1": {...}, "_cached": true }
+            return Object.keys(data)
+                .filter(key => /^\d+$/.test(key))
+                .sort((a, b) => Number(a) - Number(b))
+                .map(key => data[key])
+                .filter(item => item && typeof item === 'object');
+        }
+
+        function mergeActivityRefreshScopes(scopes) {
+            (Array.isArray(scopes) ? scopes : []).forEach(function(scope) {
+                if (pendingActivityRefreshScopes.indexOf(scope) === -1) {
+                    pendingActivityRefreshScopes.push(scope);
+                }
+            });
+        }
+
+        function flushPendingActivityRefresh() {
+            if (!pendingActivityRefresh || !currentUser) return;
+            var scopes = pendingActivityRefreshScopes.slice();
+            pendingActivityRefresh = false;
+            pendingActivityRefreshScopes = [];
+            requestActivityRefresh(scopes);
+        }
+
+        function requestActivityRefresh(scopes) {
+            var normalizedScopes = Array.isArray(scopes) ? scopes : [];
+            if (!currentUser) {
+                pendingActivityRefresh = true;
+                mergeActivityRefreshScopes(normalizedScopes);
+                return;
+            }
+
+            if (!normalizedScopes.length) {
+                if (msCurrentMode === 'marstacimab') loadMarstacimabData();
+                else loadData();
+                return;
+            }
+
+            if (
+                normalizedScopes.indexOf('injection') !== -1 ||
+                normalizedScopes.indexOf('risk') !== -1
+            ) {
+                loadData();
+            }
+            if (normalizedScopes.indexOf('marstacimab') !== -1) {
+                loadMarstacimabData();
+            }
+        }
+
+        // ============================================
+        // 显示主页面
+        // ============================================
+        async function showMainPage() {
+            // 先从后端获取最新患者信息，再显示
+            await fetchPatientInfo();
+
+            // 显示患者信息（使用最新数据）
+            document.getElementById('userWeight').textContent = (currentUser.weight || '--') + ' kg';
+            document.getElementById('userBaseline').textContent = (currentUser.baseline_activity || '--') + ' %';
+            document.getElementById('userHalfLife').textContent = (currentUser.half_life || '--') + ' h';
+            document.getElementById('userRecovery').textContent = (currentUser.recovery_rate || '--');
+
+            // 加载数据（等待完成）
+            await loadData();
+
+            // 启动定时更新
+            startCurrentActivityUpdate();
+
+            // 检查 AI 预填数据
+            applyAiPrefill();
+
+            // 检查 URL 参数，支持直接进入马塔西单抗模式
+            if (window.location.search.indexOf('mode=marstacimab') > -1) {
+                switchMode('marstacimab');
+            }
+        }
+
+        // ============================================
+        // 从后端获取最新患者信息（精简日志）
+        // ============================================
+        async function fetchPatientInfo() {
+            if (!hasCurrentPatientId()) return;
+            const patientId = getCurrentPatientId();
+
+            try {
+                const requestPath = `/get_patient_info.php?patient_id=${encodeURIComponent(patientId)}`;
+                const candidates = buildApiCandidates(requestPath);
+                for (let i = 0; i < candidates.length; i++) {
+                    const response = await fetch(candidates[i], { credentials: 'same-origin' });
+                    if (!response.ok) continue;
+
+                    const result = await response.json();
+                    if (result && result.success && result.data) {
+                        Object.assign(currentUser, result.data);
+                        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                        break;
+                    }
+                }
+            } catch (error) {
+                // 静默失败，不影响主流程
+            }
+        }
+
+        // ============================================
+        // 退出登录
+        // ============================================
+        function logout() {
+            currentUser = null;
+            tempCalculatedActivity = null;
+            
+            if (currentActivityTimer) {
+                clearInterval(currentActivityTimer);
+                currentActivityTimer = null;
+            }
+            
+            if (window.PatientAuth) {
+                window.PatientAuth.clearSession();
+            } else {
+                ['currentUser', 'loginType', 'loginTime', 'sessionExpire', 'authToken'].forEach(key => localStorage.removeItem(key));
+            }
+            if (isEmbed) { parent.postMessage({ type: 'logout' }, '*'); return; }
+            window.location.href = '../patient-messages/patient_login.html?redirect=' + encodeURIComponent(window.location.href);
+        }
+
+        // ============================================
+        // 计算当前活性（使用缓存的用户记录，避免重复filter）
+        // ============================================
+        function calculateCurrentActivity() {
+            if (!currentUser) return;
+
+            // 使用缓存记录，避免每次定时器触发都重新filter
+            const userRecords = cachedUserRecords.length > 0 ? cachedUserRecords : filterRecordsForCurrentUser(injectionRecords);
+            const baseline = parseFloat(currentUser.baseline_activity) || 0;
+            const halfLife = parseFloat(currentUser.half_life);
+            
+            if (!halfLife) {
+                document.getElementById('currentActivity').textContent = baseline.toFixed(2);
+                document.getElementById('activityStatus').textContent = '无半衰期数据';
+                document.getElementById('activityStatus').className = 'activity-status';
+                document.getElementById('activityProgress').style.width = '0%';
+                return;
+            }
+            
+            // 如果没有注射记录，显示基础活性
+            if (userRecords.length === 0) {
+                updateActivityDisplay(baseline);
+                return;
+            }
+            
+            const lastRecord = userRecords[userRecords.length - 1];
+            
+            const lastActivity = parseFloat(lastRecord.post_injection_activity) || 0;
+            const lastInjectionTime = new Date(lastRecord.injection_time);
+            const currentTime = new Date();
+            
+            const hoursDiff = (currentTime - lastInjectionTime) / (1000 * 60 * 60);
+            
+            const decayFactor = Math.pow(2, hoursDiff / halfLife);
+            // 正确公式：基础活性恒定不变，只衰减超出基础活性的部分
+            const currentActivity = baseline + Math.max(0, lastActivity - baseline) / decayFactor;
+            const finalActivity = Math.min(MAX_ACTIVITY, currentActivity);
+            
+            updateActivityDisplay(finalActivity);
+        }
+
+        // ============================================
+        // 更新活性显示
+        // ============================================
+        function updateActivityDisplay(activity) {
+            const activityEl = document.getElementById('currentActivity');
+            const statusEl = document.getElementById('activityStatus');
+            const progressEl = document.getElementById('activityProgress');
+            
+            activityEl.textContent = activity.toFixed(2);
+            
+            // 更新状态
+            if (activity < 3) {
+                statusEl.textContent = '自发性出血风险大，建议注射因子';
+                statusEl.className = 'activity-status status-low';
+                progressEl.style.background = '#e74c3c';
+            } else if (activity < 5) {
+                statusEl.textContent = '日常生活，不可进行体育活动';
+                statusEl.className = 'activity-status status-low';
+                progressEl.style.background = '#e74c3c';
+            } else if (activity < 10) {
+                statusEl.textContent = '可进行轻度体育活动，如慢跑';
+                statusEl.className = 'activity-status status-medium';
+                progressEl.style.background = '#f39c12';
+            } else if (activity < 50) {
+                statusEl.textContent = '可进行非剧烈对抗的体育活动';
+                statusEl.className = 'activity-status status-medium';
+                progressEl.style.background = '#f39c12';
+            } else if (activity < 100) {
+                statusEl.textContent = '活性正常';
+                statusEl.className = 'activity-status status-medium';
+                progressEl.style.background = '#f39c12';
+            } else {
+                statusEl.textContent = '活性充足';
+                statusEl.className = 'activity-status status-high';
+                progressEl.style.background = 'linear-gradient(90deg, #d98a6f, #ad5034)';
+            }
+            
+            // 更新进度条
+            const percentage = Math.min(100, (activity / 200) * 100);
+            progressEl.style.width = percentage + '%';
+        }
+
+        // ============================================
+        // 启动定时更新
+        // ============================================
+        function startCurrentActivityUpdate() {
+            if (currentActivityTimer) clearInterval(currentActivityTimer);
+            calculateCurrentActivity();
+            currentActivityTimer = setInterval(calculateCurrentActivity, 60000);
+        }
+
+        // ============================================
+        // 缓存：当前用户的过滤记录（避免重复filter）
+        // ============================================
+        let cachedUserRecords = [];
+
+        // ============================================
+        // 加载数据（含 loading 状态和超时保护）
+        // ============================================
+        async function loadData() {
+            if (!hasCurrentPatientId()) {
+                injectionRecords = [];
+                cachedUserRecords = [];
+                return;
+            }
+            const patientId = getCurrentPatientId();
+            const requestId = ++latestInjectionLoadRequest;
+
+            // 显示 loading 状态
+            const recordsListEl = document.getElementById('recordsList');
+            const predictionListEl = document.getElementById('predictionList');
+            if (recordsListEl) recordsListEl.innerHTML = '<div style="text-align:center;padding:32px;color:#95a5a6;"><span class="lucide-spin"><i data-lucide="loader-2" style="display:inline-block;font-size:24px;margin-bottom:8px;"></i></span><br>正在加载注射记录...</div>';
+            if (predictionListEl) predictionListEl.innerHTML = '';
+
+            let nextRecords = [];
+            let timeoutId = null;
+            try {
+                const controller = new AbortController();
+                timeoutId = setTimeout(() => controller.abort(), 10000); // 10秒超时
+                const requestPath = `/get_injection_records.php?patient_id=${encodeURIComponent(patientId)}&_sync=${Date.now()}-${requestId}`;
+                const candidates = buildApiCandidates(requestPath);
+                let loaded = false;
+
+                for (let i = 0; i < candidates.length; i++) {
+                    const response = await fetch(candidates[i], {
+                        signal: controller.signal,
+                        credentials: 'same-origin',
+                        cache: 'no-store'
+                    });
+                    if (!response.ok) continue;
+
+                    const result = await response.json();
+                    if (result && result.success) {
+                        nextRecords = normalizeRecordsData(result.data);
+                        loaded = true;
+                        break;
+                    }
+                }
+
+                if (!loaded) {
+                    nextRecords = [];
+                }
+            } catch (error) {
+                console.error('加载注射记录失败:', error);
+            } finally {
+                if (timeoutId) clearTimeout(timeoutId);
+            }
+
+            // 较早请求若晚于新刷新返回，不得覆盖最新记录。
+            if (requestId !== latestInjectionLoadRequest) return;
+            injectionRecords = nextRecords;
+
+            // 只过滤一次，缓存结果供 calculateCurrentActivity / renderPrediction 复用
+            cachedUserRecords = filterRecordsForCurrentUser(injectionRecords);
+            // API 返回 ORDER BY injection_time DESC，需反转为升序，
+            // 保证 cachedUserRecords[length-1] 始终是最近一次注射记录
+            cachedUserRecords.reverse();
+
+            // 更新上次注射信息
+            if (cachedUserRecords.length > 0) {
+                const lastRecord = cachedUserRecords[cachedUserRecords.length - 1];
+                document.getElementById('lastInjectionTime').textContent = lastRecord.injection_time;
+                document.getElementById('lastDosage').textContent = lastRecord.injection_dosage;
+
+                const lastDate = new Date(lastRecord.injection_time);
+                const hoursDiff = ((new Date() - lastDate) / (1000 * 60 * 60)).toFixed(1);
+                document.getElementById('hoursAgo').textContent = hoursDiff;
+            } else {
+                document.getElementById('lastInjectionTime').textContent = '暂无记录';
+                document.getElementById('lastDosage').textContent = '--';
+                document.getElementById('hoursAgo').textContent = '--';
+            }
+
+            // 使用 requestAnimationFrame 批量DOM更新，减少重排重绘
+            requestAnimationFrame(() => {
+                renderPrediction();
+                renderRecordsList(cachedUserRecords);
+            });
+        }
+
+        // ============================================
+        // 渲染活性预测（使用缓存记录）
+        // ============================================
+        function renderPrediction() {
+            const userRecords = cachedUserRecords.length > 0 ? cachedUserRecords : filterRecordsForCurrentUser(injectionRecords);
+            const predictionList = document.getElementById('predictionList');
+            predictionList.innerHTML = '';
+            
+            if (userRecords.length === 0 || !currentUser.half_life) {
+                predictionList.innerHTML = '<div style="text-align: center; color: #95a5a6; padding: 20px;">暂无数据用于预测</div>';
+                return;
+            }
+            
+            const lastRecord = userRecords[userRecords.length - 1];
+            const lastActivity = parseFloat(lastRecord.post_injection_activity) || 0;
+            const lastTime = new Date(lastRecord.injection_time);
+            const baseline = parseFloat(currentUser.baseline_activity) || 0;
+            const halfLife = parseFloat(currentUser.half_life);
+            const currentTime = new Date();
+            
+            // 计算当前活性（从上次注射到当前时间的衰减，需扣减基础活性）
+            const hoursSinceLastInjection = (currentTime - lastTime) / (1000 * 60 * 60);
+            const currentDecayFactor = Math.pow(2, hoursSinceLastInjection / halfLife);
+            const currentActivity = baseline + Math.max(0, lastActivity - baseline) / currentDecayFactor;
+            
+            // 预测接下来6个半衰期时间（从当前时间开始）
+            const predictions = [];
+            for (let i = 1; i <= 6; i++) {
+                predictions.push({
+                    multiple: i,
+                    hours: halfLife * i
+                });
+            }
+
+            // 使用 DocumentFragment 批量插入，减少6次重排为1次
+            const fragment = document.createDocumentFragment();
+
+            predictions.forEach(pred => {
+                // 从当前活性开始，再经过 pred.hours 小时的衰减（需扣减基础活性）
+                const futureDecayFactor = Math.pow(2, pred.hours / halfLife);
+                const predictedActivity = baseline + Math.max(0, currentActivity - baseline) / futureDecayFactor;
+
+                let barColor = '#ad5034';
+                let dotClass = 'dot-high';
+                if (predictedActivity < 50) {
+                    barColor = '#b54a40';
+                    dotClass = 'dot-low';
+                } else if (predictedActivity < 100) {
+                    barColor = '#a56524';
+                    dotClass = 'dot-medium';
+                }
+
+                const barWidth = Math.min(100, (predictedActivity / 150) * 100);
+
+                // 格式化时间显示
+                let timeLabel;
+                if (pred.hours < 24) {
+                    timeLabel = `+${pred.hours.toFixed(1)}h`;
+                } else {
+                    const days = (pred.hours / 24).toFixed(1);
+                    timeLabel = `+${days}天`;
+                }
+
+                const item = document.createElement('div');
+                item.className = 'prediction-item';
+                item.innerHTML = `
+                    <div class="prediction-time">${timeLabel}<br><small style="font-size: 0.7rem; color: #999;">(${pred.multiple}个半衰期)</small></div>
+                    <div class="prediction-bar-container">
+                        <div class="prediction-bar" style="width: ${barWidth}%; background: ${barColor};"></div>
+                    </div>
+                    <div class="prediction-value">${predictedActivity.toFixed(1)}%</div>
+                    <div class="prediction-status">
+                        <span class="status-dot ${dotClass}"></span>
+                    </div>
+                `;
+                fragment.appendChild(item);
+            });
+
+            predictionList.appendChild(fragment);
+        }
+
+        // ============================================
+        // 分页相关变量
+        // ============================================
+        let currentPage = 1;
+        const ITEMS_PER_PAGE = 10;
+        let totalPages = 1;
+        let allRecords = [];
+
+        // ============================================
+        // 渲染记录列表（支持分页，使用DocumentFragment批量渲染）
+        // ============================================
+        function renderRecordsList(records) {
+            const recordsList = document.getElementById('recordsList');
+            const paginationContainer = document.getElementById('paginationContainer');
+            const paginationInfo = document.getElementById('paginationInfo');
+
+            if (!recordsList) return;
+
+            // 保存所有记录
+            allRecords = records.slice().reverse(); // 倒序排列（最新的在前）
+
+            if (records.length === 0) {
+                recordsList.innerHTML = '<div style="text-align: center; color: #95a5a6; padding: 20px;">暂无注射记录</div>';
+                if (paginationContainer) paginationContainer.style.display = 'none';
+                if (paginationInfo) paginationInfo.style.display = 'none';
+                return;
+            }
+
+            // 计算分页
+            totalPages = Math.ceil(allRecords.length / ITEMS_PER_PAGE);
+            if (currentPage > totalPages) currentPage = totalPages;
+            if (currentPage < 1) currentPage = 1;
+
+            // 获取当前页的记录
+            const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+            const endIndex = startIndex + ITEMS_PER_PAGE;
+            const pageRecords = allRecords.slice(startIndex, endIndex);
+
+            // 使用 DocumentFragment 批量插入
+            const fragment = document.createDocumentFragment();
+            pageRecords.forEach(record => {
+                const item = document.createElement('div');
+                item.className = 'record-item';
+
+                let badgeClass = 'badge-blue';
+                if (record.factor_type === 'IX' || record.factor_type === 'IX_RECOMB') badgeClass = 'badge-green';
+                else if (record.factor_type === 'VWF') badgeClass = 'badge-orange';
+
+                // 确保数值类型正确
+                const postActivity = parseFloat(record.post_injection_activity) || 0;
+                const dosage = parseFloat(record.injection_dosage) || 0;
+
+                // 出血部位和出血侧信息
+                let siteDisplay = record.injection_site || '规律性替代治疗';
+                if (record.injection_site === '出血后治疗' && record.bleeding_site) {
+                    let bleedingInfo = record.bleeding_site;
+                    if (record.bleeding_side) {
+                        bleedingInfo = record.bleeding_side + bleedingInfo;
+                    }
+                    siteDisplay = '出血(' + bleedingInfo + ')';
+                }
+
+                item.innerHTML = `
+                    <div class="record-info">
+                        <div class="record-time">${record.injection_time}</div>
+                        <div class="record-details">
+                            ${dosage} IU · ${siteDisplay}
+                        </div>
+                        <div class="record-details">
+                            药品：${record.notes || '--'}
+                        </div>
+                    </div>
+                    <div class="record-activity">
+                        <span class="activity-badge ${badgeClass}">${postActivity.toFixed(1)}%</span>
+                        <div class="record-actions">
+                            <button class="btn-sm btn-warning" onclick="editRecord(${record.id})">
+                                <i data-lucide="pencil" style="display:inline-block"></i>
+                            </button>
+                            <button class="btn-sm btn-danger" onclick="deleteRecord(${record.id})">
+                                <i data-lucide="trash-2" style="display:inline-block"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                fragment.appendChild(item);
+            });
+
+            recordsList.innerHTML = '';
+            recordsList.appendChild(fragment);
+
+            // 渲染分页控件
+            renderPagination();
+        }
+
+        // ============================================
+        // 渲染分页控件
+        // ============================================
+        function renderPagination() {
+            const paginationContainer = document.getElementById('paginationContainer');
+            const paginationInfo = document.getElementById('paginationInfo');
+            const prevBtn = document.getElementById('prevPageBtn');
+            const nextBtn = document.getElementById('nextPageBtn');
+            const pageNumbers = document.getElementById('pageNumbers');
+            
+            if (!paginationContainer || !paginationInfo) return;
+            
+            // 如果记录数少于等于每页显示数，不显示分页
+            if (allRecords.length <= ITEMS_PER_PAGE) {
+                paginationContainer.style.display = 'none';
+                paginationInfo.style.display = 'none';
+                return;
+            }
+            
+            paginationContainer.style.display = 'flex';
+            paginationInfo.style.display = 'block';
+            
+            // 更新上一页/下一页按钮状态
+            prevBtn.disabled = currentPage <= 1;
+            nextBtn.disabled = currentPage >= totalPages;
+            
+            // 渲染页码按钮
+            pageNumbers.innerHTML = '';
+            
+            // 计算要显示的页码范围
+            let startPage = Math.max(1, currentPage - 2);
+            let endPage = Math.min(totalPages, startPage + 4);
+            
+            if (endPage - startPage < 4) {
+                startPage = Math.max(1, endPage - 4);
+            }
+            
+            // 添加第一页和省略号
+            if (startPage > 1) {
+                pageNumbers.appendChild(createPageButton(1));
+                if (startPage > 2) {
+                    const ellipsis = document.createElement('span');
+                    ellipsis.textContent = '...';
+                    ellipsis.style.padding = '8px 4px';
+                    ellipsis.style.color = '#95a5a6';
+                    pageNumbers.appendChild(ellipsis);
+                }
+            }
+            
+            // 添加页码按钮
+            for (let i = startPage; i <= endPage; i++) {
+                pageNumbers.appendChild(createPageButton(i));
+            }
+            
+            // 添加省略号和最后一页
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    const ellipsis = document.createElement('span');
+                    ellipsis.textContent = '...';
+                    ellipsis.style.padding = '8px 4px';
+                    ellipsis.style.color = '#95a5a6';
+                    pageNumbers.appendChild(ellipsis);
+                }
+                pageNumbers.appendChild(createPageButton(totalPages));
+            }
+            
+            // 更新分页信息
+            const startRecord = (currentPage - 1) * ITEMS_PER_PAGE + 1;
+            const endRecord = Math.min(currentPage * ITEMS_PER_PAGE, allRecords.length);
+            paginationInfo.textContent = `第 ${startRecord}-${endRecord} 条，共 ${allRecords.length} 条`;
+        }
+
+        // ============================================
+        // 创建页码按钮
+        // ============================================
+        function createPageButton(pageNum) {
+            const btn = document.createElement('button');
+            btn.className = 'pagination-page-btn';
+            btn.textContent = pageNum;
+            if (pageNum === currentPage) {
+                btn.classList.add('active');
+            }
+            btn.onclick = function() {
+                if (pageNum !== currentPage) {
+                    currentPage = pageNum;
+                    renderRecordsList(cachedUserRecords);
+                    // 滚动到记录列表顶部
+                    document.getElementById('recordsList').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            };
+            return btn;
+        }
+
+        // ============================================
+        // 切换页面
+        // ============================================
+        function changePage(direction) {
+            const newPage = currentPage + direction;
+            if (newPage >= 1 && newPage <= totalPages) {
+                currentPage = newPage;
+                renderRecordsList(cachedUserRecords);
+                // 滚动到记录列表顶部
+                document.getElementById('recordsList').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // ============================================
+        // 切换出血部位/出血侧字段的显示
+        // ============================================
+        function toggleBleedingFields(prefix) {
+            const siteSelect = document.getElementById(prefix === 'calc' ? 'injectionSite' : 'editSite');
+            const fieldsContainer = document.getElementById(prefix + 'BleedingFields');
+            if (siteSelect.value === '出血后治疗') {
+                fieldsContainer.style.display = 'block';
+                document.getElementById(prefix + 'BleedingSite').required = true;
+                document.getElementById(prefix + 'BleedingSide').required = true;
+                // 添加动画效果
+                fieldsContainer.style.animation = 'none';
+                fieldsContainer.offsetHeight; // 触发 reflow
+                fieldsContainer.style.animation = 'fadeInDown 0.25s ease-out';
+                
+                // 高亮出血字段
+                if (prefix === 'calc') {
+                    document.getElementById('calcBleedingSite').focus();
+                } else {
+                    document.getElementById('editBleedingSite').focus();
+                }
+            } else {
+                fieldsContainer.style.display = 'none';
+                document.getElementById(prefix + 'BleedingSite').required = false;
+                document.getElementById(prefix + 'BleedingSide').required = false;
+                // 清空出血部位和出血侧
+                document.getElementById(prefix + 'BleedingSite').value = '';
+                document.getElementById(prefix + 'BleedingSide').value = '';
+            }
+        }
+
+        // ============================================
+        // 打开计算弹窗 - 增强版
+        // ============================================
+        function openCalcModal() {
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('injectionTime').value = now.toISOString().slice(0, 16);
+            document.getElementById('calcForm').reset();
+            updateMedicineOptions('calc');
+            document.getElementById('calcResultBox').style.display = 'none';
+            document.getElementById('calcBleedingFields').style.display = 'none';
+            tempCalculatedActivity = null;
+            
+            const modal = document.getElementById('calcModal');
+            modal.style.display = 'flex';
+            
+            // 添加打开动画
+            requestAnimationFrame(() => {
+                modal.querySelector('.modal-content').style.animation = 'slideUp 0.35s cubic-bezier(0.32, 0.72, 0, 1)';
+            });
+            
+            // 聚焦到第一个输入框
+            setTimeout(() => {
+                document.getElementById('dosage').focus();
+            }, 350);
+            
+            // 禁用背景滚动
+            document.body.style.overflow = 'hidden';
+        }
+
+        // ============================================
+        // 关闭计算弹窗 - 增强版
+        // ============================================
+        function closeCalcModal() {
+            const modal = document.getElementById('calcModal');
+            modal.style.display = 'flex';
+            
+            // 恢复背景滚动
+            document.body.style.overflow = '';
+            
+            modal.style.display = 'none';
+        }
+
+        // ============================================
+        // 计算活性
+        // ============================================
+        function calculateActivity() {
+            if (!currentUser) {
+                alert('请先登录');
+                return;
+            }
+            
+            const injectionTimeStr = document.getElementById('injectionTime').value;
+            const dosage = parseFloat(document.getElementById('dosage').value);
+            
+            if (!injectionTimeStr || isNaN(dosage) || dosage <= 0) {
+                alert('请输入有效的注射时间和剂量');
+                return;
+            }
+            
+            if (!currentUser.half_life || !currentUser.recovery_rate) {
+                alert('患者信息不完整，缺少半衰期或回收率数据');
+                return;
+            }
+            
+            const userRecords = filterRecordsForCurrentUser(injectionRecords).slice().reverse();
+            let lastActivity = currentUser.baseline_activity;
+            let lastInjectionTime = null;
+            
+            if (userRecords.length > 0) {
+                const lastRecord = userRecords[userRecords.length - 1];
+                lastActivity = lastRecord.post_injection_activity;
+                lastInjectionTime = new Date(lastRecord.injection_time);
+            }
+            
+            const currentInjectionTime = new Date(injectionTimeStr);
+            let hoursDiff = 0;
+            if (lastInjectionTime) {
+                hoursDiff = (currentInjectionTime - lastInjectionTime) / (1000 * 60 * 60);
+                if (hoursDiff < 0) {
+                    alert('当前注射时间不能早于上次注射时间');
+                    return;
+                }
+            }
+            
+            const baseline = parseFloat(currentUser.baseline_activity) || 0;
+            const halfLife = parseFloat(currentUser.half_life) || 12;
+            // 回收率兼容：>10 视为百分比，需除以100转为小数
+            const rawRecovery = parseFloat(currentUser.recovery_rate) || 0;
+            const recoveryRate = rawRecovery > 10 ? rawRecovery / 100 : (rawRecovery || 2.0);
+            const weight = parseFloat(currentUser.weight) || 50;
+            
+            const newDoseEffect = (dosage * recoveryRate) / weight;
+            const decayFactor = Math.pow(2, hoursDiff / halfLife);
+            // 正确公式：基础活性恒定不变，只衰减超出基础活性的部分
+            const remainingActivity = baseline + Math.max(0, lastActivity - baseline) / decayFactor;
+            
+            let calculatedActivity;
+            if (userRecords.length === 0) {
+                // 首次注射：新剂量产生的活性 + 基础活性
+                calculatedActivity = baseline + newDoseEffect;
+            } else {
+                // 后续注射：新剂量产生的活性 + 上次剩余活性（已含基线）
+                calculatedActivity = newDoseEffect + remainingActivity;
+            }
+            
+            const finalActivity = Math.min(MAX_ACTIVITY, Math.max(0, calculatedActivity));
+            
+            tempCalculatedActivity = finalActivity;
+            
+            document.getElementById('calculatedActivity').textContent = finalActivity.toFixed(2);
+            document.getElementById('calcResultBox').style.display = 'block';
+        }
+
+        // ============================================
+        // 保存记录
+        // ============================================
+        document.getElementById('calcForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (tempCalculatedActivity === null) {
+                alert('请先计算活性值');
+                return;
+            }
+            
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="lucide-spin"><i data-lucide="loader-2" style="display:inline-block"></i></span> 保存中...';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/add_injection_record.php`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        patient_id: getCurrentPatientId(),
+                        injection_time: document.getElementById('injectionTime').value.replace('T', ' '),
+                        injection_dosage: parseFloat(document.getElementById('dosage').value),
+                        factor_type: document.getElementById('factorType').value,
+                        post_injection_activity: tempCalculatedActivity,
+                        injection_site: document.getElementById('injectionSite').value,
+                        bleeding_site: document.getElementById('calcBleedingSite').value || null,
+                        bleeding_side: document.getElementById('calcBleedingSide').value || null,
+                        notes: document.getElementById('notes').value
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    var savedActivity = tempCalculatedActivity;
+                    tempCalculatedActivity = null;
+                    closeCalcModal();
+                    
+                    document.body.style.overflow = '';
+                    
+                    // 按钮成功反馈动画
+                    const recordBtn = document.getElementById('recordBtn');
+                    if (recordBtn) {
+                        const originalBg = recordBtn.style.background;
+                        const originalText = '<i data-lucide="syringe" style="display:inline-block"></i> 记录注射';
+                        
+                        recordBtn.innerHTML = '<i data-lucide="check" style="display:inline-block"></i> 已记录';
+                        recordBtn.style.background = 'linear-gradient(135deg, #3d745b, #6fa088) !important';
+                        recordBtn.style.boxShadow = '0 4px 18px rgba(61,116,91,0.35)';
+                        
+                        setTimeout(() => {
+                            recordBtn.innerHTML = originalText;
+                            recordBtn.style.background = originalBg || 'linear-gradient(135deg, #ad5034, #c96442) !important';
+                            recordBtn.style.boxShadow = '0 4px 18px rgba(201,100,66,0.4)';
+                        }, 2200);
+                    }
+                    
+                    currentPage = 1;
+                    await loadData();
+                    calculateCurrentActivity();
+                    showToast('注射记录保存成功！');
+
+                    // AI 自动提交模式：保存结果并返回 AI 助手页面
+                    if (localStorage.getItem('ai_auto_submit')) {
+                        localStorage.removeItem('ai_auto_submit');
+                        localStorage.setItem('ai_submit_result', JSON.stringify({
+                            success: true,
+                            activity: savedActivity,
+                            dosage: parseFloat(document.getElementById('dosage').value),
+                            site: document.getElementById('injectionSite').value,
+                            factorType: document.getElementById('factorType').value
+                        }));
+                        setTimeout(function() {
+                            window.location.href = '../hemophilia-ai/index.html';
+                        }, 1200);
+                    }
+                } else {
+                    alert('保存失败：' + (result.message || '未知错误'));
+                }
+            } catch (error) {
+                console.error('保存记录错误:', error);
+                alert('保存失败，请检查网络连接');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i data-lucide="save" style="display:inline-block"></i> 保存记录';
+            }
+        });
+
+        // ============================================
+        // 编辑记录
+        // ============================================
+        function editRecord(recordId) {
+            const record = injectionRecords.find(r => r.id === recordId);
+            if (!record) return;
+            
+            document.getElementById('editRecordId').value = record.id;
+            document.getElementById('editInjectionTime').value = record.injection_time.replace(' ', 'T');
+            document.getElementById('editDosage').value = record.injection_dosage;
+            document.getElementById('editFactorType').value = record.factor_type;
+            document.getElementById('editSite').value = record.injection_site || '规律性替代治疗';
+            updateMedicineOptions('edit', record.notes || '');
+            
+            // 设置出血部位和出血侧
+            if (record.bleeding_site) {
+                document.getElementById('editBleedingSite').value = record.bleeding_site;
+            } else {
+                document.getElementById('editBleedingSite').value = '';
+            }
+            if (record.bleeding_side) {
+                document.getElementById('editBleedingSide').value = record.bleeding_side;
+            } else {
+                document.getElementById('editBleedingSide').value = '';
+            }
+            
+            // 切换出血字段的显示
+            toggleBleedingFields('edit');
+            
+            const modal = document.getElementById('editModal');
+            modal.style.display = 'flex';
+            
+            // 禁用背景滚动
+            document.body.style.overflow = 'hidden';
+        }
+
+        // ============================================
+        // 保存编辑 - 增强版
+        // ============================================
+
+        // ============================================
+        // 关闭编辑弹窗 - 增强版
+        // ============================================
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+            document.getElementById('editBleedingFields').style.display = 'none';
+            
+            // 恢复背景滚动
+            document.body.style.overflow = '';
+        }
+
+        // ============================================
+        // 编辑记录 - 增强版
+        // ============================================
+
+        // ============================================
+        // 保存编辑
+        // ============================================
+        document.getElementById('editForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const recordId = parseInt(document.getElementById('editRecordId').value);
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="lucide-spin"><i data-lucide="loader-2" style="display:inline-block"></i></span> 保存中...';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/update_injection_record.php`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        record_id: recordId,
+                        patient_id: getCurrentPatientId(),
+                        injection_time: document.getElementById('editInjectionTime').value.replace('T', ' '),
+                        injection_dosage: parseFloat(document.getElementById('editDosage').value),
+                        factor_type: document.getElementById('editFactorType').value,
+                        injection_site: document.getElementById('editSite').value,
+                        bleeding_site: document.getElementById('editBleedingSite').value || null,
+                        bleeding_side: document.getElementById('editBleedingSide').value || null,
+                        notes: document.getElementById('editNotes').value
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    closeEditModal();
+                    // 重置到第一页
+                    currentPage = 1;
+                    await loadData();
+                    calculateCurrentActivity();
+                    alert('记录修改成功！');
+                } else {
+                    alert('修改失败：' + (result.message || '未知错误'));
+                }
+            } catch (error) {
+                console.error('修改记录错误:', error);
+                alert('修改失败，请检查网络连接');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i data-lucide="check" style="display:inline-block"></i> 保存修改';
+            }
+        });
+
+        // ============================================
+        // 删除记录
+        // ============================================
+        function deleteRecord(recordId) {
+            recordToDelete = recordId;
+            document.getElementById('deleteConfirm').style.display = 'flex';
+        }
+
+        // ============================================
+        // 确认删除
+        // ============================================
+        async function confirmDelete() {
+            if (recordToDelete) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/delete_injection_record.php`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            record_id: recordToDelete,
+                            patient_id: getCurrentPatientId()
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        // 重置到第一页
+                        currentPage = 1;
+                        await loadData();
+                        calculateCurrentActivity();
+                        alert('记录删除成功！');
+                    } else {
+                        alert('删除失败：' + (result.message || '未知错误'));
+                    }
+                } catch (error) {
+                    console.error('删除记录错误:', error);
+                    alert('删除失败，请检查网络连接');
+                }
+            }
+            cancelDelete();
+        }
+
+        // ============================================
+        // 取消删除
+        // ============================================
+        function cancelDelete() {
+            recordToDelete = null;
+            document.getElementById('deleteConfirm').style.display = 'none';
+        }
+
+        // ============================================
+        // AI 预填表单 - 从 localStorage 读取 AI 助手传递的参数
+        // ============================================
+        function applyAiPrefill() {
+            try {
+                var raw = localStorage.getItem('ai_prefill');
+                if (!raw) return;
+                var prefill = JSON.parse(raw);
+                // 预填数据有效期 5 分钟
+                if (Date.now() - (prefill.timestamp || 0) > 5 * 60 * 1000) {
+                    localStorage.removeItem('ai_prefill');
+                    return;
+                }
+                localStorage.removeItem('ai_prefill');
+
+                var tool = prefill.tool;
+                var args = prefill.args || {};
+                var result = prefill.result || {};
+
+                if (tool === 'add_injection_record' || tool === 'record_activity_measurement') {
+                    // 标记为 AI 自动提交模式
+                    localStorage.setItem('ai_auto_submit', 'true');
+
+                    // 先重新从 API 加载最新记录（确保 cachedUserRecords/injectionRecords 包含所有历史数据）
+                    loadData().then(function() {
+                        openCalcModal();
+                        // openCalcModal 内部 reset() 会清空时间，需要重新设置
+                        var now = new Date();
+                        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+                        var resolvedTime = '';
+                        if (result.injection_time) {
+                            resolvedTime = result.injection_time.replace(' ', 'T').slice(0, 16);
+                        } else if (args.injection_time) {
+                            var aiTime = args.injection_time.replace(' ', 'T');
+                            resolvedTime = aiTime.indexOf('T') !== -1 ? aiTime.slice(0, 16) : now.toISOString().slice(0, 16);
+                        } else {
+                            resolvedTime = now.toISOString().slice(0, 16);
+                        }
+                        document.getElementById('injectionTime').value = resolvedTime;
+
+                        // 填充因子类型
+                        var ft = args.factor_type || result.factor_type || '';
+                        if (ft) {
+                            document.getElementById('factorType').value = ft;
+                            updateMedicineOptions('calc');
+                        }
+                        // 填充剂量
+                        var dose = args.dosage || args.dose || args.injection_dosage || result.dosage || 0;
+                        if (dose) {
+                            document.getElementById('dosage').value = dose;
+                        }
+                        // 填充注射部位/原因
+                        var siteMap = {
+                            'regular_prophylaxis': '规律性替代治疗',
+                            'post_bleeding_treatment': '出血后治疗',
+                            'pre_surgery_prophylaxis': '围手术期治疗'
+                        };
+                        var site = args.injection_site || args.site || args.reason || result.injection_site || '';
+                        if (site) {
+                            var resolvedSite = siteMap[site] || site;
+                            var siteSelect = document.getElementById('injectionSite');
+                            var optionExists = Array.from(siteSelect.options).some(function(o) { return o.value === resolvedSite; });
+                            if (optionExists) siteSelect.value = resolvedSite;
+                            toggleBleedingFields('calc');
+                        }
+                        // 填充出血部位
+                        var bs = args.bleeding_site || result.bleeding_site || '';
+                        if (bs) document.getElementById('calcBleedingSite').value = bs;
+                        // 填充出血侧
+                        var bsd = args.bleeding_side || result.bleeding_side || '';
+                        if (bsd) {
+                            var sideMap = { 'left': '左', 'right': '右' };
+                            document.getElementById('calcBleedingSide').value = sideMap[bsd] || bsd;
+                        }
+                        // 填充药品名称
+                        var medicineReady = Promise.resolve();
+                        if (args.brand_name || args.notes) {
+                            var medicine = args.brand_name || args.notes;
+                            medicineReady = new Promise(function(resolve) {
+                                setTimeout(function() {
+                                    var medicineSelect = document.getElementById('notes');
+                                    var exists = Array.from(medicineSelect.options).some(function(o) { return o.value === medicine; });
+                                    if (exists) {
+                                        medicineSelect.value = medicine;
+                                    } else {
+                                        var customOpt = document.createElement('option');
+                                        customOpt.value = medicine;
+                                        customOpt.textContent = medicine;
+                                        medicineSelect.appendChild(customOpt);
+                                        medicineSelect.value = medicine;
+                                    }
+                                    resolve();
+                                }, 100);
+                            });
+                        }
+
+                        medicineReady.then(function() {
+                            // 使用后端预计算的活性值（与 toolAddInjectionRecord 逻辑一致）
+                            var serverActivity = parseFloat(result.post_injection_activity);
+                            if (serverActivity > 0) {
+                                tempCalculatedActivity = Math.min(MAX_ACTIVITY, Math.max(0, serverActivity));
+                                document.getElementById('calculatedActivity').textContent = serverActivity.toFixed(2);
+                                document.getElementById('calcResultBox').style.display = 'block';
+                                // 直接提交，不再前端重新计算
+                                setTimeout(function() {
+                                    document.getElementById('calcForm').requestSubmit();
+                                }, 600);
+                            } else {
+                                // 后端未返回活性值时，降级为前端计算
+                                calculateActivity();
+                                setTimeout(function() {
+                                    if (tempCalculatedActivity !== null) {
+                                        document.getElementById('calcForm').requestSubmit();
+                                    }
+                                }, 800);
+                            }
+                        });
+
+                        showToast('AI 正在自动填写并提交...');
+                    });
+                } else if (tool === 'list_injection_records' || tool === 'update_injection_record' || tool === 'delete_injection_record') {
+                    showRecords();
+                    if (tool === 'update_injection_record' && args.record_id) {
+                        setTimeout(function() { editRecord(args.record_id); }, 500);
+                    } else if (tool === 'delete_injection_record' && args.record_id) {
+                        setTimeout(function() { deleteRecord(args.record_id); }, 500);
+                    }
+                } else if (tool === 'record_activity_measurement') {
+                    showToast('请前往注射记录页面查看或编辑活性');
+                    showRecords();
+                } else if (tool === 'add_marstacimab_record') {
+                    // AI 预填马塔西单抗
+                    switchMode('marstacimab');
+                    var spec = args.drug_spec_mg || result.drug_spec_mg || 150;
+                    document.getElementById('msInputSpec').value = spec;
+                    document.querySelectorAll('.ms-spec-pill').forEach(function(p) { p.classList.toggle('active', p.dataset.spec === String(spec)); });
+                    if (result.injection_time) {
+                        document.getElementById('msInputTime').value = result.injection_time.replace(' ', 'T').slice(0, 16);
+                    } else if (args.injection_time) {
+                        document.getElementById('msInputTime').value = args.injection_time.replace(' ', 'T').slice(0, 16);
+                    }
+                    setTimeout(function() {
+                        document.getElementById('msFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 400);
+                    showToast('AI 已预填马塔西单抗记录');
+                } else if (tool === 'list_marstacimab_records' || tool === 'get_marstacimab_status') {
+                    switchMode('marstacimab');
+                    showToast('已切换到马塔西单抗监测');
+                } else if (tool === 'update_marstacimab_record' || tool === 'delete_marstacimab_record') {
+                    switchMode('marstacimab');
+                    setTimeout(function() {
+                        document.getElementById('msHistoryList').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 500);
+                }
+            } catch (e) {
+                console.error('AI prefill error:', e);
+                localStorage.removeItem('ai_prefill');
+            }
+        }
+
+        // ============================================
+        // 显示记录列表
+        // ============================================
+        function showRecords() {
+            document.getElementById('recordsList').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ============================================
+        // 返回主页
+        // ============================================
+        function goToHome() {
+            window.location.href = '../index.html';
+        }
+
+        // 模块导航跳转（与AI助手统一）
+        function goToModule(el, module) {
+            document.querySelectorAll('.nav-item').forEach(function(item) { item.classList.remove('active'); });
+            if (el) el.classList.add('active');
+
+            // 嵌入模式下通过 postMessage 通知父页面切换
+            if (isEmbed && module !== 'injection') {
+                parent.postMessage({ type: 'switchTab', tab: module }, '*');
+                return;
+            }
+
+            switch(module) {
+                case 'ai': window.location.href = '../hemophilia-ai/index.html'; break;
+                case 'message': window.location.href = '../patient-messages/patient_dashboard.html'; break;
+                case 'mymessage': window.location.href = '../patient-messages/my_messages.html'; break;
+                case 'surgery': window.location.href = 'surgery_monitor_v2.html?v=20260406_9'; break;
+                case 'joint': window.location.href = 'target_joint_management.html'; break;
+                case 'injection': break; /* 当前页 */
+                case 'profile': window.location.href = '../patient-profile/profile_mobile.html'; break;
+            }
+        }
+
+        // ============================================
+        // 马塔西单抗模块
+        // ============================================
+        var msCurrentMode = 'injection'; // 当前模式: 'injection' | 'marstacimab'
+        var msEditingRecordId = null;
+        var MS_PROTECTION_HOURS = 168;
+        var msCountdownTimer = null;
+        var msTickTimer = null;
+        var msLastRecords = [];
+        var msWarningConfirmed = false;
+
+        function selectMarstacimabSpec(el) {
+            document.querySelectorAll('.ms-spec-pill').forEach(function(p) {
+                p.classList.remove('active');
+                p.style.borderColor = '#e5e7eb';
+                p.style.background = '#fafafa';
+                p.style.color = '#9ca3af';
+            });
+            el.classList.add('active');
+            el.style.borderColor = '#ad5034';
+            el.style.background = 'rgba(201,100,66,0.06)';
+            el.style.color = '#ad5034';
+            document.getElementById('msInputSpec').value = el.dataset.spec;
+        }
+
+        function msEsc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+        function msParseDT(s) { if (!s) return 0; var d = new Date(String(s).replace(' ', 'T')); return isNaN(d.getTime()) ? 0 : d.getTime(); }
+        function msFmtDTLocal(d) { var p = function(n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+        function msFmtDisplay(s) { var d = new Date(String(s).replace(' ', 'T')); if (isNaN(d.getTime())) return s; var p = function(n) { return String(n).padStart(2, '0'); }; return (d.getMonth()+1)+'/'+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+        function msFmtShort(d) { var p = function(n) { return String(n).padStart(2, '0'); }; return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+        function msFmtDur(sec) { sec = Math.max(0, Math.round(sec)); var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60; if (h > 0) return h + 'h ' + String(m).padStart(2,'0') + 'm'; if (m > 0) return m + 'm ' + String(s).padStart(2,'0') + 's'; return s + 's'; }
+
+        function msTriggerRecord() {
+            document.getElementById('msFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function initMarstacimab() {
+            document.getElementById('msInputTime').value = msFmtDTLocal(new Date());
+            document.getElementById('msTotalCount').textContent = '0';
+            loadMarstacimabData();
+            startMarstacimabTimer();
+        }
+
+        async function loadMarstacimabData() {
+            var pid = getCurrentPatientId();
+            if (!pid) return;
+            try {
+                var url = '../marstacimab-monitor/api/get_marstacimab_records.php?patient_id=' + encodeURIComponent(pid) + '&_t=' + Date.now();
+                var resp = await fetch(url, { cache: 'no-store' });
+                if (resp.status === 401) { redirectToPatientLogin(); return; }
+                if (!resp.ok) { document.getElementById('msHistoryList').innerHTML = '<div style="text-align:center;color:#95a5a6;padding:20px;">加载失败(HTTP ' + resp.status + ')</div>'; return; }
+                var text = await resp.text();
+                var data;
+                try { data = JSON.parse(text); } catch(e) { document.getElementById('msHistoryList').innerHTML = '<div style="text-align:center;color:#95a5a6;padding:20px;">数据解析失败</div>'; return; }
+                if (!data.success) { document.getElementById('msHistoryList').innerHTML = '<div style="text-align:center;color:#95a5a6;padding:20px;">' + msEsc(data.message || '加载失败') + '</div>'; return; }
+                
+                document.getElementById('msTotalCount').textContent = (data.records && data.records.length) || 0;
+                
+                if (!data.records || data.records.length === 0) {
+                    renderMarstacimabEmptyStatus();
+                    document.getElementById('msHistoryList').innerHTML = '<div style="text-align:center;color:#95a5a6;padding:20px;">暂无记录</div>';
+                    msLastRecords = [];
+                    return;
+                }
+                renderMarstacimabStatus(data.records);
+                renderMarstacimabLastInjection(data.records);
+                renderMarstacimabHistory(data.records);
+                msLastRecords = data.records;
+            } catch(e) {
+                document.getElementById('msHistoryList').innerHTML = '<div style="text-align:center;color:#95a5a6;padding:20px;">加载失败</div>';
+            }
+        }
+
+        function renderMarstacimabEmptyStatus() {
+            setCardState('neutral');
+
+            document.getElementById('msCountdownValue').textContent = '未开始';
+            document.getElementById('msCountdownUnit').textContent = '记录注射后系统将自动追踪168小时保护期';
+            document.getElementById('msStatusHint').textContent = '记录注射后系统将自动追踪168小时保护期';
+            document.getElementById('msStatusCTA').style.display = '';
+
+            // Empty segments
+            var segEl = document.getElementById('msCountdownSegments');
+            segEl.innerHTML = '';
+            for (var i = 0; i < 7; i++) {
+                var seg = document.createElement('div');
+                seg.className = 'ms-countdown-seg expired';
+                segEl.appendChild(seg);
+            }
+
+            document.getElementById('msCountdownCursor').style.display = 'none';
+            document.getElementById('msMetaElapsed').textContent = '';
+            document.getElementById('msMetaTotal').textContent = '保护期 168 小时';
+            document.getElementById('msMetaExpire').textContent = '';
+
+            document.getElementById('msLastInjectionTime').textContent = '暂无记录';
+            document.getElementById('msLastSpec').textContent = '--';
+            document.getElementById('msHoursAgo').textContent = '--';
+            document.getElementById('msNextDose').textContent = '--';
+        }
+
+        function setCardState(state) {
+            var card = document.getElementById('msStatusCard');
+            card.className = 'ms-status-card state-' + state;
+            var states = {
+                'protected': ['shield', '受保护中'],
+                'warning':   ['alert-triangle', '保护期即将结束'],
+                'expired':   ['alert-circle', '已过保护期'],
+                'neutral':   ['shield', '暂无保护']
+            };
+            var cfg = states[state] || states['neutral'];
+            var icon = document.getElementById('msStatusIcon') || document.querySelector('#msStatusHeader [data-lucide]');
+            var label = document.getElementById('msStatusLabel');
+            if (icon) icon.setAttribute('data-lucide', cfg[0]);
+            if (label) label.textContent = cfg[1];
+            if (window.lucide && typeof lucide.createIcons === 'function') {
+                lucide.createIcons();
+            }
+        }
+
+        function renderMarstacimabStatus(records) {
+            if (!records || records.length === 0) { renderMarstacimabEmptyStatus(); return; }
+            var r = records[0];
+            var injTime = msParseDT(r.injection_time);
+            var expireTime = injTime + MS_PROTECTION_HOURS * 3600000;
+            var now = Date.now();
+            var elapsedH = (now - injTime) / 3600000;
+            var remainH = Math.max(0, MS_PROTECTION_HOURS - elapsedH);
+            var pct = Math.max(0, Math.min(100, remainH / MS_PROTECTION_HOURS * 100));
+
+            // Determine state
+            if (remainH <= 0) {
+                setCardState('expired');
+                document.getElementById('msStatusCTA').style.display = '';
+                var sinceExpH = Math.abs(remainH);
+                document.getElementById('msCountdownValue').textContent = '已超过 ' + msFmtDur(Math.ceil(sinceExpH * 3600));
+                document.getElementById('msCountdownUnit').textContent = '已超过168小时保护窗口，请尽快补打';
+                document.getElementById('msStatusHint').textContent = '保护期已于 ' + msFmtDisplay(new Date(expireTime)) + ' 到期';
+                msRenderSegments(elapsedH, 0);
+            } else if (remainH <= 24) {
+                setCardState('warning');
+                document.getElementById('msStatusCTA').style.display = 'none';
+                var days = Math.floor(remainH / 24);
+                var hours = Math.floor(remainH % 24);
+                var mins = Math.floor((remainH * 60) % 60);
+                document.getElementById('msCountdownValue').textContent = (days > 0 ? days + '天 ' : '') + hours + '小时 ' + mins + '分钟';
+                document.getElementById('msCountdownUnit').textContent = '请尽快安排下次注射';
+                document.getElementById('msStatusHint').textContent = '剩余 ' + msFmtDur(Math.ceil(remainH * 3600));
+                msRenderSegments(elapsedH, remainH);
+            } else {
+                setCardState('protected');
+                document.getElementById('msStatusCTA').style.display = 'none';
+                var days = Math.floor(remainH / 24);
+                var hours = Math.floor(remainH % 24);
+                document.getElementById('msCountdownValue').textContent = days + '天 ' + hours + '小时';
+                var mins = Math.floor((remainH * 60) % 60);
+                document.getElementById('msCountdownUnit').textContent = mins + '分钟后过期';
+                document.getElementById('msStatusHint').textContent = '马塔西单抗正在发挥止血保护作用';
+                msRenderSegments(elapsedH, remainH);
+            }
+
+            // Store for tick timer
+            var card = document.getElementById('msStatusCard');
+            card._msExpireTime = expireTime;
+            card._msInjTime = injTime;
+            card._msRemainH = remainH;
+
+            // Meta
+            document.getElementById('msMetaElapsed').textContent = '已过 ' + msFmtDur(Math.floor(elapsedH * 3600));
+            document.getElementById('msMetaTotal').textContent = '保护期 168 小时';
+            document.getElementById('msMetaExpire').textContent = '到期 ' + msFmtShort(new Date(expireTime));
+        }
+
+        function msRenderSegments(elapsedH, remainH) {
+            var segEl = document.getElementById('msCountdownSegments');
+            segEl.innerHTML = '';
+            for (var d = 0; d < 7; d++) {
+                var segStart = d * 24;
+                var segEnd = (d + 1) * 24;
+                var seg = document.createElement('div');
+                seg.className = 'ms-countdown-seg';
+                if (remainH >= segEnd) {
+                    seg.classList.add('protected');
+                } else if (remainH > segStart) {
+                    seg.classList.add('warning');
+                } else {
+                    seg.classList.add('expired');
+                }
+                segEl.appendChild(seg);
+            }
+
+            // 游标位置 = 剩余时间比例，从右往左走（100%→0%）
+            var pct = Math.max(0, Math.min(100, (remainH / MS_PROTECTION_HOURS) * 100));
+            var cursor = document.getElementById('msCountdownCursor');
+            if (pct <= 0 || remainH <= 0) {
+                cursor.style.display = 'none';
+            } else {
+                cursor.style.display = '';
+                cursor.style.left = pct + '%';
+            }
+        }
+
+        function renderMarstacimabHistory(records) {
+            var listEl = document.getElementById('msHistoryList');
+            listEl.innerHTML = '';
+            records.forEach(function(r) {
+                var remainH = Math.max(0, MS_PROTECTION_HOURS - (Date.now() - msParseDT(r.injection_time)) / 3600000);
+                var isProtected = remainH > 0;
+                var isWarning = isProtected && remainH <= 24;
+                var badgeCls = 'badge-blue', badgeLbl = '已过期';
+                if (isProtected) {
+                    badgeLbl = isWarning ? '即将到期' : '保护中';
+                    badgeCls = isWarning ? 'badge-orange' : 'badge-green';
+                }
+
+                var div = document.createElement('div');
+                div.className = 'record-item';
+                div.style.cursor = 'default';
+                div.innerHTML =
+                    '<div class="record-info">' +
+                        '<div class="record-time">' + msEsc(msFmtDisplay(r.injection_time)) + '</div>' +
+                        '<div class="record-details">' + msEsc(r.drug_spec_mg) + 'mg · 马塔西单抗</div>' +
+                    '</div>' +
+                    '<div class="record-activity">' +
+                        '<span class="activity-badge ' + badgeCls + '">' + badgeLbl + '</span>' +
+                        '<div class="record-actions">' +
+                            '<button class="btn-sm" title="修改" data-action="edit"><i data-lucide="pencil" style="display:inline-block"></i></button>' +
+                            '<button class="btn-sm" title="删除" data-action="delete" style="color:#b54a40"><i data-lucide="trash-2" style="display:inline-block"></i></button>' +
+                        '</div>' +
+                    '</div>';
+
+                (function(record) {
+                    var editBtn = div.querySelector('[data-action="edit"]');
+                    var delBtn = div.querySelector('[data-action="delete"]');
+                    if (editBtn) editBtn.onclick = function() { handleMarstacimabOpenEdit(record.id, record.drug_spec_mg, record.injection_time); };
+                    if (delBtn) delBtn.onclick = function(e) { e.stopPropagation(); handleMarstacimabDelete(record.id, delBtn); };
+                })(r);
+
+                listEl.appendChild(div);
+            });
+        }
+
+        function renderMarstacimabLastInjection(records) {
+            if (!records || records.length === 0) return;
+            var r = records[0];
+            document.getElementById('msLastInjectionTime').textContent = msFmtDisplay(r.injection_time);
+            document.getElementById('msLastSpec').textContent = r.drug_spec_mg + 'mg';
+            var hoursAgo = (Date.now() - msParseDT(r.injection_time)) / 3600000;
+            document.getElementById('msHoursAgo').textContent = hoursAgo.toFixed(1);
+            var nextDose = msParseDT(r.injection_time) + MS_PROTECTION_HOURS * 3600000;
+            document.getElementById('msNextDose').textContent = msFmtShort(new Date(nextDose));
+        }
+
+        function msTickCountdownText() {
+            var card = document.getElementById('msStatusCard');
+            if (!card || !card._msExpireTime || !card._msRemainH || card._msRemainH <= 0) return;
+
+            var now = Date.now();
+            var remainH = Math.max(0, (card._msExpireTime - now) / 3600000);
+            var elapsedH = (now - card._msInjTime) / 3600000;
+
+            if (remainH <= 0) {
+                card._msRemainH = 0;
+                return;
+            }
+
+            var days = Math.floor(remainH / 24);
+            var hours = Math.floor(remainH % 24);
+            var mins = Math.floor((remainH * 60) % 60);
+
+            if (remainH <= 24) {
+                document.getElementById('msCountdownValue').textContent = (days > 0 ? days + '天 ' : '') + hours + '小时 ' + mins + '分钟';
+                document.getElementById('msCountdownUnit').textContent = '请尽快安排下次注射';
+            } else {
+                document.getElementById('msCountdownValue').textContent = days + '天 ' + hours + '小时';
+                document.getElementById('msCountdownUnit').textContent = mins + '分钟后过期';
+            }
+
+            // Cross threshold detection
+            if (remainH <= 24 && card._msRemainH > 24) setCardState('warning');
+
+            // Update cursor position (no CSS transition, snaps to correct position)
+            msRenderSegments(elapsedH, remainH);
+
+            document.getElementById('msMetaElapsed').textContent = '已过 ' + msFmtDur(Math.floor(elapsedH * 3600));
+
+            card._msRemainH = remainH;
+        }
+
+        function handleMarstacimabOpenEdit(recordId, specMg, injectionTime) {
+            msEditingRecordId = recordId;
+            document.getElementById('msInputSpec').value = specMg;
+            document.querySelectorAll('.ms-spec-pill').forEach(function(p) {
+                var isActive = p.dataset.spec === String(specMg);
+                p.classList.toggle('active', isActive);
+                p.style.borderColor = isActive ? '#ad5034' : '#e5e7eb';
+                p.style.background = isActive ? 'rgba(201,100,66,0.06)' : '#fafafa';
+                p.style.color = isActive ? '#ad5034' : '#9ca3af';
+            });
+            var dt = msParseDT(injectionTime);
+            if (dt) document.getElementById('msInputTime').value = msFmtDTLocal(new Date(dt));
+            document.getElementById('msFormTitle').innerHTML = '<span><i data-lucide="pencil" style="display:inline-block"></i> 修改注射记录</span><span style="font-size:0.78rem;font-weight:400;color:var(--text3)">共 <span id="msTotalCount">0</span> 条</span>';
+            document.getElementById('msSaveBtn').innerHTML = '<i data-lucide="check" style="display:inline-block"></i> 保存修改';
+            document.getElementById('msEditInfo').style.display = '';
+            document.getElementById('msEditOriginalSpec').textContent = specMg + 'mg';
+            document.getElementById('msEditOriginalTime').textContent = msFmtDisplay(injectionTime);
+            document.getElementById('msWarningCard').style.display = 'none';
+            document.getElementById('msFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function cancelMarstacimabEditMode() {
+            msEditingRecordId = null;
+            document.getElementById('msFormTitle').innerHTML = '<span><i data-lucide="pen" style="display:inline-block"></i> 记录注射</span><span style="font-size:0.78rem;font-weight:400;color:var(--text3)">共 <span id="msTotalCount">0</span> 条</span>';
+            document.getElementById('msSaveBtn').innerHTML = '<i data-lucide="plus" style="display:inline-block"></i> 记录注射';
+            document.getElementById('msEditInfo').style.display = 'none';
+            document.getElementById('msInputSpec').value = '150';
+            document.querySelectorAll('.ms-spec-pill').forEach(function(p) {
+                var isActive = p.dataset.spec === '150';
+                p.classList.toggle('active', isActive);
+                p.style.borderColor = isActive ? '#ad5034' : '#e5e7eb';
+                p.style.background = isActive ? 'rgba(201,100,66,0.06)' : '#fafafa';
+                p.style.color = isActive ? '#ad5034' : '#9ca3af';
+            });
+            document.getElementById('msInputTime').value = msFmtDTLocal(new Date());
+        }
+
+        async function handleMarstacimabSave() {
+            var btn = document.getElementById('msSaveBtn');
+            var spec = document.getElementById('msInputSpec').value;
+            var timeStr = document.getElementById('msInputTime').value;
+            if (!spec) { showToast('请选择药物规格'); return; }
+            if (!timeStr) { showToast('请选择注射时间'); return; }
+
+            if (!msEditingRecordId && !msWarningConfirmed) {
+                var warning = await getMarstacimabActiveWarning();
+                if (warning) {
+                    document.getElementById('msWarningCard').style.display = '';
+                    document.getElementById('msWarningText').innerHTML = warning.html;
+                    var ok = confirm(warning.confirmMsg);
+                    if (!ok) { msWarningConfirmed = false; return; }
+                    msWarningConfirmed = true;
+                }
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="lucide-spin"><i data-lucide="loader-2" style="display:inline-block"></i></span> 处理中...';
+
+            try {
+                var url, payload;
+                if (msEditingRecordId) {
+                    url = '../marstacimab-monitor/api/update_marstacimab_record.php';
+                    payload = { patient_id: getCurrentPatientId(), record_id: msEditingRecordId, drug_spec_mg: parseInt(spec), injection_time: timeStr };
+                } else {
+                    url = '../marstacimab-monitor/api/save_marstacimab.php';
+                    payload = { patient_id: getCurrentPatientId(), drug_spec_mg: parseInt(spec), injection_time: timeStr };
+                }
+                var resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                if (resp.status === 401) { redirectToPatientLogin(); return; }
+                var rawText = await resp.text();
+                var data;
+                try { data = JSON.parse(rawText); } catch(e) { showToast('服务器返回异常'); return; }
+
+                if (data.success) {
+                    showToast(data.message || '操作成功！');
+                    msWarningConfirmed = false;
+                    if (msEditingRecordId) msEditingRecordId = null;
+                    document.getElementById('msInputTime').value = msFmtDTLocal(new Date());
+                    document.getElementById('msWarningCard').style.display = 'none';
+                    btn.disabled = false;
+                    btn.innerHTML = '<i data-lucide="plus" style="display:inline-block"></i> 记录注射';
+                    document.getElementById('msFormTitle').innerHTML = '<span><i data-lucide="pen" style="display:inline-block"></i> 记录注射</span><span style="font-size:0.78rem;font-weight:400;color:var(--text3)">共 <span id="msTotalCount">0</span> 条</span>';
+                    document.getElementById('msEditInfo').style.display = 'none';
+                    document.getElementById('msInputSpec').value = '150';
+                    document.querySelectorAll('.ms-spec-pill').forEach(function(p) {
+                        var isActive = p.dataset.spec === '150';
+                        p.classList.toggle('active', isActive);
+                        p.style.borderColor = isActive ? '#ad5034' : '#e5e7eb';
+                        p.style.background = isActive ? 'rgba(201,100,66,0.06)' : '#fafafa';
+                        p.style.color = isActive ? '#ad5034' : '#9ca3af';
+                    });
+                    await loadMarstacimabData();
+                } else {
+                    showToast(data.message || '操作失败');
+                    btn.disabled = false;
+                    btn.innerHTML = msEditingRecordId
+                        ? '<i data-lucide="check" style="display:inline-block"></i> 保存修改'
+                        : '<i data-lucide="plus" style="display:inline-block"></i> 记录注射';
+                }
+            } catch(e) {
+                showToast('网络错误：' + e.message);
+                btn.disabled = false;
+                btn.innerHTML = '<i data-lucide="plus" style="display:inline-block"></i> 记录注射';
+            }
+        }
+
+        async function handleMarstacimabDelete(recordId, btnEl) {
+            if (!confirm('确定删除这条记录吗？删除后不可恢复。')) return;
+            try {
+                var resp = await fetch('../marstacimab-monitor/api/delete_marstacimab_record.php', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ patient_id: getCurrentPatientId(), record_id: parseInt(recordId) })
+                });
+                if (resp.status === 401) { redirectToPatientLogin(); return; }
+                var rawText = await resp.text();
+                var result;
+                try { result = JSON.parse(rawText); } catch(e) { showToast('服务器返回异常'); return; }
+                if (result.success) {
+                    var item = btnEl.closest('.record-item');
+                    if (item) { item.style.opacity = '0.3'; item.style.transform = 'translateX(20px)'; }
+                    setTimeout(async function() { await loadMarstacimabData(); }, 350);
+                } else {
+                    showToast(result.message || '删除失败');
+                }
+            } catch(e) { showToast('网络错误'); }
+        }
+
+        async function getMarstacimabActiveWarning() {
+            var pid = getCurrentPatientId();
+            if (!pid) return null;
+            try {
+                var url = '../marstacimab-monitor/api/get_marstacimab_records.php?patient_id=' + encodeURIComponent(pid) + '&_t=' + Date.now();
+                var resp = await fetch(url, { cache: 'no-store' });
+                if (resp.status === 401) { redirectToPatientLogin(); return null; }
+                var text = await resp.text();
+                var data;
+                try { data = JSON.parse(text); } catch(e) { return null; }
+                if (data.success && data.records && data.records.length > 0) {
+                    var last = data.records[0];
+                    var injTime = msParseDT(last.injection_time);
+                    var remainH = MS_PROTECTION_HOURS - (Date.now() - injTime) / 3600000;
+                    if (remainH > 0 && remainH < MS_PROTECTION_HOURS) {
+                        var remainStr = msFmtDur(Math.max(0, Math.ceil(remainH * 3600)));
+                        return {
+                            html: '上一条注射记录（<strong>' + msEsc(msFmtDisplay(last.injection_time)) + '</strong>）的保护期<strong>尚未完结</strong>，' +
+                                '剩余约 <strong>' + remainStr + '</strong>。<br><br>请核实是否需要重复注射。',
+                            confirmMsg: '安全提示：上次注射保护期尚余 ' + remainStr + '，确定要再次注射吗？'
+                        };
+                    }
+                }
+            } catch(e) {}
+            return null;
+        }
+
+        function startMarstacimabTimer() {
+            stopMarstacimabTimer();
+            loadMarstacimabData();
+            msCountdownTimer = setInterval(loadMarstacimabData, 30000);
+            msTickTimer = setInterval(function() {
+                // Lightweight: only update countdown text and cursor, no full re-render
+                if (msLastRecords.length > 0) msTickCountdownText();
+            }, 1000);
+        }
+
+        function stopMarstacimabTimer() {
+            if (msCountdownTimer) { clearInterval(msCountdownTimer); msCountdownTimer = null; }
+            if (msTickTimer) { clearInterval(msTickTimer); msTickTimer = null; }
+        }
+
+        // ============================================
+        // 模式切换：因子注射 / 马塔西单抗
+        // ============================================
+        function switchMode(mode) {
+            var injPage = document.getElementById('mainPage');
+            var msPage = document.getElementById('marstacimabPage');
+            var injBtn = document.getElementById('modeInjection');
+            var msBtn = document.getElementById('modeMarstacimab');
+
+            if (mode === 'marstacimab') {
+                // 切换到马塔西单抗
+                msCurrentMode = 'marstacimab';
+                if (injPage) injPage.style.display = 'none';
+                if (msPage) msPage.style.display = 'block';
+                if (injBtn) { injBtn.classList.remove('active'); injBtn.style.background = 'transparent'; injBtn.style.color = '#87867f'; injBtn.style.boxShadow = 'none'; }
+                if (msBtn) { msBtn.classList.add('active'); msBtn.style.background = '#fff'; msBtn.style.color = '#ad5034'; msBtn.style.boxShadow = '0 1px 4px rgba(0,0,0,0.08)'; }
+                // 停止因子注射定时器
+                if (currentActivityTimer) { clearInterval(currentActivityTimer); currentActivityTimer = null; }
+                // 启动马塔西单抗定时器
+                if (hasCurrentPatientId()) initMarstacimab();
+            } else {
+                // 切换到因子注射
+                msCurrentMode = 'injection';
+                if (injPage) injPage.style.display = 'block';
+                if (msPage) msPage.style.display = 'none';
+                if (injBtn) { injBtn.classList.add('active'); injBtn.style.background = '#fff'; injBtn.style.color = '#ad5034'; injBtn.style.boxShadow = '0 1px 4px rgba(0,0,0,0.08)'; }
+                if (msBtn) { msBtn.classList.remove('active'); msBtn.style.background = 'transparent'; msBtn.style.color = '#87867f'; msBtn.style.boxShadow = 'none'; }
+                // 停止马塔西单抗定时器
+                stopMarstacimabTimer();
+                // 切回因子注射时重新读取，避免另一模式期间的新增记录保持陈旧。
+                if (hasCurrentPatientId()) loadData();
+                // 重新计算活性并启动定时器
+                calculateCurrentActivity();
+                startCurrentActivityUpdate();
+            }
+        }
+
+        // ============================================
+        // 导出注射记录为PDF
+        // ============================================
+        function exportPDF() {
+            if (!hasCurrentPatientId()) {
+                showToast('请先登录');
+                return;
+            }
+            const token = localStorage.getItem('authToken') || '';
+            const url = './api/export_pdf.php?patient_id=' + encodeURIComponent(getCurrentPatientId()) + (token ? '&token=' + encodeURIComponent(token) : '');
+            window.open(url, '_blank');
+        }
+
+        // ============================================
+        // 点击弹窗外部关闭
+        // ============================================
+        document.getElementById('calcModal').addEventListener('click', function(e) {
+            if (e.target === this) closeCalcModal();
+        });
+        
+        document.getElementById('editModal').addEventListener('click', function(e) {
+            if (e.target === this) closeEditModal();
+        });
+        
+        document.getElementById('deleteConfirm').addEventListener('click', function(e) {
+            if (e.target === this) cancelDelete();
+        });
+
+        document.getElementById('factorType').addEventListener('change', function() {
+            updateMedicineOptions('calc');
+        });
+
+        document.getElementById('editFactorType').addEventListener('change', function() {
+            updateMedicineOptions('edit');
+        });
+
+        // ============================================
+        // Toast 提示函数
+        // ============================================
+        let toastTimer = null;
+        function showToast(message, duration = 2500) {
+            // 移除已存在的 toast
+            const existingToast = document.querySelector('.toast');
+            if (existingToast) existingToast.remove();
+            
+            // 创建新的 toast
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<i data-lucide="check-circle" style="display:inline-block"></i>${message}`;
+            document.body.appendChild(toast);
+            
+            // 显示
+            requestAnimationFrame(() => {
+                toast.classList.add('show');
+            });
+            
+            // 自动隐藏
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 350);
+            }, duration);
+        }
+
+        // ============================================
+        // 键盘事件支持 - ESC 关闭弹窗
+        // ============================================
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeCalcModal();
+                closeEditModal();
+                cancelDelete();
+            }
+        });
+
+        // ============================================
+        // 按钮点击波纹效果（可选增强）
+        // ============================================
+        document.querySelectorAll('.record-injection-btn, .btn-primary').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                const rect = this.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const ripple = document.createElement('span');
+                ripple.style.cssText = `
+                    position: absolute;
+                    width: 0; height: 0;
+                    background: rgba(255,255,255,0.3);
+                    border-radius: 50%;
+                    transform: translate(-50%, -50%);
+                    left: ${x}px;
+                    top: ${y}px;
+                    animation: rippleEffect 0.6s ease-out forwards;
+                    pointer-events: none;
+                `;
+                
+                this.style.position = 'relative';
+                this.style.overflow = 'hidden';
+                this.appendChild(ripple);
+                
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
+    </script>
+    
+    <style>
+        @keyframes rippleEffect {
+            to { width: 200px; height: 200px; opacity: 0; }
+        }
+    </style>
+    <style>.lucide-spin{display:inline-flex;vertical-align:middle}.lucide-spin svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}</style>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="血友病全病程数字化管理平台 - 系统介绍、疾病科普与药物研发">
+<meta name="theme-color" content="#f5f4ed">
+<meta name="color-scheme" content="light">
+<title>血友病全病程数字化管理平台</title>
+<link rel="preload" href="../assets/images/patient-classical-care-medallion-v1.webp" as="image" type="image/webp">
+<script src="/assets/vendor/lucide/lucide.min.js"></script>
+<script src="/assets/vendor/gsap/gsap.min.js"></script>
+<script src="/assets/vendor/gsap/ScrollTrigger.min.js"></script>
+<style>
+:root {
+  --bg: #f5f6f8;
+  --bg-alt: #eef0f4;
+  --card: #ffffff;
+  --card-border: #e4e6ea;
+  --text: #181b20;
+  --text2: #4f5560;
+  --text3: #848a95;
+  --accent: #0d7c6e;
+  --accent-bg: rgba(13,124,110,0.07);
+  --accent-line: rgba(13,124,110,0.15);
+  --amber: #b8860b;
+  --amber-bg: rgba(184,134,11,0.07);
+  --rose: #b83a4a;
+  --rose-bg: rgba(184,58,74,0.06);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-pill: 999px;
+  --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 2px 8px rgba(0,0,0,0.04);
+  --shadow-lg: 0 2px 8px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.06);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; overflow:hidden; }
+
+body {
+  font-family: 'Inter', 'Noto Sans SC', -apple-system, 'PingFang SC', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+.scroll-container {
+  height:100%;
+  overflow-y:scroll;
+  overflow-x:hidden;
+  scroll-snap-type:y mandatory;
+  -webkit-overflow-scrolling:touch;
+  scroll-behavior:smooth;
+}
+
+.slide {
+  min-height:100vh;
+  scroll-snap-align:start;
+  scroll-snap-stop:always;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:60px 48px;
+  position:relative;
+  overflow:hidden;
+}
+
+.slide-inner {
+  width:100%;
+  max-width:1040px;
+  position:relative;
+  z-index:1;
+}
+
+/* Tags */
+.tag {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:3px 11px;
+  background:var(--accent-bg);
+  color:var(--accent);
+  border-radius:var(--radius-pill);
+  font-size:0.7rem;
+  font-weight:600;
+  letter-spacing:0.04em;
+}
+
+.tag.amber { background:var(--amber-bg); color:var(--amber); }
+.tag.rose { background:var(--rose-bg); color:var(--rose); }
+
+.slide-title {
+  font-size:2.2rem;
+  font-weight:700;
+  line-height:1.25;
+  letter-spacing:-0.02em;
+  color:var(--text);
+  margin-bottom:12px;
+}
+.slide-title em { color:var(--accent); font-style:normal; }
+.slide-sub {
+  font-size:0.92rem;
+  color:var(--text2);
+  max-width:560px;
+  line-height:1.7;
+  margin-bottom:24px;
+}
+
+/* Divider */
+.section-line {
+  width:28px;
+  height:2.5px;
+  background:var(--accent);
+  border-radius:2px;
+  margin-bottom:16px;
+}
+
+/* ── Cover ── */
+#slide-cover { text-align:center; background:var(--card); }
+#slide-cover .slide-inner { max-width:720px; }
+.cover-badge {
+  display:inline-block;
+  padding:5px 18px;
+  border:1.5px solid var(--accent-line);
+  border-radius:var(--radius-pill);
+  font-size:0.65rem;
+  color:var(--accent);
+  font-weight:600;
+  letter-spacing:0.08em;
+  margin-bottom:18px;
+}
+.cover-title {
+  font-size:2.8rem;
+  font-weight:800;
+  line-height:1.1;
+  letter-spacing:-0.03em;
+  color:var(--text);
+  margin-bottom:14px;
+}
+.cover-sub {
+  font-size:0.95rem;
+  color:var(--text2);
+  max-width:480px;
+  margin:0 auto 20px;
+  line-height:1.7;
+}
+
+.cover-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  max-width:480px;
+  margin:0 auto;
+}
+.cover-grid .cg-item {
+  padding:10px 8px;
+  background:var(--bg);
+  border-radius:var(--radius-sm);
+  font-size:0.74rem;
+  color:var(--text2);
+  font-weight:500;
+}
+
+.cover-meta {
+  display:flex;
+  justify-content:center;
+  gap:20px;
+  flex-wrap:wrap;
+  margin-top:18px;
+  font-size:0.74rem;
+  color:var(--text3);
+}
+
+/* ── Section common ── */
+.section-header {
+  margin-bottom:28px;
+}
+.section-header h2 {
+  font-size:1.7rem;
+  font-weight:700;
+  line-height:1.3;
+  letter-spacing:-0.01em;
+  color:var(--text);
+}
+.section-header p {
+  font-size:0.88rem;
+  color:var(--text2);
+  max-width:520px;
+  margin-top:6px;
+  line-height:1.65;
+}
+
+/* ── Problems ── */
+.prob-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+}
+.prob-card {
+  background:var(--card);
+  border:1px solid var(--card-border);
+  border-radius:var(--radius);
+  padding:24px 22px;
+  box-shadow:var(--shadow);
+}
+.prob-card .num {
+  font-family:'JetBrains Mono',monospace;
+  font-size:2.2rem;
+  font-weight:600;
+  color:var(--accent);
+  opacity:0.2;
+  line-height:1;
+  margin-bottom:8px;
+}
+.prob-card h3 { font-size:0.92rem; font-weight:600; margin-bottom:6px; }
+.prob-card p { font-size:0.8rem; color:var(--text2); line-height:1.6; }
+
+/* ── Architecture ── */
+.arch-grid {
+  display:grid;
+  grid-template-columns:1fr auto 1fr auto 1fr;
+  gap:8px;
+  align-items:center;
+  max-width:720px;
+  margin:0 auto;
+}
+.arch-box {
+  padding:16px 14px;
+  border-radius:var(--radius-sm);
+  text-align:center;
+  border:1.5px solid;
+  font-size:0.78rem;
+  line-height:1.5;
+  background:var(--card);
+}
+.arch-box .ab-title { font-weight:700; font-size:0.88rem; margin-bottom:2px; }
+.arch-box .ab-sub { font-size:0.7rem; opacity:0.75; }
+.arch-box.patient { border-color:var(--accent); color:var(--accent); }
+.arch-box.ai { border-color:#d97706; color:#b45309; background:var(--amber-bg); }
+.arch-box.data { border-color:#848a95; color:var(--text2); }
+.arch-box.doctor { border-color:var(--rose); color:var(--rose); background:var(--rose-bg); }
+.arch-arrow { color:var(--text3); font-size:1rem; text-align:center; }
+.arch-vstack {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  padding:8px 0;
+}
+.arch-vstack .row {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  justify-content:center;
+  width:100%;
+}
+.arch-vstack .row.top { max-width:260px; }
+.arch-vstack .row.mid { max-width:720px; }
+.arch-vstack .row.bot { max-width:260px; }
+.down-arrow {
+  color:var(--text3);
+  font-size:0.85rem;
+  text-align:center;
+  line-height:1;
+  margin:2px 0;
+}
+.tech-tags {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  justify-content:center;
+  margin-top:16px;
+}
+.tech-tag {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:4px 13px;
+  background:var(--card);
+  border:1px solid var(--card-border);
+  border-radius:var(--radius-pill);
+  font-size:0.73rem;
+  color:var(--text2);
+  font-weight:500;
+}
+.tech-tag i { width:13px; height:13px; color:var(--accent); }
+
+/* ── Features (bento) ── */
+.feature-bento {
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:12px;
+}
+.bento-card {
+  background:var(--card);
+  border:1px solid var(--card-border);
+  border-radius:var(--radius);
+  padding:22px 18px;
+  box-shadow:var(--shadow);
+}
+.bento-card .bc-icon { width:26px; height:26px; color:var(--accent); margin-bottom:10px; }
+.bento-card h4 { font-size:0.82rem; font-weight:600; margin-bottom:4px; }
+.bento-card p { font-size:0.74rem; color:var(--text2); line-height:1.55; }
+.bento-card.wide { grid-column:span 2; }
+.bento-card.tall { grid-row:span 2; display:flex; flex-direction:column; justify-content:center; }
+.bento-card.accent-bg { background:var(--accent-bg); border-color:var(--accent-line); }
+.bento-card .bc-demo {
+  margin-top:10px;
+  padding:14px 16px;
+  background:var(--bg);
+  border-radius:var(--radius-sm);
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.7rem;
+  color:var(--text3);
+  text-align:center;
+}
+.bc-demo .highlight { color:var(--accent); font-weight:600; }
+
+/* ── Disease ── */
+.dis-split {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:28px;
+}
+.dis-text p { font-size:0.84rem; color:var(--text2); margin-bottom:10px; line-height:1.7; }
+.dis-text strong { color:var(--text); }
+
+.type-cards {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.tc-item {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  background:var(--card);
+  border:1px solid var(--card-border);
+  border-radius:var(--radius-sm);
+  padding:12px 14px;
+}
+.tc-item.full { grid-column:1/-1; }
+
+.tc-dot {
+  flex-shrink:0;
+  width:34px; height:34px;
+  border-radius:8px;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.68rem; font-weight:700;
+  color:#fff;
+}
+.tc-dot.a { background:var(--accent); }
+.tc-dot.b { background:var(--amber); }
+.tc-dot.c { background:var(--rose); }
+
+.tc-name { font-size:0.8rem; font-weight:600; }
+.tc-sub { font-size:0.7rem; color:var(--text2); margin-top:1px; }
+
+.tx-strip {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  margin-top:14px;
+}
+.tx-pill {
+  text-align:center;
+  padding:12px 4px 10px;
+  background:var(--card);
+  border:1px solid var(--card-border);
+  border-radius:var(--radius-sm);
+}
+.tx-pill i { width:18px; height:18px; color:var(--accent); margin-bottom:3px; }
+.tx-pill .tx-l { display:block; font-size:0.72rem; color:var(--text2); font-weight:500; }
+.tx-pill .tx-s { display:block; font-size:0.64rem; color:var(--text3); margin-top:1px; }
+
+.pk-split {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-top:14px;
+}
+.pk-card {
+  padding:14px 16px;
+  background:var(--card);
+  border:1px solid var(--card-border);
+  border-radius:var(--radius-sm);
+}
+.pk-title { font-size:0.8rem; font-weight:600; margin-bottom:8px; }
+.pk-row {
+  display:flex;
+  justify-content:space-between;
+  font-size:0.7rem;
+  color:var(--text2);
+  padding:4px 0;
+  border-bottom:1px solid var(--card-border);
+}
+.pk-row:last-child { border-bottom:none; }
+.pk-val { font-weight:500; color:var(--text); font-family:'JetBrains Mono',monospace; font-size:0.68rem; }
+
+.grade-box {
+  grid-column:1/-1;
+  padding:12px 16px;
+  background:var(--accent-bg);
+  border-radius:var(--radius-sm);
+  font-size:0.76rem;
+  color:var(--accent);
+  font-weight:500;
+  text-align:center;
+}
+
+/* ── Drug R&D ── */
+.drug-grid {
+  display:grid;
+  grid-template-columns:1.2fr 0.8fr;
+  gap:36px;
+  align-items:start;
+}
+
+.timeline { display:flex; flex-direction:column; gap:10px; }
+.tl-row { display:flex; gap:12px; align-items:flex-start; }
+.tl-year {
+  flex-shrink:0;
+  width:48px;
+  text-align:right;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.65rem;
+  font-weight:600;
+  color:var(--accent);
+  padding-top:7px;
+}
+.tl-bar {
+  flex-shrink:0;
+  width:2px;
+  background:var(--card-border);
+  align-self:stretch;
+  margin:7px 0 0 0;
+  position:relative;
+}
+.tl-bar .tl-dot {
+  position:absolute;
+  top:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:8px; height:8px;
+  border-radius:50%;
+  background:var(--accent);
+}
+.tl-body {
+  flex:1;
+  padding:10px 14px;
+  background:var(--card);
+  border:1px solid var(--card-border);
+  border-radius:var(--radius-sm);
+}
+.tl-body h4 { font-size:0.78rem; font-weight:600; margin-bottom:2px; }
+.tl-body p { font-size:0.71rem; color:var(--text2); line-height:1.55; }
+.tl-tag {
+  display:inline-block;
+  margin-top:3px;
+  padding:2px 8px;
+  border-radius:4px;
+  font-size:0.6rem;
+  font-weight:600;
+}
+.tl-tag.go { background:var(--accent-bg); color:var(--accent); }
+.tl-tag.new { background:var(--amber-bg); color:var(--amber); }
+.tl-tag.feat { background:var(--rose-bg); color:var(--rose); }
+
+.drug-info p {
+  font-size:0.82rem;
+  color:var(--text2);
+  line-height:1.7;
+  margin-bottom:12px;
+}
+.drug-info strong { color:var(--text); }
+
+.drug-table {
+  width:100%;
+  border-collapse:collapse;
+  font-size:0.7rem;
+  margin:10px 0;
+}
+.drug-table th {
+  text-align:left;
+  padding:6px 10px;
+  background:var(--bg-alt);
+  color:var(--text2);
+  font-weight:600;
+  font-size:0.66rem;
+  border-bottom:1px solid var(--card-border);
+}
+.drug-table td {
+  padding:6px 10px;
+  color:var(--text2);
+  border-bottom:1px solid var(--card-border);
+}
+.drug-table tr:last-child td { border-bottom:none; }
+
+.evo-strip {
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  padding:14px;
+  background:var(--bg);
+  border-radius:var(--radius-sm);
+  margin-top:10px;
+}
+.evo-step {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:0.72rem;
+}
+.evo-num {
+  width:20px; height:20px;
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:0.58rem; font-weight:700; flex-shrink:0;
+}
+.evo-num.n1 { background:var(--accent-bg); color:var(--accent); }
+.evo-num.n2 { background:var(--amber-bg); color:var(--amber); }
+.evo-num.n3 { background:var(--rose-bg); color:var(--rose); }
+
+/* ── Disclosure ── */
+.disc-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.disc-card {
+  background:var(--card);
+  border:1px solid var(--card-border);
+  border-radius:var(--radius-sm);
+  padding:20px 20px;
+  box-shadow:var(--shadow);
+}
+.disc-card h4 {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:0.8rem;
+  font-weight:600;
+  margin-bottom:8px;
+}
+.disc-card h4 i { width:16px; height:16px; color:var(--accent); }
+.disc-card p { font-size:0.75rem; color:var(--text2); line-height:1.6; }
+.disc-card.full { grid-column:1/-1; }
+.disc-quote {
+  margin-top:16px;
+  padding:14px 20px;
+  background:var(--accent-bg);
+  border-radius:var(--radius-sm);
+  border-left:3px solid var(--accent);
+  font-size:0.82rem;
+  color:var(--text2);
+  line-height:1.7;
+}
+.disc-foot {
+  margin-top:14px;
+  text-align:center;
+  font-size:0.69rem;
+  color:var(--text3);
+  border-top:1px solid var(--card-border);
+  padding-top:14px;
+}
+
+/* ── Nav ── */
+.nav-dots {
+  position:fixed; right:18px; top:50%; transform:translateY(-50%);
+  display:flex; flex-direction:column; gap:10px; z-index:100;
+}
+.nav-dot {
+  width:7px; height:7px; border-radius:50%;
+  background:#d4d6da; cursor:pointer;
+  transition:all 0.3s; border:none; padding:0;
+}
+.nav-dot.active { background:var(--accent); transform:scale(1.6); }
+.nav-dot:not(.active):hover { background:var(--text3); }
+.nav-hint {
+  position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
+  font-size:0.65rem; color:var(--text3);
+  background:var(--card); padding:4px 13px;
+  border-radius:var(--radius-pill);
+  border:1px solid var(--card-border); z-index:100;
+  animation:fadeHint 8s forwards;
+}
+@keyframes fadeHint { 0%,70% { opacity:1; } 100% { opacity:0; } }
+
+@media (max-width:900px) {
+  .prob-grid, .feature-bento { grid-template-columns:1fr; }
+  .arch-grid { grid-template-columns:1fr; }
+  .arch-arrow { display:none; }
+  .dis-split, .drug-grid { grid-template-columns:1fr; gap:24px; }
+  .type-cards { grid-template-columns:1fr; }
+  .pk-split { grid-template-columns:1fr; }
+  .tx-strip { grid-template-columns:repeat(2,1fr); }
+  .bento-card.wide { grid-column:span 1; }
+}
+@media (max-width:768px) {
+  .slide { padding:40px 24px; }
+  .cover-title { font-size:2rem; }
+  .slide-title { font-size:1.5rem; }
+  .cover-grid { grid-template-columns:1fr; max-width:220px; }
+  .disc-grid { grid-template-columns:1fr; }
+  .nav-dots { right:10px; gap:8px; }
+}
+@media (max-width:480px) {
+  .cover-title { font-size:1.6rem; }
+  .slide-title { font-size:1.3rem; }
+}
+
+/* Anthropic-inspired public narrative theme.
+   One warm light theme, one terracotta accent, one shared radius system. */
+:root {
+  color-scheme:light;
+  --bg:#f3efe7;
+  --bg-alt:#eae3d9;
+  --card:rgba(252,249,243,0.92);
+  --card-border:rgba(55,49,43,0.16);
+  --text:#24211d;
+  --text2:#625b52;
+  --text3:#82796f;
+  --accent:#d36f4d;
+  --accent-strong:#b85538;
+  --accent-bg:rgba(211,111,77,0.12);
+  --accent-line:rgba(211,111,77,0.28);
+  --amber:var(--accent-strong);
+  --amber-bg:rgba(211,111,77,0.09);
+  --rose:var(--accent-strong);
+  --rose-bg:rgba(211,111,77,0.07);
+  --radius:18px;
+  --radius-sm:12px;
+  --radius-pill:10px;
+  --shadow:0 14px 38px rgba(67,52,39,0.08);
+  --shadow-lg:0 30px 84px rgba(67,52,39,0.13);
+}
+
+body {
+  font-family:"Aptos","Segoe UI Variable","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  background:var(--bg);
+  font-size:15px;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline:3px solid rgba(211,111,77,0.38);
+  outline-offset:4px;
+}
+
+.lucide {
+  stroke-width:1.65;
+}
+
+.scroll-container {
+  background:var(--bg);
+}
+
+.slide {
+  min-height:100dvh;
+  padding:56px 48px;
+  background:var(--bg);
+}
+
+.slide-inner {
+  max-width:1120px;
+}
+
+#s1,
+#s4 {
+  background:var(--bg-alt);
+}
+
+#s2 {
+  background:
+    linear-gradient(rgba(243,239,231,0.89),rgba(243,239,231,0.89)),
+    url("../assets/images/patient-classical-care-atlas-wide-v2.webp") 82% center / cover !important;
+}
+
+#s5 {
+  background:
+    linear-gradient(rgba(238,232,222,0.92),rgba(238,232,222,0.92)),
+    url("../assets/images/patient-classical-care-atlas-wide-v2.webp") 82% center / cover !important;
+}
+
+#s6 {
+  background:
+    linear-gradient(rgba(243,239,231,0.9),rgba(243,239,231,0.9)),
+    url("../assets/images/patient-classical-care-medallion-v1.webp") center / cover;
+}
+
+.deep-link-anchor {
+  position:absolute;
+  inset:0 auto auto 0;
+}
+
+.section-line {
+  width:38px;
+  height:3px;
+  margin-bottom:18px;
+  background:var(--accent);
+}
+
+.section-header {
+  margin-bottom:26px;
+}
+
+.section-header h2 {
+  max-width:780px;
+  font-family:"Iowan Old Style","Palatino Linotype","Songti SC",STSong,SimSun,Georgia,serif;
+  font-size:clamp(1.9rem,3.3vw,3rem);
+  font-weight:600;
+  line-height:1.16;
+  letter-spacing:-0.035em;
+}
+
+.section-header p {
+  max-width:620px;
+  margin-top:10px;
+  font-size:0.92rem;
+  line-height:1.72;
+}
+
+#s0 {
+  justify-content:center;
+  text-align:left !important;
+  background:var(--bg) !important;
+}
+
+#s0::before {
+  content:"";
+  position:absolute;
+  top:7vh;
+  right:max(4vw,28px);
+  bottom:7vh;
+  width:min(52vw,720px);
+  pointer-events:none;
+  border:1px solid var(--card-border);
+  border-radius:24px;
+  background:
+    linear-gradient(90deg,rgba(243,239,231,0.08),rgba(243,239,231,0)),
+    url("../assets/images/patient-classical-care-medallion-v1.webp") center / cover;
+  box-shadow:var(--shadow-lg);
+}
+
+#s0::after {
+  content:"";
+  position:absolute;
+  top:7vh;
+  right:max(4vw,28px);
+  bottom:7vh;
+  width:min(52vw,720px);
+  pointer-events:none;
+  border-radius:24px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,0.38);
+}
+
+#s0 .slide-inner {
+  max-width:1180px;
+  padding-right:min(55vw,710px);
+}
+
+.cover-badge {
+  padding:7px 11px;
+  border:0;
+  border-radius:10px;
+  background:var(--accent-bg);
+  color:var(--accent-strong);
+  font-size:0.68rem;
+  letter-spacing:0.055em;
+}
+
+.cover-title {
+  max-width:560px;
+  margin:22px 0 18px;
+  font-family:"Iowan Old Style","Palatino Linotype","Songti SC",STSong,SimSun,Georgia,serif;
+  font-size:clamp(3rem,4.7vw,4.2rem);
+  font-weight:600;
+  line-height:1.08;
+  letter-spacing:-0.04em;
+}
+
+.cover-sub {
+  max-width:520px;
+  margin:0 0 24px;
+  font-size:0.98rem;
+  line-height:1.78;
+}
+
+.cover-grid {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  max-width:450px;
+  margin:0;
+}
+
+.cover-grid .cg-item {
+  padding:10px 12px;
+  border:1px solid var(--card-border);
+  border-radius:12px;
+  background:rgba(252,249,243,0.68);
+  color:var(--text2);
+  text-align:left;
+}
+
+.prob-grid {
+  grid-template-columns:minmax(0,1.15fr) minmax(280px,0.85fr);
+  grid-template-rows:repeat(2,minmax(138px,auto));
+  gap:14px;
+}
+
+.prob-card {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:24px;
+  border-color:var(--card-border);
+  border-radius:var(--radius);
+  background:var(--card);
+  box-shadow:var(--shadow);
+}
+
+.prob-card:first-child {
+  grid-row:1 / span 2;
+  min-height:300px;
+  justify-content:flex-end;
+  background:
+    linear-gradient(rgba(252,249,243,0.76),rgba(252,249,243,0.9)),
+    url("../assets/images/patient-classical-care-atlas-wide-v2.webp") 82% center / cover;
+}
+
+.prob-card h3 {
+  margin-bottom:9px;
+  font-size:1rem;
+}
+
+.prob-card p {
+  max-width:44ch;
+  font-size:0.82rem;
+  line-height:1.7;
+}
+
+.arch-box,
+.tech-tag,
+.bento-card,
+.tc-item,
+.tx-pill,
+.pk-card,
+.tl-body,
+.disc-card {
+  border-color:var(--card-border);
+  border-radius:var(--radius-sm);
+  background:var(--card);
+  box-shadow:none;
+}
+
+.arch-box {
+  padding:17px 15px;
+}
+
+.arch-box.patient,
+.arch-box.ai,
+.arch-box.data,
+.arch-box.doctor {
+  border-color:var(--accent-line);
+  background:rgba(252,249,243,0.74);
+  color:var(--accent-strong);
+}
+
+.arch-arrow,
+.down-arrow {
+  color:var(--accent-strong);
+}
+
+.tech-tag {
+  padding:6px 11px;
+  border-radius:10px;
+  background:rgba(252,249,243,0.72);
+}
+
+.feature-bento {
+  grid-template-columns:1.12fr 0.88fr 1fr;
+  gap:12px;
+}
+
+.bento-card {
+  padding:21px 19px;
+  box-shadow:var(--shadow);
+}
+
+.bento-card:nth-child(2),
+.bento-card:nth-child(7) {
+  background:var(--accent-bg);
+  border-color:var(--accent-line);
+}
+
+.bento-card:nth-child(4) {
+  background:
+    linear-gradient(rgba(252,249,243,0.82),rgba(252,249,243,0.9)),
+    url("../assets/images/patient-classical-care-atlas-wide-v2.webp") 82% center / cover;
+}
+
+.bento-card .bc-icon {
+  color:var(--accent-strong);
+}
+
+.bento-card .bc-demo {
+  background:rgba(235,227,216,0.78);
+  color:var(--text2);
+}
+
+.grade-box {
+  border:1px solid var(--accent-line);
+  background:var(--accent-bg);
+  color:var(--accent-strong);
+}
+
+.tc-dot.a,
+.tc-dot.b,
+.tc-dot.c {
+  background:var(--accent);
+}
+
+.tx-pill,
+.pk-card {
+  background:rgba(252,249,243,0.82);
+}
+
+.pk-row {
+  border-bottom-color:rgba(55,49,43,0.11);
+}
+
+#s5 .section-line {
+  background:var(--accent) !important;
+}
+
+#s5 .section-header h2,
+#s5 .section-header h2 em,
+#s5 .section-header p,
+#s5 .tl-year,
+#s5 .tl-body h4,
+#s5 .tl-body p,
+#s5 .drug-info p,
+#s5 .drug-info strong,
+#s5 .drug-table td,
+#s5 .drug-table td[style],
+#s5 .evo-step,
+#s5 .evo-step[style],
+#s5 p[style] {
+  color:var(--text) !important;
+}
+
+#s5 .section-header p,
+#s5 .tl-body p,
+#s5 .drug-info p,
+#s5 .drug-table td,
+#s5 p[style] {
+  color:var(--text2) !important;
+}
+
+#s5 .tl-body,
+#s5 .tl-body[style],
+#s5 .evo-strip,
+#s5 .evo-strip[style] {
+  border-color:var(--card-border) !important;
+  background:rgba(252,249,243,0.78) !important;
+}
+
+#s5 .tl-bar,
+#s5 .tl-bar[style] {
+  background:rgba(55,49,43,0.16) !important;
+}
+
+.tl-year {
+  color:var(--accent-strong);
+}
+
+.tl-bar .tl-dot {
+  background:var(--accent);
+}
+
+.drug-table th {
+  background:rgba(230,222,211,0.76);
+  color:var(--text2);
+}
+
+.drug-table th,
+.drug-table td {
+  border-bottom-color:rgba(55,49,43,0.12);
+}
+
+.evo-strip {
+  background:rgba(235,227,216,0.72);
+}
+
+.disc-card {
+  padding:20px;
+  background:rgba(252,249,243,0.82);
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(5px);
+  -webkit-backdrop-filter:blur(5px);
+}
+
+.disc-card h4 i {
+  color:var(--accent-strong);
+}
+
+.disc-quote {
+  border-left-color:var(--accent);
+  background:rgba(211,111,77,0.12);
+}
+
+.nav-dot {
+  width:8px;
+  height:8px;
+  background:rgba(74,66,58,0.24);
+}
+
+.nav-dot.active {
+  background:var(--accent);
+}
+
+@media (prefers-reduced-motion:reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior:auto !important;
+    animation-duration:0.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:0.01ms !important;
+  }
+}
+
+@media (max-width:900px) {
+  .slide {
+    padding:44px 28px;
+  }
+
+  #s0 {
+    align-items:flex-start;
+    padding-top:46px;
+  }
+
+  #s0::before,
+  #s0::after {
+    top:auto;
+    right:24px;
+    bottom:5vh;
+    left:24px;
+    width:auto;
+    height:min(38vh,360px);
+  }
+
+  #s0 .slide-inner {
+    padding-right:0;
+    padding-bottom:min(42vh,400px);
+  }
+
+  .cover-title {
+    font-size:clamp(2.7rem,10vw,4.5rem);
+  }
+
+  .prob-grid,
+  .feature-bento {
+    grid-template-columns:1fr;
+    grid-template-rows:auto;
+  }
+
+  .prob-card:first-child {
+    grid-row:auto;
+    min-height:220px;
+  }
+
+  .bento-card.wide {
+    grid-column:auto;
+  }
+
+  .arch-vstack .row.mid {
+    flex-direction:column;
+  }
+
+  .arch-vstack .row.mid .arch-box {
+    width:min(100%,420px);
+  }
+}
+
+@media (max-width:600px) {
+  .slide {
+    padding:38px 20px;
+  }
+
+  .section-header h2 {
+    font-size:1.72rem;
+  }
+
+  .cover-grid {
+    grid-template-columns:1fr 1fr;
+  }
+
+  .disc-grid {
+    grid-template-columns:1fr;
+  }
+
+  .disc-card.full {
+    grid-column:auto;
+  }
+
+  .nav-dots {
+    right:9px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="scroll-container">
+
+<!-- ═══ 1. COVER ═══ -->
+<section class="slide" id="s0">
+  <div class="slide-inner">
+    <div class="cover-badge">HEMOPHILIA MANAGEMENT SYSTEM</div>
+    <h1 class="cover-title">血友病全病程<br>数字化管理平台</h1>
+    <p class="cover-sub">基于 AI Agent 的罕见病全病程管理解决方案。患者说话就能管理疾病，医生打开页面就能看到完整病程画像。</p>
+    <div class="cover-grid">
+      <div class="cg-item">患者端</div>
+      <div class="cg-item">医生端</div>
+      <div class="cg-item">管理端</div>
+      <div class="cg-item">AI Agent 驱动</div>
+      <div class="cg-item">SSE 流式</div>
+      <div class="cg-item">PWA + 小程序</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 2. PROBLEMS ═══ -->
+<section class="slide" id="s1">
+  <div class="slide-inner">
+    <div class="section-line"></div>
+    <div class="section-header">
+      <h2>三个核心痛点</h2>
+      <p>血友病管理中的信息盲区和沟通断裂，是 AI 要解决的核心问题。</p>
+    </div>
+    <div class="prob-grid">
+      <div class="prob-card">
+        <h3>因子活性盲盒</h3>
+        <p>凝血因子注射后按半衰期指数衰减，患者不知道当前还剩多少活性、何时需要补打。完全依赖经验和感觉。</p>
+      </div>
+      <div class="prob-card">
+        <h3>医患信息断裂</h3>
+        <p>患者靠纸质本子记录，复诊时凭回忆口述。医生看不到两次复诊之间的完整病程，出血次数、因子用量、关节变化全是盲区。</p>
+      </div>
+      <div class="prob-card">
+        <h3>知识获取困难</h3>
+        <p>基层医生对血友病了解有限，患者只能百度自救。专业指南晦涩难懂，无法将医学知识与自身状况关联。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 3. ARCHITECTURE ═══ -->
+<section class="slide" id="s2" style="background:var(--card);">
+  <div class="slide-inner">
+    <div class="section-line"></div>
+    <div class="section-header">
+      <h2>一个平台，三个角色，全病程闭环</h2>
+      <p>患者记录、AI 辅助分析、医生决策、患者执行，数据在三种角色之间无缝流转。</p>
+    </div>
+    <div class="arch-vstack">
+      <div class="row top">
+        <div class="arch-box patient"><div class="ab-title">患者端</div><div class="ab-sub">AI 对话 / 注射记录 / 留言</div></div>
+      </div>
+      <div class="down-arrow">↓</div>
+      <div class="row mid">
+        <div class="arch-box ai"><div class="ab-title">AI Agent</div><div class="ab-sub">意图识别 / 工具调用 / 流式</div></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box data" style="flex:1.2;"><div class="ab-title">数据中心</div><div class="ab-sub">患者档案 / 注射记录 / 风险监测</div></div>
+        <div class="arch-arrow">←</div>
+        <div class="arch-box doctor"><div class="ab-title">医生端</div><div class="ab-sub">患者面板 / 数据分析 / AI 辅助</div></div>
+      </div>
+      <div class="down-arrow">↓</div>
+      <div class="row bot">
+        <div class="arch-box data"><div class="ab-title">管理后台</div><div class="ab-sub">角色权限 / 日志审计</div></div>
+      </div>
+    </div>
+    <div class="tech-tags">
+      <span class="tech-tag"><i data-lucide="check"></i>原生 PHP + Vanilla JS</span>
+      <span class="tech-tag"><i data-lucide="check"></i>SSE 流式输出</span>
+      <span class="tech-tag"><i data-lucide="check"></i>PWA 离线可用</span>
+      <span class="tech-tag"><i data-lucide="check"></i>PC / 移动 / 小程序</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 4. FEATURES ═══ -->
+<section class="slide" id="s3">
+  <div class="slide-inner">
+    <div class="section-line"></div>
+    <div class="section-header">
+      <h2>核心功能模块</h2>
+      <p>AI 不是聊天机器人，是系统的第二条 UI。说话，AI 自动完成全部操作。</p>
+    </div>
+    <div class="feature-bento">
+      <div class="bento-card">
+        <i data-lucide="message-circle" class="bc-icon"></i>
+        <h4>AI 对话管理</h4>
+        <p>患者说话就能完成注射记录、留言、查询等操作。Round1 非流式探测意图，Round2 流式输出。</p>
+      </div>
+      <div class="bento-card">
+        <i data-lucide="activity" class="bc-icon"></i>
+        <h4>因子活性监测</h4>
+        <p>药代动力学模型实时计算 C(t) = baseline + max(0, post-act - baseline) / 2^(t/half-life)</p>
+      </div>
+      <div class="bento-card">
+        <i data-lucide="message-square" class="bc-icon"></i>
+        <h4>结构化留言</h4>
+        <p>7 科室路由、图片/DICOM 附件、医生按状态筛选。支持撤回、科室转交。</p>
+      </div>
+      <div class="bento-card">
+        <i data-lucide="scan" class="bc-icon"></i>
+        <h4>DICOM 影像</h4>
+        <p>分片上传大文件，在线预览，ZIP 批量解包。通过 batch_id 与留言、手术关联。</p>
+      </div>
+      <div class="bento-card">
+        <i data-lucide="hospital" class="bc-icon"></i>
+        <h4>手术管理 + OCR</h4>
+        <p>GLM-5V-Turbo 识别纸质手术记录，自动结构化。围手术期因子用量全追踪。</p>
+      </div>
+      <div class="bento-card">
+        <i data-lucide="bone" class="bc-icon"></i>
+        <h4>靶关节管理</h4>
+        <p>Gilbert 分期追踪关节病变。6 个月内同关节出血 ≥ 3 次自动标记并通知医生。</p>
+      </div>
+      <div class="bento-card accent-bg">
+        <i data-lucide="alert-triangle" class="bc-icon" style="color:var(--accent);"></i>
+        <h4>出血风险预警</h4>
+        <p>多维度聚合分析，从出血次数、因子消耗趋势、靶关节状态综合评估低/中/高风险等级。</p>
+      </div>
+      <div class="bento-card wide">
+        <h4 style="color:var(--accent);">三层防御工程架构</h4>
+        <div class="bc-demo">Round1 非流式 callGLM → routeToolByIntent → 单工具 auto retry → filterIncompleteToolCalls → Round2 流式输出<br>
+        <span class="highlight">每一层都可能失败，但总有下一层接住</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 5. DISEASE ═══ -->
+<section class="slide" id="s4">
+  <div class="slide-inner">
+    <div class="section-line"></div>
+    <div class="section-header">
+      <h2>认识血友病</h2>
+      <p>X 连锁隐性遗传出血性疾病，全球发病率约 1/5000 男性出生。我国约 60% 为重度患者（因子活性 &lt; 1%）。</p>
+    </div>
+    <div class="dis-split">
+      <div class="dis-text">
+        <p>血友病由凝血因子 <strong>FVIII（甲型）</strong>或 <strong>FIX（乙型）</strong>基因突变导致凝血因子缺乏所致，属于国家第一批罕见病目录病种。主要临床特征为凝血时间延长、自发性或外伤后关节和肌肉出血。膝关节最常见，其次为踝、髋、肘关节。</p>
+        <p>治疗的基本目标是保护关节、避免残疾、避免危及生命的出血事件。提倡在条件允许时进行家庭治疗和专业监管下的定期随访。我国已建立血友病分级诊疗体系和多学科协作团队。</p>
+      <div class="grade-box">重型 &lt; 1%，中间型 1-5%，轻型 &gt; 5-40%，携带者 ≥ 40%</div>
+      </div>
+      <div>
+        <div class="type-cards">
+          <div class="tc-item">
+            <div class="tc-dot a">A</div>
+            <div><div class="tc-name">甲型，约 80%</div><div class="tc-sub">缺乏凝血因子 FVIII，最为常见</div></div>
+          </div>
+          <div class="tc-item">
+            <div class="tc-dot b">B</div>
+            <div><div class="tc-name">乙型，约 15-20%</div><div class="tc-sub">缺乏凝血因子 FIX</div></div>
+          </div>
+          <div class="tc-item full">
+            <div class="tc-dot c">VWD</div>
+            <div><div class="tc-name">血管性血友病</div><div class="tc-sub">缺乏 von Willebrand 因子，遗传方式不同</div></div>
+          </div>
+        </div>
+        <div class="tx-strip">
+          <div class="tx-pill"><i data-lucide="droplets"></i><span class="tx-l">规律替代治疗</span><span class="tx-s">每周 2-3 次</span></div>
+          <div class="tx-pill"><i data-lucide="zap"></i><span class="tx-l">按需治疗</span><span class="tx-s">出血后立刻</span></div>
+          <div class="tx-pill"><i data-lucide="heart"></i><span class="tx-l">康复训练</span><span class="tx-s">维持关节功能</span></div>
+          <div class="tx-pill"><i data-lucide="dna"></i><span class="tx-l">基因治疗</span><span class="tx-s">长期内源性表达</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="pk-split">
+      <div class="pk-card">
+        <div class="pk-title">FVIII 药代动力学</div>
+        <div class="pk-row"><span>每 IU/kg 提升活性</span><span class="pk-val">2.0%</span></div>
+        <div class="pk-row"><span>标准半衰期</span><span class="pk-val">8-12 h</span></div>
+        <div class="pk-row"><span>输注频率</span><span class="pk-val">每 8-12 h 一次</span></div>
+        <div class="pk-row"><span>EHL 半衰期延长</span><span class="pk-val">1.5-1.8x</span></div>
+      </div>
+      <div class="pk-card">
+        <div class="pk-title">FIX 药代动力学</div>
+        <div class="pk-row"><span>每 IU/kg 提升活性</span><span class="pk-val">1.0%</span></div>
+        <div class="pk-row"><span>标准半衰期</span><span class="pk-val">18-24 h</span></div>
+        <div class="pk-row"><span>输注频率</span><span class="pk-val">每日至少 1 次</span></div>
+        <div class="pk-row"><span>EHL 半衰期延长</span><span class="pk-val">&gt; 3x</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 6. DRUG R&D ═══ -->
+<section class="slide" id="s5" style="background:#181b20;">
+  <div class="slide-inner">
+    <div class="section-line" style="background:#0d7c6e;"></div>
+    <div class="section-header">
+      <h2 style="color:#f0f2f5;">药物研发 <em style="color:#0d7c6e;">治疗演进之路</em></h2>
+      <p style="color:#848a95;">血友病治疗经历了血浆制品、重组因子、非因子治疗、基因治疗的三次跨越。</p>
+    </div>
+    <div class="drug-grid">
+      <div class="timeline">
+        <div class="tl-row">
+          <span class="tl-year" style="color:#0d7c6e;">1960s</span>
+          <div class="tl-bar" style="background:rgba(255,255,255,0.08);"><div class="tl-dot"></div></div>
+          <div class="tl-body" style="background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.06);"><h4 style="color:#f0f2f5;">血浆源性凝血因子</h4><p style="color:#848a95;">新鲜冰冻血浆与冷沉淀开启替代治疗时代。</p><span class="tl-tag feat">里程碑</span></div>
+        </div>
+        <div class="tl-row">
+          <span class="tl-year" style="color:#0d7c6e;">1980s</span>
+          <div class="tl-bar" style="background:rgba(255,255,255,0.08);"><div class="tl-dot"></div></div>
+          <div class="tl-body" style="background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.06);"><h4 style="color:#f0f2f5;">病毒灭活 + 重组因子</h4><p style="color:#848a95;">S/D 灭活降低感染风险；rFVIII/rFIX 上市。SHL 半衰期 FVIII 8-12 h，FIX 18-24 h。</p><span class="tl-tag go">金标准</span></div>
+        </div>
+        <div class="tl-row">
+          <span class="tl-year" style="color:#0d7c6e;">2017</span>
+          <div class="tl-bar" style="background:rgba(255,255,255,0.08);"><div class="tl-dot"></div></div>
+          <div class="tl-body" style="background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.06);"><h4 style="color:#f0f2f5;">艾美赛珠单抗 (Emicizumab)</h4><p style="color:#848a95;">首个双特异性单抗，模拟 FVIIIa 功能，桥接 FIXa 和 FX。皮下注射。适用 A 型伴或不伴抑制物。</p><span class="tl-tag go">突破性创新</span></div>
+        </div>
+        <div class="tl-row">
+          <span class="tl-year" style="color:#0d7c6e;">2022+</span>
+          <div class="tl-bar" style="background:rgba(255,255,255,0.08);"><div class="tl-dot"></div></div>
+          <div class="tl-body" style="background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.06);"><h4 style="color:#f0f2f5;">基因治疗</h4><p style="color:#848a95;">Roctavian (A 型)、Hemgenix (B 型) 获 FDA 批准。2025 年 4 月中国首款 B 型基因治疗产品获批。</p><span class="tl-tag feat">里程碑</span></div>
+        </div>
+        <div class="tl-row">
+          <span class="tl-year" style="color:#0d7c6e;">临床</span>
+          <div class="tl-bar" style="background:rgba(255,255,255,0.08);"><div class="tl-dot"></div></div>
+          <div class="tl-body" style="background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.06);"><h4 style="color:#f0f2f5;">新一代药物</h4><p style="color:#848a95;">马塔西单抗 (抗 TFPI)、Fitusiran (AT siRNA) 获批，Mim8 进入临床后期。</p><span class="tl-tag new">临床后期</span></div>
+        </div>
+      </div>
+      <div class="drug-info">
+        <p><strong>药物选择总览</strong>（基于《血友病治疗中国指南 2025 年版》）：</p>
+        <table class="drug-table">
+          <tr><th>类型</th><th>首选药物</th><th>紧急情况</th></tr>
+          <tr><td style="color:#f0f2f5;">血友病 A</td><td>rFVIII / 血源性 FVIII</td><td>冷沉淀 / FFP</td></tr>
+          <tr><td style="color:#f0f2f5;">血友病 B</td><td>rFIX / 血源性 FIX</td><td>PCC / FFP</td></tr>
+        </table>
+        <p style="margin-top:12px;"><strong>预防方案</strong>（标准半衰期凝血因子）：</p>
+        <table class="drug-table">
+          <tr><th>方案</th><th>FVIII 剂量</th><th>频率</th><th>FIX 频率</th></tr>
+          <tr><td style="color:#f0f2f5;">大剂量</td><td>25-40 IU/kg</td><td>每 2 日</td><td>每周 2 次</td></tr>
+          <tr><td style="color:#f0f2f5;">中剂量</td><td>15-25 IU/kg</td><td>每周 3 次</td><td>每周 2 次</td></tr>
+          <tr><td style="color:#f0f2f5;">小剂量</td><td>10-15 IU/kg</td><td>每 2-3 日</td><td>每周 2 次</td></tr>
+        </table>
+        <p style="margin-top:12px;"><strong>治疗目标的三次跃迁：</strong></p>
+        <div class="evo-strip" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">
+          <div class="evo-step" style="color:#f0f2f5;"><div class="evo-num n1">1</div>止血：从出血中解救生命</div>
+          <div class="evo-step" style="color:#f0f2f5;"><div class="evo-num n2">2</div>预防：规律输注维持谷水平 &gt; 1%</div>
+          <div class="evo-step" style="color:#f0f2f5;"><div class="evo-num n3">3</div>治愈：单次治疗实现长期内源性表达</div>
+        </div>
+        <p style="margin-top:10px;color:#848a95;">下一代方向：长效因子 (Fc/PEG)、非因子药物 (抗 TFPI/RNAi)、CRISPR 基因编辑。</p>
+        <span class="tag" style="margin-top:6px;display:inline-block;">马塔西单抗保护期 168h · 系统已支持管理</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 7. DISCLOSURE ═══ -->
+<section class="slide" id="s6">
+  <span id="section-disclosure" class="deep-link-anchor" aria-hidden="true"></span>
+  <div class="slide-inner">
+    <div class="section-line"></div>
+    <div class="section-header">
+      <h2>利益相关披露</h2>
+      <p>对平台性质、合作边界与责任声明进行明确说明。</p>
+    </div>
+    <div class="disc-grid">
+      <div class="disc-card">
+        <h4><i data-lucide="user"></i> 开发者与定位</h4>
+        <p>平台由沈惊覆发起并持续维护，定位为非营利性医疗辅助系统，帮助患者与医生提升沟通效率与信息可及性。</p>
+      </div>
+      <div class="disc-card">
+        <h4><i data-lucide="building-2"></i> 医学支持</h4>
+        <p>医学内容由深圳市第二人民医院、香港大学深圳医院、南方医科大学南方医院多位临床专家提供指导。</p>
+      </div>
+      <div class="disc-card full">
+        <h4><i data-lucide="shield-alert"></i> 利益与赞助声明</h4>
+        <p>当前无商业赞助与广告投放，不向医生和患者收取使用费用。如未来涉及资助，将在页面中持续更新并披露来源与用途。</p>
+      </div>
+      <div class="disc-card full">
+        <h4><i data-lucide="gavel"></i> 责任边界</h4>
+        <p>平台输出用于健康管理辅助，不构成医疗诊断或处方建议。用户应结合专业医生意见进行决策。涉及紧急症状时，请直接联系线下医院。</p>
+      </div>
+    </div>
+    <div class="disc-quote">技术不该制造门槛，而应降低门槛。医疗信息的可及性，应服务每一位需要帮助的人。</div>
+    <div class="disc-foot">
+      <p>&copy; 2026 血友病管理系统 · 公益医疗辅助平台</p>
+      <p style="margin-top:4px;"><a href="index.html" style="color:var(--accent);">返回首页</a> · <a href="../docs.html" style="color:var(--accent);">技术文档</a></p>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<nav class="nav-dots" id="navDots"></nav>
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  lucide.createIcons();
+  var c=document.querySelector('.scroll-container'),sl=document.querySelectorAll('.slide'),nd=document.getElementById('navDots'),cur=0;
+  var reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  sl.forEach(function(_,i){
+    var d=document.createElement('button');
+    d.type='button';
+    d.className='nav-dot';
+    d.setAttribute('aria-label','前往第 '+(i+1)+' 页');
+    d.onclick=function(){go(i)};
+    nd.appendChild(d)
+  });
+  function go(i){if(i<0||i>=sl.length)return;cur=i;c.scrollTo({top:sl[cur].offsetTop,behavior:reduceMotion?'auto':'smooth'});upd()}
+  function upd(){nd.querySelectorAll('.nav-dot').forEach(function(d,i){d.classList.toggle('active',i===cur)})}
+  if(!reduceMotion){
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.timeline({ease:'power3.out'}).from('#s0 .cover-badge',{y:24,opacity:0,duration:0.6}).from('#s0 .cover-title',{y:36,opacity:0,duration:0.75},'-=0.35').from('#s0 .cover-sub',{y:24,opacity:0,duration:0.65},'-=0.3').from('#s0 .cover-grid,.cover-meta',{y:18,opacity:0,duration:0.5},'-=0.25');
+    sl.forEach(function(s,i){if(i===0)return;ScrollTrigger.create({trigger:s,scroller:'.scroll-container',start:'top 75%',once:true,onEnter:function(){
+      var tl=gsap.timeline({ease:'power2.out'});
+      tl.from(s.querySelector('.section-line'),{scaleX:0,transformOrigin:'left',duration:0.3});
+      tl.from(s.querySelector('.section-header'),{y:16,opacity:0,duration:0.45},'-=0.1');
+      var cards=s.querySelectorAll('.prob-card,.arch-box,.arch-arrow,.tech-tag,.bento-card,.tc-item,.tx-pill,.pk-card,.grade-box,.tl-row,.disc-card,.disc-quote,.disc-foot,.drug-table,.evo-strip,.tag');
+      if(cards.length) tl.from(cards,{y:16,opacity:0,stagger:0.04,duration:0.4},'-=0.1');
+    }})});
+  }
+  var obs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var idx=Array.from(sl).indexOf(e.target);if(idx>=0){cur=idx;upd()}}})},{threshold:0.35});
+  sl.forEach(function(s){obs.observe(s)});
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();go(cur-1)}});
+  var initialIndex=location.hash==='#section-disclosure'
+    ? Array.from(sl).findIndex(function(s){return s.id==='s6'})
+    : Array.from(sl).findIndex(function(s){return '#'+s.id===location.hash});
+  if(initialIndex>0){
+    window.requestAnimationFrame(function(){go(initialIndex)});
+  }else{
+    upd();
+  }
+});
+</script>
+</body>
+</html>
+

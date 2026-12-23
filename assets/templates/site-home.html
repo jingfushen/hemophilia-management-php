@@ -1,0 +1,100 @@
+<div class="site-app site-home">
+    <header class="site-nav">
+        <div class="nav-inner">
+            <a class="brand" href="index.html">
+                <span class="brand-logo" aria-hidden="true"><i data-lucide="heart-pulse"></i></span>
+                <span class="brand-title">血友病管理系统</span>
+            </a>
+            <nav class="nav-links" aria-label="主要导航">
+                <a
+                    v-for="link in navLinks"
+                    :key="link.key"
+                    :href="link.href"
+                    class="nav-link"
+                    :class="{ active: isActive(link.key) }"
+                    :aria-current="isActive(link.key) ? 'page' : null"
+                    :aria-label="link.label"
+                >
+                    <i :data-lucide="link.icon" aria-hidden="true"></i>
+                    <span>{{ link.label }}</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="site-wrap">
+        <section class="hero hero-split fade-up">
+            <div class="hero-copy">
+                <span class="badge"><i data-lucide="heart-handshake" aria-hidden="true"></i>{{ page.badge }}</span>
+                <h1 v-html="page.title"></h1>
+                <p>{{ page.subtitle }}</p>
+                <div class="quick-row" aria-label="平台特点">
+                    <span v-for="item in page.pills" :key="item" class="quick-pill">{{ item }}</span>
+                </div>
+            </div>
+            <div class="hero-art" aria-hidden="true"></div>
+        </section>
+
+        <section class="section module-grid grid-2 fade-up d2" aria-label="使用入口">
+            <article id="patient-entry" class="card patient-card">
+                <div class="card-head">
+                    <div class="card-icon patient"><i data-lucide="user-round" aria-hidden="true"></i></div>
+                    <div>
+                        <h2 class="card-title">{{ page.patientModule.title }}</h2>
+                        <div class="card-sub">{{ page.patientModule.sub }}</div>
+                    </div>
+                </div>
+                <p class="card-desc">{{ page.patientModule.desc }}</p>
+                <div class="feature-list">
+                    <a v-for="feature in page.patientModule.features" :key="feature.name" class="feature-item" :href="feature.href">
+                        <span class="feature-main"><i :data-lucide="feature.icon" aria-hidden="true"></i><span>{{ feature.name }}</span></span>
+                        <em>{{ feature.hint }}</em>
+                    </a>
+                </div>
+                <div class="card-foot">
+                    <a class="btn btn-primary" :href="page.patientModule.enterHref"><i data-lucide="log-in" aria-hidden="true"></i>进入患者模块</a>
+                    <a class="btn btn-ghost" :href="page.patientModule.registerHref"><i data-lucide="user-plus" aria-hidden="true"></i>注册账号</a>
+                </div>
+            </article>
+
+            <article id="doctor-entry" class="card doctor-card">
+                <div class="card-head">
+                    <div class="card-icon doctor"><i data-lucide="stethoscope" aria-hidden="true"></i></div>
+                    <div>
+                        <h2 class="card-title">{{ page.doctorModule.title }}</h2>
+                        <div class="card-sub">{{ page.doctorModule.sub }}</div>
+                    </div>
+                </div>
+                <p class="card-desc">{{ page.doctorModule.desc }}</p>
+                <div class="feature-list">
+                    <a v-for="feature in page.doctorModule.features" :key="feature.name" class="feature-item" :href="feature.href">
+                        <span class="feature-main"><i :data-lucide="feature.icon" aria-hidden="true"></i><span>{{ feature.name }}</span></span>
+                        <em>{{ feature.hint }}</em>
+                    </a>
+                </div>
+                <div class="card-foot">
+                    <a class="btn btn-primary" :href="page.doctorModule.enterHref"><i data-lucide="log-in" aria-hidden="true"></i>进入医生模块</a>
+                </div>
+            </article>
+        </section>
+
+        <section class="section panel-row fade-up d3">
+            <article v-for="stat in page.stats" :key="stat.label" class="stat-panel">
+                <div class="stat-label">{{ stat.label }}</div>
+                <div class="stat-value">{{ stat.value }}</div>
+            </article>
+        </section>
+
+        <section class="section home-info-grid fade-up d4" aria-label="平台信息">
+            <article v-for="card in page.infoCards" :key="card.title" class="info-card">
+                <h3>{{ card.title }}</h3>
+                <p>{{ card.text }}</p>
+                <a class="info-link" :href="card.linkHref">{{ card.linkText }} <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+            </article>
+        </section>
+
+        <footer class="footer">
+            <p>&copy; {{ footerYear }} 血友病管理系统 <span aria-hidden="true">·</span> 公益医疗辅助平台</p>
+        </footer>
+    </main>
+</div>

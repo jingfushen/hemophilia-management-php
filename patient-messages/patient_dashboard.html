@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-patient-theme="anthropic" data-patient-page="message-compose">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>患者中心 - 血友病留言系统</title>
+    <meta name="cache-control" content="no-cache, no-store, must-revalidate">
+    <link rel="stylesheet" href="../common/theme.css">
+    <script src="../common/auth-interceptor.js"></script>
+    <script src="../common/wx-h5-adapter.js?v=20260405"></script>
+    <script src="/assets/vendor/lucide/lucide.min.js"></script>
+    <link rel="stylesheet" id="dashboard-css">
+    <!-- 底部导航栏样式 v3 (优化排版与图标) -->
+    <style>.module-nav{position:fixed!important;bottom:0!important;left:0!important;right:0!important;background:#fff!important;border-top:1px solid rgba(0,0,0,.06)!important;z-index:50!important;box-shadow:0 -2px 16px rgba(0,0,0,.05)!important;padding-bottom:env(safe-area-inset-bottom)!important}.module-scroll{display:flex;justify-content:space-around;align-items:center;gap:2px;padding:4px 6px calc(6px+env(safe-area-inset-bottom))!important;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch}.module-scroll::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}.nav-item{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px!important;padding:4px 8px!important;min-height:44px!important;min-width:52px!important;background:transparent!important;border:none!important;border-radius:12px!important;cursor:pointer!important;color:#a8a29e!important;transition:all .22s cubic-bezier(.25,.46,.45,.94)!important;font-family:-apple-system,'SF Pro Text',sans-serif!important;font-size:10px!important;font-weight:500!important;white-space:nowrap!important;line-height:1!important;text-decoration:none!important;box-shadow:none!important;flex-shrink:0!important;opacity:1!important;visibility:visible!important;-webkit-tap-highlight-color:transparent!important;user-select:none!important;position:relative!important}.nav-item i{font-size:20px!important;display:block!important;margin-right:0!important;color:inherit!important;transition:transform .25s ease, color .2s ease!important}.nav-item span{display:block!important;font-size:11px!important;letter-spacing:.02em!important;text-align:center!important;transition:color .2s ease!important}.nav-item:hover{color:#ad5034!important;background:rgba(201,100,66,.04)!important}.nav-item:hover i{transform:scale(1.08) translateY(-1px)!important}.nav-item:active{transform:scale(.9)!important}.nav-item.active{color:#ad5034!important;background:rgba(201,100,66,.07)!important;font-weight:600!important}.nav-item.active i{color:#ad5034!important;transform:scale(1.15) translateY(-1px)!important}.nav-item.active::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:14px;height:2.5px;border-radius:2px;background:linear-gradient(90deg,#ad5034,#c96442);animation:dotIn .3s ease-out}@keyframes dotIn{from{width:0;opacity:0}to{width:14px;opacity:1}}</style>
+    <link rel="stylesheet" href="../common/patient-mobile-ui.css">
+    <script>(function(){var p=window.location.pathname,b=p.substring(0,p.lastIndexOf('/')+1);document.getElementById('dashboard-css').href=b+'css/patient_dashboard.css?v=20260626patient';})();</script>
+    <link rel="stylesheet" href="../common/patient-anthropic-overrides.css?v=20260810bookframe4">
+    <script defer src="../common/patient-anthropic-ui.js?v=20260726a"></script>
+</head>
+<body>
+    <div class="mobile-container">
+
+    <!-- 顶部 Tab 切换 -->
+    <div style="display:flex;background:#fff;padding:0 16px;border-bottom:1px solid rgba(0,0,0,.06);position:sticky;top:0;z-index:40;">
+        <button class="tab-btn active" id="tabNewMsg" style="flex:1;padding:14px 8px;font-size:15px;font-weight:600;color:#ad5034;border:none; background:none;cursor:default;border-bottom:2px solid #ad5034;">新建留言</button>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="content-area" id="contentArea">
+            <!-- 新建留言面板 -->
+            <div id="panel-new-message" class="panel-content active">
+                <div class="card">
+                    <div class="card-title">
+                        <i data-lucide="pen-square"></i> 新建留言
+                    </div>
+                    <p style="color: #999; font-size: 0.85rem; margin-bottom: 20px;">请详细描述您的问题，医生会尽快回复。</p>
+
+                    <form id="message-form">
+                        <div class="form-grid">
+
+                            <!-- 咨询板块 -->
+                            <div class="form-group">
+                                <label class="form-label"><i data-lucide="hospital" style="color: #27ae60;"></i>咨询科室 <span style="color: #e74c3c;">*</span></label>
+                                <select id="department" name="department" class="form-select" required>
+                                    <option value="">请选择咨询科室</option>
+                                    <option value="血液内科">血液内科</option>
+                                    <option value="关节与运动医学科">关节与运动医学科</option>
+                                    <option value="康复科">康复科</option>
+                                    <option value="普通外科">普通外科</option>
+                                    <option value="牙科">牙科</option>
+                                    <option value="心理与精神科">心理与精神科</option>
+                                    <option value="神经内科或外科">神经内科/外科</option>
+                                </select>
+                            </div>
+
+                            <!-- 地区（自动获取，不显示） -->
+                            <input type="hidden" id="location_display" name="location_display">
+
+                            <!-- 医保类型已移除 -->
+
+                            <!-- 留言内容 -->
+                            <div class="form-group">
+                                <label class="form-label"><i data-lucide="pencil" style="color: #30302e;"></i>留言内容 <span style="color: #e74c3c;">*</span></label>
+                                <textarea id="content" name="content" class="form-textarea" placeholder="请详细描述您的病情或问题，包括症状、持续时间、已采取的治疗措施等..." required></textarea>
+                            </div>
+
+                            <!-- 图片上传 -->
+                            <div class="form-group">
+                                <label class="form-label"><i data-lucide="image" style="color: #9b59b6;"></i>上传图片（可选）</label>
+                                <div class="upload-area" id="upload-area">
+                                    <i data-lucide="cloud-upload"></i>
+                                    <div class="upload-text">点击或拖拽图片到此处上传</div>
+                                    <div class="upload-hint">支持 JPG、PNG 格式</div>
+                                </div>
+                                <input type="file" id="image-input" multiple accept="image/*" style="display: none;">
+                                <div class="image-preview" id="image-preview"></div>
+                            </div>
+
+                            <!-- DICOM影像上传 -->
+                            <div class="form-group">
+                                <label class="form-label"><i data-lucide="scan" style="color: #3498db;"></i>上传医学影像（可选）</label>
+
+                                <!-- 上传新影像区域 -->
+                                <div class="upload-area dicom-upload-area" id="msg-dicom-upload-area">
+                                    <i data-lucide="folder-open" style="font-size: 2rem; color: #3498db;"></i>
+                                    <div class="upload-text">点击或拖拽DICOM文件/ZIP</div>
+                                    <div class="upload-hint">支持 DICOM(.dcm)、CT/MR/X光、ZIP压缩包</div>
+                                    <div class="upload-buttons">
+                                        <button type="button" class="upload-btn-select" onclick="document.getElementById('msg-dicom-file-input').click()">
+                                            <i data-lucide="file"></i> 选择DICOM文件
+                                        </button>
+                                        <button type="button" class="upload-btn-select" onclick="document.getElementById('msg-dicom-zip-input').click()" style="border-color:#e67e22;color:#e67e22;">
+                                            <i data-lucide="file-archive"></i> 选择ZIP
+                                        </button>
+                                    </div>
+                                </div>
+                                <input type="file" id="msg-dicom-file-input" multiple accept=".dcm,.dicom,.dic,image/*" style="display: none;">
+                                <input type="file" id="msg-dicom-zip-input" accept=".zip" style="display: none;">
+                                
+                                <!-- 已选择的DICOM文件列表 -->
+                                <div id="msg-dicom-file-list-container" style="display: none; margin-top: 10px;">
+                                    <div class="dicom-file-summary">
+                                        <span id="msg-dicom-file-count">0</span> 个影像文件，共 <span id="msg-dicom-file-size">0 KB</span>
+                                        <button type="button" class="clear-files-btn" onclick="clearMsgDicomFiles()" style="margin-left: 10px; padding: 4px 10px; font-size: 0.75rem;">
+                                            <i data-lucide="x"></i> 清空
+                                        </button>
+                                    </div>
+                                    <div class="dicom-file-list" id="msg-dicom-file-list" style="max-height: 150px;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="btn-container">
+                            <button type="submit" class="submit-btn">
+                                <i data-lucide="send"></i> 提交留言
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+
+            </div>
+
+            <!-- 我的留言列表面板（初始隐藏） -->
+            <div id="panel-my-messages" class="panel-content" style="display:none;">
+                <!-- 筛选栏 -->
+                <div style="padding:12px 16px 0;display:flex;gap:8px;">
+                    <button class="msg-filter-btn active" data-filter="all" onclick="filterMyMessages(this,'all')" style="padding:6px 16px;border:1.5px solid rgba(201,100,66,.12);border-radius:20px;background:#ad5034;color:#fff;font-size:0.78rem;font-weight:600;cursor:pointer;">全部</button>
+                    <button class="msg-filter-btn" data-filter="pending" onclick="filterMyMessages(this,'pending')" style="padding:6px 16px;border:1.5px solid rgba(0,0,0,.06);border-radius:20px;background:#fff;color:#8888a0;font-size:0.78rem;font-weight:600;cursor:pointer;">待回复</button>
+                    <button class="msg-filter-btn" data-filter="replied" onclick="filterMyMessages(this,'replied')" style="padding:6px 16px;border:1.5px solid rgba(0,0,0,.06);border-radius:20px;background:#fff;color:#8888a0;font-size:0.78rem;font-weight:600;cursor:pointer;">已回复</button>
+                </div>
+
+                <!-- 留言列表容器 -->
+                <div id="messages-list-container" style="padding:12px 16px 16px;">
+                    <div style="text-align:center;padding:40px 20px;color:#9b9590;font-size:0.85rem;"><i data-lucide="loader-2" class="spin" style="font-size:28px;color:#ad5034;margin-bottom:10px;display:block;"></i>加载中...</div>
+                </div>
+            </div>
+        </main>
+
+    <!-- 底部导航栏 -->
+    <nav class="module-nav">
+        <div class="module-scroll">
+            <button class="nav-item" onclick="goToModule(this,'ai')"><i data-lucide="bot"></i><span>AI</span></button>
+            <button class="nav-item active" onclick="goToModule(this,'message')"><i data-lucide="stethoscope"></i><span>留言</span></button>
+            <button class="nav-item" onclick="goToModule(this,'injection')"><i data-lucide="syringe"></i><span>注射</span></button>
+            <button class="nav-item" onclick="goToModule(this,'mymessage')"><i data-lucide="message-square"></i><span>消息</span></button>
+            <button class="nav-item" onclick="goToModule(this,'surgery')"><i data-lucide="hospital"></i><span>手术</span></button>
+            <button class="nav-item" onclick="goToModule(this,'joint')"><i data-lucide="bone"></i><span>关节</span></button>
+            <button class="nav-item" onclick="goToModule(this,'profile')"><i data-lucide="user-circle"></i><span>我的</span></button>
+        </div>
+    </nav>
+
+    <!-- Toast 提示 -->
+    <div id="toast" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.82);color:#fff;padding:12px 24px;border-radius:12px;font-size:14px;z-index:9999;display:none;pointer-events:none;text-align:center;max-width:80vw;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);">
+        <i data-lucide="alert-circle" style="margin-right:6px;"></i><span id="toast-message"></span>
+    </div>
+
+    <script>
+        // ========== 嵌入模式检测 ==========
+        var isEmbed = window.location.search.indexOf('embed=1') > -1;
+        if (isEmbed) {
+            var _navEl = document.querySelector('.module-nav');
+            if (_navEl) _navEl.style.display = 'none';
+
+            // 嵌入模式：html/body 锁定 iframe 尺寸，mobile-container 负责滚动
+            var _mc = document.querySelector('.mobile-container');
+            if (_mc) {
+                _mc.style.minHeight = '100%';
+                _mc.style.height = '100%';
+                _mc.style.paddingBottom = '0';
+                _mc.style.overflowY = 'auto';
+                _mc.style.webkitOverflowScrolling = 'touch';
+            }
+            var _fixStyle = document.createElement('style');
+            _fixStyle.textContent = 'html,body{height:100%!important;overflow:hidden!important;}';
+            document.head.appendChild(_fixStyle);
+
+            // 监听父页面切换 tab 时的刷新通知
+            window.addEventListener('message', function(e) {
+                if (e.data && e.data.type === 'refreshData') {
+                    // 重置表单状态（如果刚从AI提交过留言）
+                }
+            });
+        }
+
+        const API_BASE_URL = (() => {
+            const currentPath = window.location.pathname;
+            if (currentPath.includes('/patient-messages/')) {
+                return '../api';
+            }
+            return '/api';
+        })();
+
+        let patientInfo = null;
+        try {
+            patientInfo = JSON.parse(localStorage.getItem('currentUser'));
+        } catch (e) {
+            patientInfo = null;
+        }
+
+        if (!patientInfo || !(window.PatientAuth && window.PatientAuth.hasUsableSession())) {
+            if (window.PatientAuth) window.PatientAuth.clearSession();
+            alert('请先登录！');
+            if (isEmbed) { parent.postMessage({ type: 'logout' }, '*'); } else {
+            window.location.href = 'patient_login.html?redirect=' + encodeURIComponent(window.location.href);
+            }
+        } else {
+            // 自动填充隐藏字段（年龄、电话、地区，后端自动获取）
+            var locEl = document.getElementById('location_display');
+            if (locEl && (patientInfo.province || patientInfo.city)) {
+                locEl.value = (patientInfo.province || '') + ' ' + (patientInfo.city || '');
+            }
+        }
+
+        let currentPage = 'new-message';
+        let uploadedImages = []; // 存储 { src: '服务器URL', file: null }
+
+        // AI 预填：从 localStorage 读取 AI 助手传过来的科室和内容
+        (function applyAiPrefill() {
+            try {
+                var raw = localStorage.getItem('ai_prefill');
+                if (!raw) return;
+                var prefill = JSON.parse(raw);
+                localStorage.removeItem('ai_prefill');
+                if (!prefill || prefill.tool !== 'send_message_to_doctor') return;
+
+                var deptSelect = document.getElementById('department');
+                var contentArea = document.getElementById('content');
+                if (deptSelect && prefill.department) {
+                    deptSelect.value = prefill.department;
+                }
+                if (contentArea && prefill.content) {
+                    contentArea.value = prefill.content;
+                    // 触发 auto-grow
+                    contentArea.dispatchEvent(new Event('input'));
+                }
+            } catch(e) {
+                localStorage.removeItem('ai_prefill');
+            }
+        })();
+
+        function switchPage(page) {
+            currentPage = page;
+            // 留言列表已拆分为独立页面
+            if (page === 'my-messages' || page === 'list') {
+                window.location.href = 'my_messages.html';
+            }
+        }
+
+        // 页面切换Tab已移除
+
+        const uploadArea = document.getElementById('upload-area');
+        const imageInput = document.getElementById('image-input');
+        const imagePreview = document.getElementById('image-preview');
+
+        uploadArea.addEventListener('click', () => imageInput.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#30302e';
+            uploadArea.style.background = '#f8f9ff';
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = '#ddd';
+            uploadArea.style.background = 'transparent';
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#ddd';
+            uploadArea.style.background = 'transparent';
+            handleFiles(e.dataTransfer.files);
+        });
+
+        imageInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        function handleFiles(files) {
+            Array.from(files).forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    // 立即上传到服务器
+                    uploadImageFile(file);
+                }
+            });
+        }
+
+        async function uploadImageFile(file) {
+            // 先添加占位项（显示本地预览）
+            const localUrl = URL.createObjectURL(file);
+            const placeholder = { src: localUrl, uploading: true, url: null };
+            uploadedImages.push(placeholder);
+            updateImagePreview();
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('./api/upload_message_image.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+
+                if (result.success && result.data && result.data.url) {
+                    // 上传成功，替换为服务器 URL
+                    placeholder.url = result.data.url;
+                    placeholder.src = result.data.url;
+                    placeholder.uploading = false;
+                } else {
+                    showToast('图片上传失败: ' + (result.message || '未知错误'));
+                    // 移除失败的项
+                    const idx = uploadedImages.indexOf(placeholder);
+                    if (idx !== -1) uploadedImages.splice(idx, 1);
+                }
+            } catch (error) {
+                console.error('图片上传错误:', error);
+                showToast('图片上传失败，请重试');
+                const idx = uploadedImages.indexOf(placeholder);
+                if (idx !== -1) uploadedImages.splice(idx, 1);
+            }
+
+            URL.revokeObjectURL(localUrl);
+            updateImagePreview();
+        }
+
+        function updateImagePreview() {
+            imagePreview.innerHTML = '';
+            uploadedImages.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'preview-item';
+                div.innerHTML = `
+                    <img src="${item.src}">
+                    ${item.uploading ? '<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#30302e;"><i data-lucide="loader-2" style="font-size:1.5rem;"></i></div>' : ''}
+                    <button type="button" class="preview-remove" onclick="removeImage(${index})">
+                        <i data-lucide="x"></i>
+                    </button>
+                `;
+                imagePreview.appendChild(div);
+            });
+            lucide.createIcons({ elements: [imagePreview] });
+        }
+
+        function removeImage(index) {
+            uploadedImages.splice(index, 1);
+            updateImagePreview();
+        }
+
+        // ==================== 留言表单中的DICOM上传 ====================
+        let msgDicomFiles = [];
+        const msgDicomUploadArea = document.getElementById('msg-dicom-upload-area');
+        const msgDicomFileInput = document.getElementById('msg-dicom-file-input');
+
+        // 拖拽上传
+        msgDicomUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            msgDicomUploadArea.style.borderColor = '#3498db';
+            msgDicomUploadArea.style.background = '#f0f8ff';
+        });
+
+        msgDicomUploadArea.addEventListener('dragleave', () => {
+            msgDicomUploadArea.style.borderColor = '#ddd';
+            msgDicomUploadArea.style.background = 'transparent';
+        });
+
+        msgDicomUploadArea.addEventListener('drop', async (e) => {
+            e.preventDefault();
+            msgDicomUploadArea.style.borderColor = '#ddd';
+            msgDicomUploadArea.style.background = 'transparent';
+            
+            const items = e.dataTransfer.items;
+            if (items) {
+                for (const item of items) {
+                    if (item.kind === 'file') {
+                        const entry = item.webkitGetAsEntry();
+                        if (entry) {
+                            await processMsgEntry(entry, '');
+                        }
+                    }
+                }
+            }
+            updateMsgDicomFileList();
+        });
+
+        async function processMsgEntry(entry, path) {
+            if (entry.isFile) {
+                return new Promise((resolve) => {
+                    entry.file((file) => {
+                        file.relativePath = path + file.name;
+                        msgDicomFiles.push(file);
+                        resolve();
+                    });
+                });
+            } else if (entry.isDirectory) {
+                const reader = entry.createReader();
+                return new Promise((resolve) => {
+                    reader.readEntries(async (entries) => {
+                        for (const subEntry of entries) {
+                            await processMsgEntry(subEntry, path + entry.name + '/');
+                        }
+                        resolve();
+                    });
+                });
+            }
+        }
+
+        msgDicomFileInput.addEventListener('change', (e) => {
+            Array.from(e.target.files).forEach(file => {
+                file.relativePath = file.name;
+                msgDicomFiles.push(file);
+            });
+            updateMsgDicomFileList();
+        });
+
+        // 留言中ZIP选择
+        const msgDicomZipInput = document.getElementById('msg-dicom-zip-input');
+        msgDicomZipInput.addEventListener('change', (e) => {
+            Array.from(e.target.files).forEach(file => {
+                file.relativePath = file.name;
+                msgDicomFiles.push(file);
+            });
+            updateMsgDicomFileList();
+            msgDicomZipInput.value = '';
+        });
+
+        function updateMsgDicomFileList() {
+            const container = document.getElementById('msg-dicom-file-list-container');
+            const fileList = document.getElementById('msg-dicom-file-list');
+            
+            if (msgDicomFiles.length === 0) {
+                if (container) container.style.display = 'none';
+                return;
+            }
+
+            if (container) {
+                container.style.display = 'block';
+            }
+            
+            const totalSize = msgDicomFiles.reduce((sum, f) => sum + f.size, 0);
+            document.getElementById('msg-dicom-file-count').textContent = msgDicomFiles.length;
+            document.getElementById('msg-dicom-file-size').textContent = formatFileSize(totalSize);
+
+            const displayFiles = msgDicomFiles.slice(0, 10);
+            if (fileList) {
+                fileList.innerHTML = displayFiles.map((file, index) => `
+                    <div class="dicom-file-item">
+                        <i data-lucide="${getMsgFileIcon(file.name)}"></i>
+                        <span class="file-name" title="${file.relativePath}">${file.relativePath}</span>
+                        <span class="file-size">${formatFileSize(file.size)}</span>
+                    </div>
+                `).join('');
+
+                if (msgDicomFiles.length > 10) {
+                    fileList.innerHTML += `<div class="dicom-file-more">...还有 ${msgDicomFiles.length - 10} 个文件</div>`;
+                }
+                lucide.createIcons({ elements: [fileList] });
+            }
+        }
+
+        function getMsgFileIcon(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            if (['dcm', 'dicom', 'dic'].includes(ext)) return 'scan';
+            if (['jpg', 'jpeg', 'png', 'bmp', 'tiff'].includes(ext)) return 'image';
+            if (ext === 'zip') return 'file-archive';
+            return 'file';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes >= 1073741824) return (bytes / 1073741824).toFixed(2) + ' GB';
+            if (bytes >= 1048576) return (bytes / 1048576).toFixed(2) + ' MB';
+            if (bytes >= 1024) return (bytes / 1024).toFixed(2) + ' KB';
+            return bytes + ' B';
+        }
+
+        function clearMsgDicomFiles() {
+            msgDicomFiles = [];
+            msgDicomFileInput.value = '';
+            msgDicomZipInput.value = '';
+            updateMsgDicomFileList();
+        }
+
+        // ====== 分片上传常量 ======
+        var CHUNK_SIZE = 2 * 1024 * 1024; // 2MB每片
+        var UPLOAD_CONCURRENCY = 3; // 并发上传数
+        var COMPRESS_THRESHOLD = 1 * 1024 * 1024; // 超过1MB的文件上传前gzip压缩
+
+        // 浏览器内 gzip 压缩（利用 CompressionStream API）
+        async function compressFile(file) {
+            if (typeof CompressionStream === 'undefined') return file;
+            try {
+                var inputStream = file.stream();
+                var compressedStream = inputStream.pipeThrough(new CompressionStream('gzip'));
+                var reader = compressedStream.getReader();
+                var chunks = [];
+                while (true) {
+                    var r = await reader.read();
+                    if (r.done) break;
+                    chunks.push(r.value);
+                }
+                return new Blob(chunks, { type: file.type });
+            } catch (e) {
+                console.warn('压缩失败，使用原始文件:', e);
+                return file;
+            }
+        }
+
+        // 分片上传单个大文件
+        async function uploadFileChunked(file, patientId, batchId, notes, relativePath, compressed) {
+            var totalChunks = Math.ceil(file.size / CHUNK_SIZE);
+            var uploadId = batchId + '_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+            compressed = compressed || 0;
+
+            showToast(`分片上传 ${file.name} (${totalChunks}片)`, false, 3000);
+
+            for (var ci = 0; ci < totalChunks; ci++) {
+                var start = ci * CHUNK_SIZE;
+                var end = Math.min(start + CHUNK_SIZE, file.size);
+                var chunk = file.slice(start, end);
+                var formData = new FormData();
+                formData.append('action', 'chunk');
+                formData.append('upload_id', uploadId);
+                formData.append('chunk_index', ci);
+                formData.append('total_chunks', totalChunks);
+                formData.append('patient_id', patientId);
+                formData.append('batch_id', batchId);
+                formData.append('file_name', file.name);
+                formData.append('notes', notes || '留言附带影像');
+                formData.append('relative_path', relativePath || '');
+                formData.append('compression', compressed ? 'gzip' : '');
+                formData.append('file_data', chunk, file.name + '.part');
+
+                if (relativePath && relativePath.includes('/')) {
+                    formData.append('folder_name', relativePath.split('/')[0]);
+                }
+
+                var retries = 3;
+                var success = false;
+                while (retries > 0 && !success) {
+                    try {
+                        var resp = await fetch('./api/upload_dicom_chunked.php', { method: 'POST', body: formData });
+                        var result = await resp.json();
+                        if (result.success) {
+                            success = true;
+                        } else {
+                            throw new Error(result.message);
+                        }
+                    } catch (e) {
+                        retries--;
+                        if (retries === 0) throw e;
+                        await new Promise(function(r) { setTimeout(r, 1000); });
+                    }
+                }
+            }
+
+            // 通知服务端合并
+            var completeForm = new FormData();
+            completeForm.append('action', 'complete');
+            completeForm.append('upload_id', uploadId);
+            completeForm.append('chunk_index', totalChunks - 1);
+            completeForm.append('total_chunks', totalChunks);
+            completeForm.append('patient_id', patientId);
+            completeForm.append('batch_id', batchId);
+            completeForm.append('file_name', file.name);
+            completeForm.append('notes', notes || '留言附带影像');
+            completeForm.append('relative_path', relativePath || '');
+            completeForm.append('compression', compressed ? 'gzip' : '');
+
+            var compResp = await fetch('./api/upload_dicom_chunked.php', { method: 'POST', body: completeForm });
+            var compResult = await compResp.json();
+            if (!compResult.success) throw new Error(compResult.message);
+            return compResult;
+        }
+
+        // 上传DICOM文件的函数 - 并发上传，大文件自动分片
+        async function uploadMsgDicomFiles() {
+            if (msgDicomFiles.length === 0) return null;
+
+            var now = new Date();
+            var batchId = String(now.getFullYear()).slice(-2) +
+                String(now.getMonth() + 1).padStart(2, '0') +
+                String(now.getDate()).padStart(2, '0') + '_' +
+                String(now.getHours()).padStart(2, '0') +
+                String(now.getMinutes()).padStart(2, '0') +
+                String(now.getSeconds()).padStart(2, '0') + '_' +
+                Math.random().toString(36).substr(2, 8);
+
+            var uploadedCount = 0;
+            var failedCount = 0;
+            var totalFiles = msgDicomFiles.length;
+            var CHUNK_THRESHOLD = 10 * 1024 * 1024; // 超过10MB走分片
+
+            // 并发上传
+            async function uploadOne(file, idx) {
+                var relativePath = file.relativePath || file.name;
+                var notes = '留言附带影像';
+
+                showToast(`正在上传 (${idx + 1}/${totalFiles}): ${file.name}`, false, 2000);
+
+                try {
+                    // 大文件先 gzip 压缩（跳过 ZIP 格式）
+                    var uploadFile = file;
+                    var compressed = 0;
+                    var isZip = file.name.toLowerCase().endsWith('.zip');
+                    if (!isZip && file.size > COMPRESS_THRESHOLD) {
+                        showToast(`压缩中 (${idx + 1}/${totalFiles}): ${file.name}`, false, 2000);
+                        uploadFile = await compressFile(file);
+                        compressed = uploadFile !== file ? 1 : 0;
+                        if (compressed) {
+                            var ratio = ((1 - uploadFile.size / file.size) * 100).toFixed(0);
+                            showToast(`${file.name} 压缩后 ${(uploadFile.size / 1024).toFixed(0)}KB (节省${ratio}%)`, true, 2000);
+                        }
+                    }
+
+                    var result;
+                    if (uploadFile.size > CHUNK_THRESHOLD || file.size > 50 * 1024 * 1024) {
+                        result = await uploadFileChunked(uploadFile, patientInfo.id, batchId, notes, relativePath, compressed);
+                    } else {
+                        var formData = new FormData();
+                        formData.append('patient_id', patientInfo.id);
+                        formData.append('batch_id', batchId);
+                        formData.append('notes', notes);
+                        formData.append('files[]', uploadFile);
+                        formData.append('relative_paths[]', relativePath);
+                        formData.append('compression', compressed ? 'gzip' : '');
+                        if (file.relativePath && file.relativePath.includes('/')) {
+                            formData.append('folder_name', file.relativePath.split('/')[0]);
+                        }
+                        var resp = await fetch('./api/upload_dicom.php', { method: 'POST', body: formData });
+                        if (!resp.ok) {
+                            if (resp.status === 413) {
+                                showToast(`${file.name} 太大，切换分片上传...`, false, 2000);
+                                result = await uploadFileChunked(uploadFile, patientInfo.id, batchId, notes, relativePath, compressed);
+                            } else {
+                                throw new Error('HTTP ' + resp.status);
+                            }
+                        } else {
+                            result = await resp.json();
+                            if (!result.success) throw new Error(result.message);
+                        }
+                    }
+
+                    uploadedCount++;
+                    showToast('✓ ' + file.name + ' 上传成功', true, 1500);
+                    return true;
+                } catch (error) {
+                    failedCount++;
+                    console.error('上传失败:', file.name, error);
+                    showToast('✗ ' + file.name + ' 上传失败: ' + error.message, true, 2000);
+                    return false;
+                }
+            }
+
+            // 并发控制
+            var active = [];
+            var idx = 0;
+            while (idx < totalFiles || active.length > 0) {
+                while (active.length < UPLOAD_CONCURRENCY && idx < totalFiles) {
+                    var p = uploadOne(msgDicomFiles[idx], idx).then(function() {
+                        active.splice(active.indexOf(p), 1);
+                    });
+                    active.push(p);
+                    idx++;
+                }
+                if (active.length > 0) {
+                    await Promise.race(active);
+                }
+            }
+
+            if (uploadedCount === 0) {
+                alert('所有文件上传失败！请检查网络连接或文件格式');
+                return { success: false, message: '上传失败' };
+            }
+
+            return { 
+                success: true, 
+                message: '上传完成！成功: ' + uploadedCount + ' 个, 失败: ' + failedCount + ' 个',
+                data: { batch_id: batchId }
+            };
+        }
+
+        // 单独上传单个文件的辅助函数（用于留言页面）
+        async function uploadSingleDicomFile(file, notes = '留言附带影像') {
+            const formData = new FormData();
+            formData.append('patient_id', patientInfo.id);
+            formData.append('notes', notes);
+            formData.append('files[]', file);
+            formData.append('relative_paths[]', file.relativePath || file.name);
+
+            if (file.relativePath && file.relativePath.includes('/')) {
+                const folderName = file.relativePath.split('/')[0];
+                formData.append('folder_name', folderName);
+            }
+
+            try {
+                const response = await fetch('./api/upload_dicom.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!response.ok) {
+                    if (response.status === 413) {
+                        return { success: false, message: '文件太大' };
+                    }
+                }
+                
+                const result = await response.json();
+                return result;
+            } catch (error) {
+                console.error('上传错误:', error);
+                return { success: false, message: error.message };
+            }
+        }
+
+        document.getElementById('message-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const submitBtn = this.querySelector('.submit-btn');
+            const originalText = submitBtn.innerHTML;
+            
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i data-lucide="loader-2"></i> 提交中...';
+            lucide.createIcons({ elements: [submitBtn] });
+
+            // 如果有DICOM文件，先上传
+            let dicomBatchId = null;
+            if (msgDicomFiles.length > 0) {
+                submitBtn.innerHTML = '<i data-lucide="loader-2"></i> 上传影像中...';
+                lucide.createIcons({ elements: [submitBtn] });
+                const dicomResult = await uploadMsgDicomFiles();
+                if (dicomResult && dicomResult.success) {
+                    dicomBatchId = dicomResult.data.batch_id;
+                }
+            }
+            
+            submitBtn.innerHTML = '<i data-lucide="loader-2"></i> 提交留言...';
+            lucide.createIcons({ elements: [submitBtn] });
+            
+            // 等待所有图片上传完成
+            const uploadingImages = uploadedImages.filter(img => img.uploading);
+            if (uploadingImages.length > 0) {
+                showToast('请等待图片上传完成...', false);
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+                return;
+            }
+
+            // 提取已上传的 URL 列表
+            const imageUrls = uploadedImages
+                .filter(img => img.url)
+                .map(img => img.url);
+            
+            const messageData = {
+                patient_id: patientInfo.id,
+                patient_name: patientInfo.name || '匿名患者',
+                department: formData.get('department'),
+                age: parseInt(patientInfo.age || 0),
+                province: patientInfo.province || '',
+                city: patientInfo.city || '',
+                phone: patientInfo.phone || '',
+                content: formData.get('content'),
+                images: imageUrls.length > 0 ? imageUrls : null,
+                dicom_batch_id: dicomBatchId
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/submit_message.php`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(messageData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast('留言提交成功！医生会尽快回复', true);
+                    this.reset();
+                    uploadedImages = [];
+                    updateImagePreview();
+                    clearMsgDicomFiles();
+
+                } else {
+                    showToast(result.message || '提交失败，请稍后重试');
+                }
+            } catch (error) {
+                console.error('提交留言错误:', error);
+                showToast('网络错误，请稍后重试');
+            }
+            
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        });
+
+        async function loadMyMessages() {
+            const messagesList = document.getElementById('messages-list-container');
+            const filterEl = document.querySelector('.filter-btn.active');
+            const filter = filterEl ? filterEl.dataset.filter : 'all';
+
+            if (!messagesList || !patientInfo || !patientInfo.id) {
+                if (messagesList) {
+                    messagesList.innerHTML = `
+                        <div class="empty-state">
+                            <i data-lucide="alert-circle"></i>
+                            <p>请先登录</p>
+                        </div>
+                    `;
+                }
+                return;
+            }
+
+            try {
+                messagesList.innerHTML = `
+                    <div class="loading">
+                        <i data-lucide="loader-2"></i> 加载中...
+                    </div>
+                `;
+                
+                const response = await fetch(`${API_BASE_URL}/get_patient_messages.php?patient_id=${encodeURIComponent(patientInfo.id)}`);
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const result = await response.json();
+                
+                if (!result.success) {
+                    messagesList.innerHTML = `
+                        <div class="empty-state">
+                            <i data-lucide="alert-circle"></i>
+                            <p>加载失败：${escapeHtml(result.message || '未知错误')}</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                let messages = result.data || [];
+                
+                if (filter !== 'all') {
+                    messages = messages.filter(m => m.status === filter);
+                }
+                
+                if (messages.length === 0) {
+                    messagesList.innerHTML = `
+                        <div class="empty-state">
+                            <i data-lucide="inbox"></i>
+                            <p>暂无留言</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                messagesList.innerHTML = messages.map(message => `
+                    <div class="message-item">
+                        <div class="message-header">
+                            <div class="message-tags">
+                                <span class="tag tag-department">${message.department}</span>
+                                ${message.dicom_batch_id ? '<span class="tag tag-dicom"><i data-lucide="scan"></i> 有影像</span>' : ''}
+                            </div>
+                            <div style="text-align: right;">
+                                <span class="tag ${message.status === 'pending' ? 'tag-pending' : 'tag-replied'}">${message.status === 'pending' ? '待回复' : '已回复'}</span>
+                                <div class="message-time">${message.created_at}</div>
+                                ${message.status === 'pending' ? `<button class="action-btn retract-btn" data-id="${message.id}" data-preview="${escapeHtml(message.content.substring(0, 30))}" title="撤回留言"><i data-lucide="x"></i></button>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="message-content">${message.content}</div>
+
+                        ${message.images && message.images.length > 0 ? `
+                            <div class="message-images">
+                                ${message.images.map(img => `<img src="${escapeHtml(protectedMessageImageUrl(img))}" onclick="openMessageImage('${escapeJsSingle(img)}')">`).join('')}
+                            </div>
+                        ` : ''}
+
+                        ${message.dicom_batch_id ? `
+                            <div class="message-dicom-info">
+                                <i data-lucide="scan"></i> 已上传医学影像
+                                <button onclick="openDicomViewer(${message.patient_id}, '${message.dicom_batch_id}')"
+                                    class="dicom-view-btn">
+                                    <i data-lucide="eye"></i> 查看影像
+                                </button>
+                            </div>
+                        ` : ''}
+
+                        ${message.reply ? `
+                            <div class="message-reply">
+                                <div class="reply-header">
+                                    <i data-lucide="stethoscope"></i>
+                                    <span>医生回复</span>
+                                    <span class="reply-time">${message.reply.created_at}</span>
+                                </div>
+                                <div class="reply-content">${message.reply.content}</div>
+                                <div class="reply-doctor">${message.reply.doctor_name}</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('');
+
+                const unreadCount = messages.filter(m => m.status === 'pending').length;
+                updateUnreadBadge(unreadCount);
+                lucide.createIcons({ elements: [messagesList] });
+                
+            } catch (error) {
+                console.error('加载留言错误:', error);
+                messagesList.innerHTML = `
+                    <div class="empty-state">
+                        <i data-lucide="alert-circle"></i>
+                        <p>加载失败，请稍后重试</p>
+                    </div>
+                `;
+            }
+        }
+
+        // 撤回留言
+        async function retractMessage(messageId, messageContent) {
+            if (!confirm(`确定要撤回以下留言吗？\n\n"${messageContent}"\n\n撤回后将无法再被医生看到。`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch('./api/retract_message.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message_id: messageId,
+                        patient_id: patientInfo.id
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast('撤回成功', true);
+                    loadMyMessages();
+                } else {
+                    showToast(result.message || '撤回失败');
+                }
+            } catch (error) {
+                console.error('撤回留言错误:', error);
+                showToast('撤回失败，请稍后重试');
+            }
+        }
+
+        // 事件委托：处理撤回按钮点击
+        document.getElementById('messages-list-container').addEventListener('click', function(e) {
+            const btn = e.target.closest('.retract-btn');
+            if (btn) {
+                const messageId = parseInt(btn.dataset.id, 10);
+                const preview = btn.dataset.preview || '';
+                retractMessage(messageId, preview + (preview.length < 30 ? '' : '...'));
+            }
+        });
+
+        function updateUnreadBadge(count) {
+            const badges = [document.getElementById('unread-count'), document.getElementById('sidebar-unread-count')];
+            badges.forEach(badge => {
+                if (count > 0) {
+                    badge.textContent = count;
+                    badge.style.display = 'inline-block';
+                } else {
+                    badge.style.display = 'none';
+                }
+            });
+        }
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                loadMyMessages();
+            });
+        });
+
+        function loadProfile() {
+            const profileInfo = document.getElementById('profile-info');
+            
+            profileInfo.innerHTML = `
+                <div class="profile-section">
+                    <div class="profile-item">
+                        <div class="profile-label"><i data-lucide="user"></i> 姓名</div>
+                        <div class="profile-value">${patientInfo.name || '-'}</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="profile-label"><i data-lucide="phone"></i> 手机号</div>
+                        <div class="profile-value">${patientInfo.phone || '-'}</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="profile-label"><i data-lucide="cake"></i> 年龄</div>
+                        <div class="profile-value">${patientInfo.age ? patientInfo.age + '岁' : '-'}</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="profile-label"><i data-lucide="map-pin"></i> 地区</div>
+                        <div class="profile-value">${patientInfo.province && patientInfo.city ? patientInfo.province + ' ' + patientInfo.city : '-'}</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="profile-label"><i data-lucide="droplet"></i> 血友病类型</div>
+                        <div class="profile-value">${patientInfo.hemophilia_type ? '血友病' + patientInfo.hemophilia_type : '-'}</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="profile-label"><i data-lucide="weight"></i> 体重</div>
+                        <div class="profile-value">${patientInfo.weight ? patientInfo.weight + 'kg' : '-'}</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="profile-label"><i data-lucide="heart-pulse"></i> 基础活性</div>
+                        <div class="profile-value">${patientInfo.baseline_activity ? patientInfo.baseline_activity + '%' : '-'}</div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons({ elements: [profileInfo] });
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = String(str);
+            return div.innerHTML;
+        }
+
+        function escapeJsSingle(str) {
+            return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' ');
+        }
+
+        function protectedMessageImageUrl(url) {
+            const raw = String(url || '');
+            if (!raw.startsWith('/uploads/messages/') && !raw.startsWith('uploads/messages/') && !raw.startsWith('/api/message_image.php')) {
+                return raw;
+            }
+            const token = localStorage.getItem('authToken') || '';
+            if (raw.startsWith('/api/message_image.php')) {
+                return raw + (token && raw.indexOf('token=') === -1 ? (raw.indexOf('?') === -1 ? '?' : '&') + 'token=' + encodeURIComponent(token) : '');
+            }
+            return '/api/message_image.php?path=' + encodeURIComponent(raw) + (token ? '&token=' + encodeURIComponent(token) : '');
+        }
+
+        function openMessageImage(url) {
+            window.open(protectedMessageImageUrl(url), '_blank');
+        }
+
+        function showToast(message, isSuccess = false) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            toastMessage.textContent = message;
+
+            const iconEl = toast.querySelector('[data-lucide]');
+            if (isSuccess) {
+                toast.classList.add('success');
+                if (iconEl) iconEl.setAttribute('data-lucide', 'check-circle');
+            } else {
+                toast.classList.remove('success');
+                if (iconEl) iconEl.setAttribute('data-lucide', 'alert-circle');
+            }
+
+            toast.classList.add('show');
+            if (iconEl) lucide.createIcons({ elements: [iconEl] });
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                if (window.PatientAuth) {
+                    window.PatientAuth.clearSession();
+                } else {
+                    ['currentUser', 'loginType', 'loginTime', 'sessionExpire', 'authToken'].forEach(key => localStorage.removeItem(key));
+                }
+                if (isEmbed) {
+                    parent.postMessage({ type: 'logout' }, '*');
+                } else {
+                    window.location.href = 'patient_login.html?redirect=' + encodeURIComponent(window.location.href);
+                }
+            }
+        }
+
+        function goToHome() {
+            window.location.href = '../index.html';
+        }
+
+        // 模块导航跳转（与AI助手统一）
+        function goToModule(el, module) {
+            document.querySelectorAll('.nav-item').forEach(function(item) { item.classList.remove('active'); });
+            if (el) el.classList.add('active');
+
+            // 嵌入模式下通过 postMessage 通知父页面切换
+            if (isEmbed && module !== 'message') {
+                parent.postMessage({ type: 'switchTab', tab: module }, '*');
+                return;
+            }
+
+            switch(module) {
+                case 'ai': window.location.href = '../hemophilia-ai/index.html'; break;
+                case 'message': break; /* 当前页 */
+                case 'injection': window.location.href = '../injection-activity/activity_mobile.html'; break;
+                case 'mymessage': window.location.href = 'my_messages.html'; break;
+                case 'surgery': window.location.href = '../injection-activity/surgery_monitor_v2.html?v=20260406_9'; break;
+                case 'joint': window.location.href = '../injection-activity/target_joint_management.html'; break;
+                case 'profile': window.location.href = '../patient-profile/profile_mobile.html'; break;
+            }
+        }
+
+        if (patientInfo) {
+            // 自动填充已在上方的 patientInfo 初始化块中完成
+        }
+
+        // ==================== Dashboard Tab 切换 ====================
+        let currentDashboardTab = 'new';
+        let allMyMessages = [];
+
+        function switchDashboardTab(tab) {
+            currentDashboardTab = tab;
+            // "我的留言"模块已拆分，直接跳转独立页面
+            if (tab === 'list') {
+                if (isEmbed) {
+                    parent.postMessage({ type: 'switchTab', tab: 'mymessage' }, '*');
+                } else {
+                    window.location.href = 'my_messages.html';
+                }
+                return;
+            }
+
+            const tabNew = document.getElementById('tabNewMsg');
+            const panelNew = document.getElementById('panel-new-message');
+            const panelList = document.getElementById('panel-my-messages');
+
+            if (tabNew) {
+                tabNew.classList.add('active'); tabNew.style.color = 'var(--primary, #c96442)'; tabNew.style.borderBottomColor = 'var(--primary, #c96442)'; tabNew.style.background = '';
+                tabNew.style.fontWeight = '600';
+            }
+            if (panelNew) {
+                panelNew.style.display = '';
+            }
+            if (panelList) {
+                panelList.style.display = 'none';
+            }
+        }
+
+        async function loadMyMessagesForDashboard() {
+            const container = document.getElementById('messages-list-container');
+            if (!container) return;
+            if (!patientInfo || !patientInfo.id) {
+                container.innerHTML = '<div style="text-align:center;padding:40px 20px;color:#9b9590;"><i data-lucide="alert-circle" style="font-size:36px;margin-bottom:10px;display:block;opacity:0.3;"></i><p>请先登录</p></div>';
+                lucide.createIcons({ elements: [container] });
+                return;
+            }
+
+            try {
+                container.innerHTML = '<div style="text-align:center;padding:40px 20px;color:#9b9590;font-size:0.85rem;"><i data-lucide="loader-2" style="font-size:28px;color:#ad5034;margin-bottom:10px;display:block;"></i>加载中...</div>';
+                lucide.createIcons({ elements: [container] });
+                const response = await fetch(`${API_BASE_URL}/get_patient_messages.php?patient_id=${encodeURIComponent(patientInfo.id)}`);
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const result = await response.json();
+
+                if (!result.success) throw new Error(result.message || '未知错误');
+
+                allMyMessages = result.data || [];
+                renderMyMessagesList('all');
+            } catch(e) {
+                console.error('[dashboard] 加载留言失败:', e);
+                container.innerHTML = '<div style="text-align:center;padding:40px 20px;color:#b54a40;"><i data-lucide="alert-triangle" style="font-size:36px;margin-bottom:10px;display:block;opacity:0.6;"></i><p>加载失败，请重试</p></div>';
+                lucide.createIcons({ elements: [container] });
+            }
+        }
+
+        function filterMyMessages(btn, filter) {
+            document.querySelectorAll('.msg-filter-btn').forEach(function(b) {
+                b.classList.remove('active');
+                b.style.background = '#fff';
+                b.style.color = '#8888a0';
+                b.style.borderColor = 'rgba(0,0,0,.06)';
+            });
+            btn.classList.add('active');
+            btn.style.background = 'var(--charcoal, #30302e)';
+            btn.style.color = '#fff';
+            btn.style.borderColor = 'var(--charcoal, #30302e)';
+            renderMyMessagesList(filter);
+        }
+
+        function renderMyMessagesList(filter) {
+            const container = document.getElementById('messages-list-container');
+            if (!container) return;
+
+            let msgs = allMyMessages.slice().reverse();
+            if (filter !== 'all') msgs = msgs.filter(m => m.status === filter);
+
+            if (msgs.length === 0) {
+                container.innerHTML = '<div style="text-align:center;padding:40px 20px;color:#9b9590;"><i data-lucide="inbox" style="font-size:36px;margin-bottom:10px;display:block;opacity:0.3;"></i><p>' + (filter === 'all' ? '暂无留言记录' : filter === 'pending' ? '暂无待回复的留言' : '暂无已回复的留言') + '</p></div>';
+                return;
+            }
+
+            let html = '';
+            for (let i = 0; i < msgs.length; i++) {
+                const m = msgs[i];
+                html += '<div style="padding:14px 16px;margin-bottom:12px;background:#f5f0eb;border-radius:10px;border:1px solid rgba(0,0,0,.06);">';
+                html += '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">';
+                html += '<div style="display:flex;flex-wrap:wrap;gap:4px;flex:1;">';
+                html += '<span style="display:inline-block;padding:2px 9px;border-radius:10px;font-size:0.7rem;font-weight:600;background:rgba(201,100,66,.12);color:#ad5034;">' + escHtml(m.department) + '</span>';
+                if (m.dicom_batch_id) html += '<span style="display:inline-block;padding:2px 9px;border-radius:10px;font-size:0.7rem;font-weight:600;background:rgba(201,100,66,.1);color:#ad5034;"><i data-lucide="scan"></i> 有影像</span>';
+                html += '</div>';
+                html += '<div style="text-align:right;flex-shrink:0;margin-left:8px;">';
+                html += '<span style="display:inline-block;padding:2px 9px;border-radius:10px;font-size:0.7rem;font-weight:600;background:' + (m.status === 'pending' ? 'rgba(245,158,11,.12);color:#a56524' : 'rgba(61,116,91,.1);color:#3d745b') + ';">' + (m.status === 'pending' ? '待回复' : '已回复') + '</span>';
+                html += '<div style="font-size:0.72rem;color:#9b9590;margin-top:3px;">' + escHtml(m.created_at) + '</div>';
+                html += '</div></div>';
+                html += '<div style="font-size:0.84rem;line-height:1.65;color:#5a5550;word-break:break-word;">' + escHtml(m.content) + '</div>';
+
+                if (m.reply) {
+                    html += '<div style="margin-top:10px;padding:10px 12px;background:rgba(201,100,66,.06);border-left:3px solid #ad5034;border-radius:0 8px 8px 0;">';
+                    html += '<div style="display:flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:700;color:var(--primary-hover, #ad5034);margin-bottom:6px;"><i data-lucide="stethoscope"></i><span>医生回复</span>';
+                    if (m.reply.created_at) '<span style="margin-left:auto;color:#9b9590;">' + escHtml(m.reply.created_at) + '</span>';
+                    html += '</div>';
+                    html += '<div style="font-size:0.82rem;line-height:1.6;color:#5a5550;">' + escHtml(m.reply.content) + '</div>';
+                    if (m.reply.doctor_name) html += '<div style="font-size:0.74rem;color:#9b9590;margin-top:5px;text-align:right;">—— ' + escHtml(m.reply.doctor_name) + '</div>';
+                    html += '</div>';
+                }
+                html += '</div>';
+            }
+            container.innerHTML = html;
+            lucide.createIcons({ elements: [container] });
+        }
+
+        // ==================== DICOM 影像查看功能 ====================
+        function openDicomViewer(patientId, batchId) {
+            const viewerUrl = `../medical-imaging/index.html?patient_id=${patientId}&batch_id=${batchId}`;
+            window.open(viewerUrl, '_blank', 'width=1200,height=800');
+        }
+
+
+
+        // 页面加载完成
+        
+    </script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

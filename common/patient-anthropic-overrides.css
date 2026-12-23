@@ -1,0 +1,2927 @@
+/*
+ * Patient Anthropic-inspired visual layer.
+ * Loaded after each page's existing styles so business markup and scripts stay intact.
+ */
+
+html[data-patient-theme="anthropic"] {
+    color-scheme: light;
+
+    --patient-bg: #f2ede4;
+    --patient-bg-soft: #f8f4ed;
+    --patient-surface: #fffdf8;
+    --patient-surface-muted: #ece5da;
+    --patient-text: #2d2a26;
+    --patient-text-2: #625c54;
+    --patient-text-3: #6f685f;
+    --patient-border: rgba(64, 55, 47, 0.14);
+    --patient-border-strong: rgba(64, 55, 47, 0.24);
+    --patient-accent: #ad5034;
+    --patient-accent-dark: #9d472f;
+    --patient-accent-soft: rgba(173, 80, 52, 0.12);
+    --patient-charcoal: #2d2a26;
+    --patient-charcoal-hover: #3b3732;
+    --patient-success: #3d745b;
+    --patient-warning: #a56524;
+    --patient-danger: #b54a40;
+    --patient-shadow-sm: 0 1px 2px rgba(65, 52, 42, 0.05), 0 8px 24px rgba(65, 52, 42, 0.05);
+    --patient-shadow-md: 0 16px 42px rgba(65, 52, 42, 0.10);
+
+    /* Existing theme aliases */
+    --bg: var(--patient-bg);
+    --bg-soft: var(--patient-bg-soft);
+    --bg-tint: var(--patient-surface-muted);
+    --card: var(--patient-surface);
+    --surface: var(--patient-bg-soft);
+    --primary: var(--patient-accent);
+    --primary-hover: var(--patient-accent-dark);
+    --primary-dark: var(--patient-accent-dark);
+    --primary-soft: rgba(196, 95, 60, 0.15);
+    --primary-light: rgba(196, 95, 60, 0.09);
+    --primary-bg: rgba(196, 95, 60, 0.09);
+    --primary-gradient: linear-gradient(135deg, #2d2a26 0%, #423c36 100%);
+    --accent: var(--patient-accent);
+    --accent-bg: rgba(196, 95, 60, 0.09);
+    --text: var(--patient-text);
+    --text2: var(--patient-text-2);
+    --text3: var(--patient-text-3);
+    --text4: #aaa197;
+    --text-primary: var(--patient-text);
+    --text-secondary: var(--patient-text-2);
+    --text-dim: var(--patient-text-3);
+    --text-muted: #aaa197;
+    --border: var(--patient-border);
+    --border-light: rgba(64, 55, 47, 0.09);
+    --border-strong: var(--patient-border-strong);
+    --border-focus: var(--patient-accent);
+    --bg-deep: #ebe4d9;
+    --bg-base: var(--patient-bg);
+    --bg-warm: var(--patient-bg-soft);
+    --bg-surface: var(--patient-surface-muted);
+    --bg-elevated: var(--patient-bg-soft);
+    --bg-card: var(--patient-surface);
+    --bg-card-hover: #faf6ef;
+    --bg-input: rgba(255, 253, 248, 0.94);
+    --bg-hover: var(--patient-accent-soft);
+    --success: var(--patient-success);
+    --warning: var(--patient-warning);
+    --danger: var(--patient-danger);
+    --shadow-sm: var(--patient-shadow-sm);
+    --shadow-md: var(--patient-shadow-md);
+    --shadow-lg: 0 20px 56px rgba(65, 52, 42, 0.14);
+    --shadow-accent: 0 12px 28px rgba(45, 42, 38, 0.18);
+    --gradient-login:
+        linear-gradient(rgba(245, 244, 237, 0.62), rgba(250, 249, 245, 0.84)),
+        url("/assets/images/patient-classical-care-atlas-wide-v2.webp") center / cover no-repeat;
+    --font-stack: "Segoe UI Variable", "Aptos", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+html[data-patient-theme="anthropic"],
+html[data-patient-theme="anthropic"] body {
+    background-color: var(--patient-bg) !important;
+}
+
+html[data-patient-theme="anthropic"] body {
+    color: var(--patient-text);
+    font-family: var(--font-stack) !important;
+    background-image:
+        linear-gradient(180deg, rgba(242, 237, 228, 0.91), rgba(248, 244, 237, 0.96)),
+        url("/assets/images/patient-classical-care-atlas-wide-v2.webp") !important;
+    background-repeat: no-repeat, no-repeat !important;
+    background-position: center top, center top !important;
+    background-size: cover, max(980px, 100vw) auto !important;
+    background-attachment: fixed, fixed !important;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+html[data-patient-theme="anthropic"] :where(button, input, select, textarea) {
+    font: inherit;
+}
+
+html[data-patient-theme="anthropic"] :where(svg.lucide, .lucide) {
+    stroke-width: 1.8 !important;
+}
+
+html[data-patient-theme="anthropic"] :where(a, button, input, select, textarea):focus-visible {
+    outline: 3px solid rgba(196, 95, 60, 0.24) !important;
+    outline-offset: 2px !important;
+}
+
+html[data-patient-theme="anthropic"] :where(button, .btn, a) {
+    -webkit-tap-highlight-color: transparent;
+}
+
+html[data-patient-theme="anthropic"] :where(button, .btn):active {
+    transform: translateY(1px) scale(0.99);
+}
+
+/* Shared surfaces */
+html[data-patient-theme="anthropic"] :where(
+    .card,
+    .page-card,
+    .info-section,
+    .records-section,
+    .prediction-section,
+    .monitor-card,
+    .patient-info-card,
+    .surgery-form-card,
+    .panel-stack,
+    .health-card,
+    .injection-card,
+    .ai-brief-card,
+    .conversation-panel,
+    .login-box,
+    .form-container,
+    .info-panel,
+    .info-panel-horizontal
+) {
+    background: rgba(255, 253, 248, 0.94) !important;
+    border: 1px solid var(--patient-border) !important;
+    border-radius: 16px !important;
+    box-shadow: var(--patient-shadow-sm) !important;
+}
+
+html[data-patient-theme="anthropic"] :where(
+    .card-title,
+    .section-title,
+    .panel-heading,
+    .form-card-head,
+    .section-header h2,
+    .monitor-card h4,
+    .form-header h2
+) {
+    color: var(--patient-text) !important;
+}
+
+html[data-patient-theme="anthropic"] :where(
+    .form-group label,
+    .form-label,
+    .info-label,
+    .profile-label,
+    .hc-label,
+    .panel-section-title,
+    .upload-hint,
+    .refresh-hint
+) {
+    color: var(--patient-text-2) !important;
+}
+
+/* Forms */
+html[data-patient-theme="anthropic"] :where(
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea,
+    .edit-input,
+    .form-select,
+    .form-textarea,
+    .input-box
+) {
+    color: var(--patient-text) !important;
+    background: rgba(255, 253, 248, 0.96) !important;
+    border-color: var(--patient-border-strong) !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+}
+
+html[data-patient-theme="anthropic"] :where(
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea,
+    .edit-input,
+    .form-select,
+    .form-textarea,
+    .input-box
+):focus,
+html[data-patient-theme="anthropic"] .input-box:focus-within {
+    border-color: var(--patient-accent) !important;
+    box-shadow: 0 0 0 3px rgba(196, 95, 60, 0.12) !important;
+    outline: none !important;
+}
+
+html[data-patient-theme="anthropic"] :where(input, textarea)::placeholder {
+    color: var(--patient-text-3) !important;
+    opacity: 1;
+}
+
+html[data-patient-theme="anthropic"] :where(
+    .btn-primary,
+    .submit-btn,
+    .login-btn,
+    .record-injection-btn,
+    .conversation-new-btn,
+    .msg-upload-submit-btn,
+    .send-btn
+) {
+    color: #fffaf4 !important;
+    background: var(--patient-charcoal) !important;
+    border-color: var(--patient-charcoal) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 8px 20px rgba(45, 42, 38, 0.16) !important;
+}
+
+html[data-patient-theme="anthropic"] :where(
+    .btn-primary,
+    .submit-btn,
+    .login-btn,
+    .record-injection-btn,
+    .conversation-new-btn,
+    .msg-upload-submit-btn,
+    .send-btn
+):hover {
+    background: var(--patient-charcoal-hover) !important;
+    border-color: var(--patient-charcoal-hover) !important;
+}
+
+html[data-patient-theme="anthropic"] :where(
+    .btn-secondary,
+    .btn-outline,
+    .upload-btn-select,
+    .module-link-item,
+    .filter-btn,
+    .msg-filter-btn,
+    .pagination-btn,
+    .conversation-more-btn
+) {
+    color: var(--patient-text) !important;
+    background: rgba(255, 253, 248, 0.90) !important;
+    border-color: var(--patient-border) !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+}
+
+html[data-patient-theme="anthropic"] :where(.btn-danger, .retract-btn, .clear-files-btn) {
+    color: var(--patient-danger) !important;
+    background: rgba(181, 74, 64, 0.08) !important;
+    border-color: rgba(181, 74, 64, 0.20) !important;
+}
+
+html[data-patient-theme="anthropic"] :where(.tag, .badge, .profile-tag, .activity-badge, .ms-spec-pill) {
+    border-radius: 999px !important;
+}
+
+html[data-patient-theme="anthropic"] :where(.empty-state, .error-state, .loading) {
+    color: var(--patient-text-3) !important;
+}
+
+/* Shared standalone module navigation */
+html[data-patient-theme="anthropic"] .module-nav {
+    background: rgba(255, 253, 248, 0.95) !important;
+    border-top-color: var(--patient-border) !important;
+    box-shadow: 0 -12px 32px rgba(65, 52, 42, 0.09) !important;
+    backdrop-filter: blur(18px) saturate(115%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(115%) !important;
+}
+
+html[data-patient-theme="anthropic"] .nav-item {
+    color: var(--patient-text-3) !important;
+    background: transparent !important;
+    border-radius: 10px !important;
+}
+
+html[data-patient-theme="anthropic"] .nav-item:hover,
+html[data-patient-theme="anthropic"] .nav-item.active {
+    color: var(--patient-accent) !important;
+    background: var(--patient-accent-soft) !important;
+}
+
+html[data-patient-theme="anthropic"] .nav-item.active :where(i, svg) {
+    color: var(--patient-accent) !important;
+}
+
+html[data-patient-theme="anthropic"] .nav-item.active::after {
+    background: var(--patient-accent) !important;
+}
+
+/* App shell */
+html[data-patient-page="shell"] body {
+    background-image:
+        linear-gradient(180deg, rgba(242, 237, 228, 0.88), rgba(248, 244, 237, 0.96)),
+        url("/assets/images/patient-classical-care-wash-wide-v2.webp") !important;
+}
+
+html[data-patient-page="shell"] .frame-stack {
+    background: transparent !important;
+}
+
+html[data-patient-page="shell"] .shell-nav {
+    background: rgba(255, 253, 248, 0.95) !important;
+    border-top: 1px solid var(--patient-border) !important;
+    box-shadow: 0 -14px 36px rgba(65, 52, 42, 0.11) !important;
+    backdrop-filter: blur(18px) saturate(115%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(115%) !important;
+}
+
+html[data-patient-page="shell"] .shell-nav-btn {
+    color: var(--patient-text-3) !important;
+    border-radius: 10px !important;
+    min-width: 0;
+    min-height: 44px;
+    padding: 4px !important;
+    font-size: 11px !important;
+    line-height: 1 !important;
+}
+
+html[data-patient-page="shell"] .shell-nav-btn span {
+    display: block;
+    max-width: 100%;
+    font-size: 11px !important;
+    line-height: 1 !important;
+    white-space: nowrap;
+    word-break: keep-all;
+}
+
+html[data-patient-page="shell"] .shell-nav-btn.active {
+    color: var(--patient-accent) !important;
+    background: var(--patient-accent-soft) !important;
+}
+
+html[data-patient-page="shell"] .shell-nav-btn.active::after {
+    background: var(--patient-accent) !important;
+}
+
+/* AI assistant */
+html[data-patient-page="ai"] .header,
+html[data-patient-page="ai"] .input-bar {
+    background: rgba(255, 253, 248, 0.92) !important;
+    border-color: var(--patient-border) !important;
+    box-shadow: 0 8px 26px rgba(65, 52, 42, 0.06) !important;
+    backdrop-filter: blur(16px) saturate(110%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(110%) !important;
+}
+
+html[data-patient-page="ai"] .header-brand-mark,
+html[data-patient-page="ai"] .bubble-avatar.ai,
+html[data-patient-page="ai"] .ai-agent-mark {
+    color: #fffaf4 !important;
+    background: var(--patient-charcoal) !important;
+    box-shadow: none !important;
+}
+
+html[data-patient-page="ai"] .ai-health-link {
+    color: var(--patient-accent) !important;
+    background: rgba(255, 253, 248, 0.82) !important;
+    border-color: rgba(196, 95, 60, 0.26) !important;
+}
+
+html[data-patient-page="ai"] .header-action-btn,
+html[data-patient-page="ai"] .menu-btn,
+html[data-patient-page="ai"] .conversation-trigger {
+    color: var(--patient-text-2) !important;
+    background: rgba(255, 253, 248, 0.76) !important;
+    border-color: var(--patient-border) !important;
+}
+
+html[data-patient-page="ai"] .ai-brief-card.primary {
+    color: #fffaf4 !important;
+    background:
+        linear-gradient(140deg, rgba(196, 95, 60, 0.16), transparent 55%),
+        var(--patient-charcoal) !important;
+    border-color: transparent !important;
+}
+
+html[data-patient-page="ai"] .prompt-chip:first-child,
+html[data-patient-page="ai"] .prompt-chip:last-child {
+    color: var(--patient-text) !important;
+    background: rgba(255, 253, 248, 0.94) !important;
+    border-color: var(--patient-border) !important;
+}
+
+html[data-patient-page="ai"] .prompt-chip:first-child {
+    color: #fffaf4 !important;
+    background:
+        linear-gradient(145deg, rgba(196, 95, 60, 0.18), transparent 52%),
+        var(--patient-charcoal) !important;
+    border-color: var(--patient-charcoal) !important;
+}
+
+html[data-patient-page="ai"] .prompt-chip:first-child :where(span, small) {
+    color: #fffaf4 !important;
+}
+
+html[data-patient-page="ai"] .prompt-chip :where(i, svg),
+html[data-patient-page="ai"] .prompt-chip:first-child :where(i, svg),
+html[data-patient-page="ai"] .prompt-chip:last-child :where(i, svg) {
+    color: var(--patient-accent) !important;
+}
+
+html[data-patient-page="ai"] .bubble.ai {
+    color: var(--patient-text) !important;
+    background: rgba(255, 253, 248, 0.96) !important;
+    border-color: var(--patient-border) !important;
+    box-shadow: var(--patient-shadow-sm) !important;
+}
+
+html[data-patient-page="ai"] .bubble.user {
+    color: #fffaf4 !important;
+    background: var(--patient-charcoal) !important;
+    border-color: var(--patient-charcoal) !important;
+}
+
+html[data-patient-page="ai"] .side-panel {
+    background: var(--patient-bg-soft) !important;
+    border-color: var(--patient-border) !important;
+}
+
+html[data-patient-page="ai"] .panel-header,
+html[data-patient-page="ai"] .conversation-panel-head {
+    background: rgba(255, 253, 248, 0.92) !important;
+    border-color: var(--patient-border) !important;
+}
+
+html[data-patient-page="ai"] .conversation-item.active {
+    background: var(--patient-accent-soft) !important;
+    border-color: rgba(196, 95, 60, 0.22) !important;
+}
+
+/* Profile */
+html[data-patient-page="profile"] .profile-card {
+    background:
+        linear-gradient(145deg, rgba(196, 95, 60, 0.22), transparent 48%),
+        var(--patient-charcoal) !important;
+    border: 1px solid rgba(255, 250, 244, 0.10) !important;
+    border-radius: 18px !important;
+    box-shadow: var(--patient-shadow-md) !important;
+}
+
+html[data-patient-page="profile"] .profile-card::before {
+    background: rgba(255, 250, 244, 0.08) !important;
+}
+
+html[data-patient-page="profile"] .avatar {
+    color: #fffaf4 !important;
+    background: rgba(255, 250, 244, 0.12) !important;
+    border-color: rgba(255, 250, 244, 0.24) !important;
+    border-radius: 12px !important;
+}
+
+html[data-patient-page="profile"] .health-grid {
+    gap: 1px !important;
+    background: var(--patient-border) !important;
+    border: 1px solid var(--patient-border) !important;
+    border-radius: 16px !important;
+    overflow: hidden;
+    box-shadow: var(--patient-shadow-sm) !important;
+}
+
+html[data-patient-page="profile"] .health-item {
+    background: rgba(255, 253, 248, 0.96) !important;
+}
+
+html[data-patient-page="profile"] :where(.health-icon, .card-title i, .section-title i) {
+    color: var(--patient-accent) !important;
+    background: var(--patient-accent-soft) !important;
+    border-color: rgba(196, 95, 60, 0.18) !important;
+}
+
+/* Injection activity */
+html[data-patient-page="activity"] .mobile-container > div:first-child:has(.mode-switch-btn) {
+    background: var(--patient-surface-muted) !important;
+    border: 1px solid var(--patient-border) !important;
+}
+
+html[data-patient-page="activity"] .mode-switch-btn {
+    color: var(--patient-text-3) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+html[data-patient-page="activity"] .mode-switch-btn.active {
+    color: var(--patient-accent) !important;
+    background: var(--patient-surface) !important;
+    box-shadow: 0 1px 5px rgba(65, 52, 42, 0.08) !important;
+}
+
+html[data-patient-page="activity"] .activity-card,
+html[data-patient-page="activity"] .ms-status-card {
+    color: #fffaf4 !important;
+    background:
+        linear-gradient(145deg, rgba(196, 95, 60, 0.24), transparent 48%),
+        var(--patient-charcoal) !important;
+    border: 1px solid rgba(255, 250, 244, 0.10) !important;
+    border-radius: 18px !important;
+    box-shadow: var(--patient-shadow-md) !important;
+}
+
+html[data-patient-page="activity"] .activity-card :where(.activity-label, .activity-value, .activity-unit, .activity-status),
+html[data-patient-page="activity"] .ms-status-card :where(.ms-status-big, .ms-status-sub, .ms-status-meta) {
+    color: inherit !important;
+}
+
+html[data-patient-page="activity"] .info-grid {
+    gap: 1px !important;
+    background: var(--patient-border) !important;
+    border: 1px solid var(--patient-border) !important;
+    border-radius: 16px !important;
+    overflow: hidden;
+    box-shadow: var(--patient-shadow-sm) !important;
+}
+
+html[data-patient-page="activity"] .info-item {
+    background: rgba(255, 253, 248, 0.96) !important;
+    border-color: transparent !important;
+}
+
+html[data-patient-page="activity"] :where(.info-item-icon, .section-title i, .record-actions button) {
+    color: var(--patient-accent) !important;
+}
+
+html[data-patient-page="activity"] .info-item-icon {
+    color: var(--patient-accent) !important;
+    background: var(--patient-accent-soft) !important;
+    border-color: rgba(196, 95, 60, 0.18) !important;
+}
+
+html[data-patient-page="activity"] :where(.record-item, .last-injection, .action-toolbar, .modal-content) {
+    background: rgba(255, 253, 248, 0.96) !important;
+    border-color: var(--patient-border) !important;
+    box-shadow: var(--patient-shadow-sm) !important;
+}
+
+/* Messages */
+html[data-patient-page="message-compose"] .mobile-container > div:first-child:has(.tab-btn) {
+    background: rgba(255, 253, 248, 0.95) !important;
+    border-bottom-color: var(--patient-border) !important;
+}
+
+html[data-patient-page="message-compose"] .tab-btn {
+    color: var(--patient-accent) !important;
+    border-bottom-color: var(--patient-accent) !important;
+}
+
+html[data-patient-page="message-compose"] :where(.upload-area, .dicom-upload-area),
+html[data-patient-page="ai"] :where(.msg-upload-dropzone) {
+    color: var(--patient-text-2) !important;
+    background: rgba(255, 253, 248, 0.66) !important;
+    border-color: rgba(196, 95, 60, 0.32) !important;
+    border-radius: 12px !important;
+}
+
+html[data-patient-page="message-compose"] :where(.upload-area, .dicom-upload-area):hover,
+html[data-patient-page="ai"] .msg-upload-dropzone:hover {
+    background: var(--patient-accent-soft) !important;
+}
+
+html[data-patient-page="message-compose"] :where(.upload-area, .dicom-upload-area) :where(i, svg),
+html[data-patient-page="my-messages"] :where(.card-title i, .message-item i) {
+    color: var(--patient-accent) !important;
+}
+
+html[data-patient-page="message-compose"] :where(.message-item, .profile-section),
+html[data-patient-page="my-messages"] .message-item {
+    background: rgba(255, 253, 248, 0.96) !important;
+    border-color: var(--patient-border) !important;
+    border-radius: 14px !important;
+    box-shadow: var(--patient-shadow-sm) !important;
+}
+
+html[data-patient-page="my-messages"] .filter-btn.active,
+html[data-patient-page="message-compose"] .msg-filter-btn.active {
+    color: #fffaf4 !important;
+    background: var(--patient-charcoal) !important;
+    border-color: var(--patient-charcoal) !important;
+}
+
+html[data-patient-theme="anthropic"] .message-reply {
+    background: var(--patient-accent-soft) !important;
+    border-color: rgba(196, 95, 60, 0.20) !important;
+}
+
+/* Surgery and joint management */
+html[data-patient-page="surgery"] {
+    --surgery-bg: var(--patient-bg);
+    --surgery-surface: var(--patient-surface);
+    --surgery-surface-2: var(--patient-bg-soft);
+    --surgery-text: var(--patient-text);
+    --surgery-muted: var(--patient-text-2);
+    --surgery-border: var(--patient-border);
+    --surgery-accent: var(--patient-accent);
+    --surgery-accent-dark: var(--patient-accent-dark);
+    --surgery-danger: var(--patient-danger);
+    --surgery-warning: var(--patient-warning);
+    --surgery-shadow: var(--patient-shadow-sm);
+}
+
+html[data-patient-page="surgery"] .surgery-header {
+    background: transparent !important;
+}
+
+html[data-patient-page="surgery"] .surgery-kicker,
+html[data-patient-page="surgery"] .section-eyebrow {
+    color: var(--patient-accent) !important;
+}
+
+html[data-patient-page="surgery"] .tab-bar {
+    background: var(--patient-surface-muted) !important;
+    border-color: var(--patient-border) !important;
+}
+
+html[data-patient-page="surgery"] .tab-btn {
+    color: var(--patient-text-2) !important;
+    background: transparent !important;
+}
+
+html[data-patient-page="surgery"] .tab-btn.active {
+    color: var(--patient-text) !important;
+    background: var(--patient-surface) !important;
+    box-shadow: 0 1px 5px rgba(65, 52, 42, 0.08) !important;
+}
+
+html[data-patient-page="surgery"] .patient-info-card {
+    color: #fffaf4 !important;
+    background:
+        linear-gradient(145deg, rgba(196, 95, 60, 0.22), transparent 48%),
+        var(--patient-charcoal) !important;
+    border-color: rgba(255, 250, 244, 0.10) !important;
+}
+
+html[data-patient-page="surgery"] .patient-info-card :where(.pi-label, .pi-value, .hemo-type) {
+    color: inherit !important;
+}
+
+html[data-patient-page="surgery"] :where(.info-banner.warning, .surgery-note) {
+    color: #704317 !important;
+    background: rgba(165, 101, 36, 0.10) !important;
+    border-color: rgba(165, 101, 36, 0.24) !important;
+}
+
+html[data-patient-page="surgery"] .info-banner.danger {
+    color: #8f302a !important;
+    background: rgba(181, 74, 64, 0.10) !important;
+    border-color: var(--patient-danger) !important;
+}
+
+html[data-patient-page="surgery"] .info-banner.success {
+    color: #2f624b !important;
+    background: rgba(61, 116, 91, 0.10) !important;
+    border-color: var(--patient-success) !important;
+}
+
+html[data-patient-page="surgery"] .info-banner.info {
+    color: var(--patient-accent-dark) !important;
+    background: var(--patient-accent-soft) !important;
+    border-color: var(--patient-accent) !important;
+}
+
+html[data-patient-page="joint"],
+html[data-patient-page="joint-legacy"] {
+    --primary: var(--patient-accent);
+}
+
+html[data-patient-page="joint"] :where(.content-area, .mobile-container),
+html[data-patient-page="joint-legacy"] :where(.main-container, .mobile-container) {
+    background: transparent !important;
+}
+
+html[data-patient-page="joint"] :where(.monitor-card, .empty-state),
+html[data-patient-page="joint-legacy"] :where(.monitor-card, .empty-state, .stat-box) {
+    color: var(--patient-text) !important;
+    background: rgba(255, 253, 248, 0.95) !important;
+    border: 1px solid var(--patient-border) !important;
+    border-radius: 16px !important;
+    box-shadow: var(--patient-shadow-sm) !important;
+}
+
+html[data-patient-page="joint"] .tip,
+html[data-patient-page="joint-legacy"] .info-banner {
+    color: #704317 !important;
+    background: rgba(165, 101, 36, 0.10) !important;
+    border-color: rgba(165, 101, 36, 0.24) !important;
+}
+
+html[data-patient-page="joint-legacy"] .mobile-header {
+    color: #fffaf4 !important;
+    background:
+        linear-gradient(145deg, rgba(196, 95, 60, 0.22), transparent 52%),
+        var(--patient-charcoal) !important;
+    box-shadow: var(--patient-shadow-sm) !important;
+}
+
+html[data-patient-page="joint-legacy"] :where(.monitor-card h4, .section-title, .stat-box .num, .stat-box .label) {
+    color: var(--patient-text) !important;
+}
+
+html[data-patient-page="joint-legacy"] :where(.form-group label, .empty-state) {
+    color: var(--patient-text-2) !important;
+}
+
+/* Login and registration */
+html[data-patient-page="login"] body,
+html[data-patient-page="register"] body {
+    background-image:
+        linear-gradient(180deg, rgba(242, 237, 228, 0.84), rgba(248, 244, 237, 0.94)),
+        url("/assets/images/patient-classical-care-wash-wide-v2.webp") !important;
+    background-size: cover, cover !important;
+}
+
+html[data-patient-page="login"] .login-box::before {
+    background: var(--patient-accent) !important;
+}
+
+html[data-patient-page="login"] .logo-circle {
+    color: #fffaf4 !important;
+    background: var(--patient-charcoal) !important;
+    border-radius: 14px !important;
+    box-shadow: var(--patient-shadow-md) !important;
+}
+
+html[data-patient-page="login"] .module-quick-links {
+    background: var(--patient-bg-soft) !important;
+    border: 1px solid var(--patient-border) !important;
+}
+
+html[data-patient-page="register"] .header {
+    text-align: left !important;
+}
+
+html[data-patient-page="register"] .header h1 {
+    color: var(--patient-text) !important;
+    letter-spacing: -0.03em;
+}
+
+html[data-patient-page="register"] :where(.info-panel-horizontal, .form-container) {
+    max-width: 920px;
+}
+
+html[data-patient-page="register"] .info-grid {
+    gap: 1px !important;
+    overflow: hidden;
+    background: var(--patient-border) !important;
+    border: 1px solid var(--patient-border) !important;
+    border-radius: 14px !important;
+}
+
+html[data-patient-page="register"] .info-item {
+    background: var(--patient-surface) !important;
+    border: 0 !important;
+}
+
+html[data-patient-page="register"] :where(.consent-box, .doctor-protect-note) {
+    background: var(--patient-bg-soft) !important;
+    border-color: var(--patient-border) !important;
+}
+
+html[data-patient-page="register"] .consent-link {
+    color: var(--patient-accent) !important;
+}
+
+html[data-patient-page="register"] .back-home-btn {
+    color: #fffaf4 !important;
+    background: var(--patient-charcoal) !important;
+    border: 1px solid rgba(255, 250, 244, 0.12) !important;
+    border-radius: 999px !important;
+    box-shadow: var(--patient-shadow-sm) !important;
+}
+
+html[data-patient-page="register"] .back-home-btn:hover {
+    color: #fffaf4 !important;
+    background: var(--patient-charcoal-soft) !important;
+    transform: translateY(-1px);
+}
+
+/* Half-life calculator */
+html[data-patient-page="half-life"] .mobile-container {
+    background: transparent !important;
+}
+
+html[data-patient-page="half-life"] .mobile-header {
+    color: #fffaf4 !important;
+    background:
+        linear-gradient(145deg, rgba(196, 95, 60, 0.22), transparent 52%),
+        var(--patient-charcoal) !important;
+    box-shadow: var(--patient-shadow-sm) !important;
+}
+
+html[data-patient-page="half-life"] .back-btn {
+    color: #fffaf4 !important;
+    background: rgba(255, 250, 244, 0.10) !important;
+    border: 1px solid rgba(255, 250, 244, 0.16) !important;
+    border-radius: 10px !important;
+}
+
+html[data-patient-page="half-life"] :where(
+    .formula-card,
+    .input-section,
+    .result-section,
+    .steps-section,
+    .reference-section,
+    .stat-card,
+    .dose-result-card,
+    .table-container
+) {
+    background: rgba(255, 253, 248, 0.95) !important;
+    border: 1px solid var(--patient-border) !important;
+    border-radius: 16px !important;
+    box-shadow: var(--patient-shadow-sm) !important;
+}
+
+html[data-patient-page="half-life"] :where(.formula-content, .tabs-header, .utilization-display) {
+    background: var(--patient-surface-muted) !important;
+    border-color: var(--patient-border) !important;
+}
+
+html[data-patient-page="half-life"] :where(
+    .formula-title svg,
+    .section-title svg,
+    .reference-title svg,
+    .steps-title svg
+) {
+    color: var(--patient-accent) !important;
+    background: var(--patient-accent-soft) !important;
+    border-color: rgba(196, 95, 60, 0.18) !important;
+}
+
+html[data-patient-page="half-life"] .formula-math {
+    color: var(--patient-text) !important;
+    background: var(--patient-bg-soft) !important;
+    border-color: var(--patient-border-strong) !important;
+}
+
+html[data-patient-page="half-life"] .tab-btn {
+    color: var(--patient-text-3) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+html[data-patient-page="half-life"] .tab-btn.active {
+    color: var(--patient-accent) !important;
+    background: var(--patient-surface) !important;
+    border-bottom-color: var(--patient-accent) !important;
+}
+
+html[data-patient-page="half-life"] :where(.calc-btn, .action-bar .btn-primary) {
+    color: #fffaf4 !important;
+    background: var(--patient-charcoal) !important;
+    border-color: var(--patient-charcoal) !important;
+}
+
+html[data-patient-page="half-life"] .action-bar {
+    background: rgba(255, 253, 248, 0.95) !important;
+    border-top-color: var(--patient-border) !important;
+    box-shadow: 0 -12px 32px rgba(65, 52, 42, 0.09) !important;
+}
+
+html[data-patient-page="half-life"] .tip-box {
+    color: #704317 !important;
+    background: rgba(165, 101, 36, 0.10) !important;
+    border-color: var(--patient-warning) !important;
+}
+
+/* Clinical image viewer keeps a neutral dark diagnostic canvas */
+html[data-patient-page="viewer"],
+html[data-patient-page="mpr"] {
+    color-scheme: dark;
+    --bg-base: #0d0d0c;
+    --bg-surface: #181715;
+    --bg-elevated: #24211e;
+    --bg-hover: #302c28;
+    --bg-active: #3a342f;
+    --border: rgba(236, 224, 211, 0.13);
+    --border-light: rgba(236, 224, 211, 0.24);
+    --text: #f2ece4;
+    --text-sec: #b8aea3;
+    --text-muted: #847a70;
+    --accent: #d87955;
+    --accent-bg: rgba(216, 121, 85, 0.13);
+    --accent-hover: #e18a68;
+    --blue: #d87955;
+    --blue-bg: rgba(216, 121, 85, 0.13);
+    --purple: #d87955;
+    --teal: #d87955;
+    --radius: 8px;
+    --radius-sm: 6px;
+    --shadow: 0 2px 10px rgba(8, 7, 6, 0.34);
+    --shadow-lg: 0 12px 38px rgba(8, 7, 6, 0.54);
+}
+
+html[data-patient-page="viewer"] body,
+html[data-patient-page="mpr"] body {
+    color: var(--text) !important;
+    background: var(--bg-base) !important;
+    background-image: none !important;
+}
+
+html[data-patient-page="viewer"] :where(.header, .sidebar, .toolbar, .mobile-toolbar, .mobile-toolbar-tabs),
+html[data-patient-page="mpr"] :where(.header, .mpr-sidebar, .view-header, .view-toolbar) {
+    background: var(--bg-surface) !important;
+    border-color: var(--border) !important;
+}
+
+html[data-patient-page="viewer"] :where(.viewer-section, .compare-pane),
+html[data-patient-page="mpr"] :where(.mpr-viewer, .view-panel, .mpr-canvas) {
+    background: #080807 !important;
+}
+
+html[data-patient-page="viewer"] :where(.tool-btn, .upload-btn, .mobile-toolbar-tab, .mri-preset-btn, .signal-filter-btn),
+html[data-patient-page="mpr"] :where(.tool-btn, .upload-btn, .preset-buttons button) {
+    color: var(--text-sec) !important;
+    background: transparent !important;
+    border-color: var(--border) !important;
+    border-radius: 8px !important;
+}
+
+html[data-patient-page="viewer"] :where(.tool-btn, .mobile-toolbar-tab, .mri-preset-btn, .signal-filter-btn).active,
+html[data-patient-page="mpr"] :where(.tool-btn, .preset-buttons button).active {
+    color: var(--accent) !important;
+    background: var(--accent-bg) !important;
+    border-color: rgba(216, 121, 85, 0.34) !important;
+}
+
+html[data-patient-page="viewer"] :where(.upload-btn-primary, .mobile-toolbar-tab.active),
+html[data-patient-page="mpr"] .upload-btn-primary {
+    color: #fff8f1 !important;
+    background: #a94f32 !important;
+    border-color: #a94f32 !important;
+}
+
+html[data-patient-page="viewer"] :where(.image-item, .series-item, .series-group-title, .info-panel, .log-window),
+html[data-patient-page="mpr"] :where(.mpr-series-item, .series-info-card, .log-panel) {
+    background: var(--bg-elevated) !important;
+    border-color: var(--border) !important;
+    box-shadow: none !important;
+}
+
+html[data-patient-page="viewer"] :where(.image-item, .series-item).active,
+html[data-patient-page="mpr"] .mpr-series-item.active {
+    color: var(--accent) !important;
+    background: var(--accent-bg) !important;
+    border-color: var(--accent) !important;
+}
+
+/* Legal support pages */
+html[data-patient-page="legal"] body {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: clamp(24px, 6vw, 64px);
+    color: var(--patient-text);
+    line-height: 1.8;
+}
+
+html[data-patient-page="legal"] :where(h1, h2, h3) {
+    color: var(--patient-text);
+    line-height: 1.25;
+}
+
+html[data-patient-page="legal"] h1 {
+    margin-bottom: 24px;
+    font-size: clamp(1.9rem, 6vw, 2.7rem);
+    letter-spacing: -0.04em;
+}
+
+html[data-patient-page="legal"] :where(p, li) {
+    color: var(--patient-text-2);
+}
+
+@media (min-width: 760px) {
+    html[data-patient-page="register"] body {
+        padding-top: 48px !important;
+        padding-bottom: 48px !important;
+    }
+
+    html[data-patient-page="register"] .container {
+        gap: 20px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    html[data-patient-theme="anthropic"] body {
+        background-size: cover, auto 72vh !important;
+        background-position: center top, 46% top !important;
+        background-attachment: scroll, scroll !important;
+    }
+
+    html[data-patient-page="register"] .header {
+        order: 1;
+    }
+
+    html[data-patient-page="register"] .container {
+        order: 2;
+    }
+
+    html[data-patient-page="register"] .info-panel-horizontal {
+        order: 3;
+    }
+
+    html[data-patient-page="register"] .footer {
+        order: 4;
+    }
+
+    html[data-patient-theme="anthropic"] :where(
+        .card,
+        .page-card,
+        .info-section,
+        .records-section,
+        .prediction-section,
+        .monitor-card,
+        .patient-info-card,
+        .surgery-form-card
+    ) {
+        border-radius: 14px !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-patient-theme="anthropic"] *,
+    html[data-patient-theme="anthropic"] *::before,
+    html[data-patient-theme="anthropic"] *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* 2026-08 classical editorial illustration layer */
+html[data-patient-theme="anthropic"] {
+    --patient-bg: #f5f4ed;
+    --patient-bg-soft: #faf9f5;
+    --patient-surface: #faf9f5;
+    --patient-surface-muted: #e8e6dc;
+    --patient-text: #141413;
+    --patient-text-2: #5e5d59;
+    --patient-text-3: #87867f;
+    --patient-border: rgba(77, 76, 72, 0.14);
+    --patient-border-strong: rgba(77, 76, 72, 0.24);
+    --patient-accent: #c96442;
+    --patient-accent-dark: #ad5034;
+    --patient-accent-soft: rgba(201, 100, 66, 0.12);
+    --patient-charcoal: #30302e;
+    --patient-charcoal-hover: #3d3d3a;
+    --patient-shadow-sm:
+        0 0 0 1px rgba(77, 76, 72, 0.035),
+        0 8px 26px rgba(48, 48, 46, 0.055);
+    --patient-shadow-md:
+        0 0 0 1px rgba(77, 76, 72, 0.055),
+        0 18px 46px rgba(48, 48, 46, 0.10);
+    --patient-serif: "Iowan Old Style", "Palatino Linotype", "Songti SC", STSong, SimSun, Georgia, serif;
+    --patient-atlas-image: url("/assets/images/patient-classical-care-atlas-wide-v2.webp");
+    --patient-medallion-image: url("/assets/images/patient-classical-care-medallion-v1.webp");
+
+    --bg: var(--patient-bg);
+    --bg-soft: var(--patient-bg-soft);
+    --bg-tint: var(--patient-surface-muted);
+    --card: var(--patient-surface);
+    --surface: var(--patient-bg-soft);
+    --primary: var(--patient-accent);
+    --primary-hover: var(--patient-accent-dark);
+    --primary-dark: var(--patient-charcoal);
+    --primary-soft: rgba(201, 100, 66, 0.15);
+    --primary-light: rgba(201, 100, 66, 0.08);
+    --primary-bg: rgba(201, 100, 66, 0.08);
+    --primary-gradient: var(--patient-charcoal);
+    --gradient-primary: var(--patient-charcoal);
+    --gradient-bg: var(--patient-bg);
+    --text: var(--patient-text);
+    --text2: var(--patient-text-2);
+    --text3: var(--patient-text-3);
+    --border: var(--patient-border);
+    --border-strong: var(--patient-border-strong);
+    --shadow-sm: var(--patient-shadow-sm);
+    --shadow-md: var(--patient-shadow-md);
+    --shadow-lg: 0 24px 58px rgba(48, 48, 46, 0.13);
+    --gradient-login:
+        linear-gradient(rgba(245, 244, 237, 0.62), rgba(250, 249, 245, 0.84)),
+        var(--patient-atlas-image) center / cover no-repeat;
+}
+
+html[data-patient-theme="anthropic"],
+html[data-patient-theme="anthropic"] body {
+    background-color: var(--patient-bg) !important;
+}
+
+html[data-patient-theme="anthropic"] body {
+    background-image:
+        linear-gradient(180deg, rgba(245, 244, 237, 0.73), rgba(250, 249, 245, 0.88)),
+        var(--patient-atlas-image) !important;
+    background-repeat: no-repeat, no-repeat !important;
+    background-position: center top, 82% top !important;
+    background-size: cover, max(980px, 100vw) auto !important;
+    background-attachment: fixed, fixed !important;
+}
+
+html[data-patient-theme="anthropic"] :where(
+    .welcome-greeting,
+    .profile-name,
+    .page-title,
+    .card-title,
+    .section-title,
+    .panel-heading,
+    .form-card-head,
+    .section-header h2,
+    .monitor-card h4,
+    .form-header h2
+) {
+    font-family: var(--patient-serif) !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.018em;
+}
+
+html[data-patient-page="legal"] :where(h1, h2, h3) {
+    font-family: var(--patient-serif) !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.025em;
+}
+
+html[data-patient-theme="anthropic"] :where(
+    .card,
+    .page-card,
+    .info-section,
+    .records-section,
+    .prediction-section,
+    .monitor-card,
+    .patient-info-card,
+    .surgery-form-card,
+    .panel-stack,
+    .health-card,
+    .injection-card,
+    .conversation-panel,
+    .login-box,
+    .form-container,
+    .info-panel,
+    .info-panel-horizontal
+) {
+    background-color: rgba(250, 249, 245, 0.94) !important;
+    border-color: var(--patient-border) !important;
+    box-shadow: var(--patient-shadow-sm) !important;
+}
+
+html[data-patient-theme="anthropic"] :where(.ai-eyebrow, .card-kicker, .section-kicker) {
+    color: var(--patient-accent) !important;
+    letter-spacing: 0.08em;
+}
+
+html[data-patient-theme="anthropic"] .ai-eyebrow::after {
+    content: "";
+    width: 24px;
+    height: 1px;
+    margin-left: 8px;
+    background: currentColor;
+    opacity: 0.42;
+}
+
+html[data-patient-page="ai"] .ai-command-surface {
+    background: rgba(250, 249, 245, 0.91) !important;
+    border-color: var(--patient-border) !important;
+    border-radius: 14px !important;
+    box-shadow: var(--patient-shadow-md) !important;
+}
+
+html[data-patient-page="ai"] .ai-command-surface::before {
+    background:
+        linear-gradient(90deg, rgba(250, 249, 245, 0.98) 0%, rgba(250, 249, 245, 0.93) 58%, rgba(250, 249, 245, 0.66) 100%),
+        var(--patient-medallion-image) calc(100% + 56px) -44px / 218px 218px no-repeat !important;
+    background-blend-mode: normal, multiply !important;
+}
+
+html[data-patient-page="ai"] .ai-surface-shell {
+    background: rgba(250, 249, 245, 0.78) !important;
+    border-color: rgba(255, 255, 255, 0.68) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 0 0 1px rgba(77, 76, 72, 0.035) !important;
+}
+
+html[data-patient-page="ai"] .welcome-greeting {
+    font-size: 1.46rem !important;
+    line-height: 1.12 !important;
+}
+
+html[data-patient-page="ai"] .ai-brief-card,
+html[data-patient-page="ai"] .prompt-chip {
+    border-radius: 12px !important;
+}
+
+html[data-patient-page="ai"] .ai-brief-card:not(.primary),
+html[data-patient-page="ai"] .prompt-chip:not(:first-child) {
+    background: rgba(250, 249, 245, 0.92) !important;
+    box-shadow: 0 0 0 1px rgba(77, 76, 72, 0.025), 0 8px 22px rgba(48, 48, 46, 0.045) !important;
+}
+
+html[data-patient-page="profile"] .profile-card,
+html[data-patient-page="activity"] :where(.activity-card, .ms-status-card) {
+    background: var(--patient-charcoal) !important;
+    border-color: #3d3d3a !important;
+    box-shadow: var(--patient-shadow-md) !important;
+}
+
+html[data-patient-page="viewer"] body,
+html[data-patient-page="mpr"] body {
+    background-image: none !important;
+}
+
+@media (max-width: 480px) {
+    html[data-patient-theme="anthropic"] body {
+        background-position: center top, 82% top !important;
+        background-size: cover, auto 72vh !important;
+        background-attachment: scroll, scroll !important;
+    }
+
+    html[data-patient-page="ai"] .ai-command-surface::before {
+        background-position: center, calc(100% + 68px) -48px !important;
+        background-size: auto, 208px 208px !important;
+    }
+}
+
+/* 2026-08-10 engraved component ornament and AI composer safety layer */
+html[data-patient-theme="anthropic"] {
+    --patient-ornament-line: rgba(77, 76, 72, 0.095);
+    --patient-ornament-line-strong: rgba(77, 76, 72, 0.17);
+    --patient-ornament-accent: rgba(201, 100, 66, 0.34);
+    --patient-divider-image: url("/assets/images/patient-classical-divider-v1.svg");
+    --patient-corner-image: url("/assets/images/patient-classical-corner-v1.svg");
+    --patient-composer-width: 920px;
+}
+
+/* A quiet engraved corner and inset hairline unify light cards across modules. */
+html[data-patient-theme="anthropic"] :where(
+    .ai-brief-card:not(.primary),
+    .prompt-chip:not(:first-child),
+    .bubble.ai,
+    .tool-card,
+    .conversation-item,
+    .health-card,
+    .injection-card,
+    .about-card,
+    .info-section,
+    .records-section,
+    .prediction-section,
+    .monitor-card,
+    .patient-info-card,
+    .surgery-form-card
+) {
+    background-image: var(--patient-corner-image) !important;
+    background-repeat: no-repeat !important;
+    background-position: calc(100% + 10px) -10px !important;
+    background-size: 78px 78px !important;
+    outline: 1px solid var(--patient-ornament-line) !important;
+    outline-offset: -4px;
+}
+
+html[data-patient-page="ai"] .ai-command-surface {
+    box-shadow:
+        inset 0 0 0 3px rgba(250, 249, 245, 0.86),
+        inset 0 0 0 4px var(--patient-ornament-line),
+        0 0 0 1px rgba(77, 76, 72, 0.035),
+        0 18px 46px rgba(48, 48, 46, 0.10) !important;
+}
+
+html[data-patient-page="ai"] :where(.prompt-chip:first-child, .bubble.user) {
+    outline: 1px solid rgba(250, 249, 245, 0.13) !important;
+    outline-offset: -4px;
+    box-shadow:
+        inset 0 0 0 1px rgba(250, 249, 245, 0.055),
+        0 14px 30px rgba(48, 48, 46, 0.13) !important;
+}
+
+html[data-patient-page="ai"] .ai-board-copy {
+    position: relative;
+    padding-bottom: 15px;
+}
+
+html[data-patient-page="ai"] .ai-board-copy::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 12px;
+    background: var(--patient-divider-image) center / min(100%, 520px) 26px no-repeat;
+    opacity: 0.72;
+    pointer-events: none;
+}
+
+/* The composer is an opaque sibling of the scroll area, never an overlay. */
+html[data-patient-page="ai"] .input-bar {
+    isolation: isolate;
+    padding: 15px 18px 12px !important;
+    background: rgba(250, 249, 245, 0.985) !important;
+    border-top: 1px solid var(--patient-ornament-line-strong) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.72),
+        0 -12px 30px rgba(48, 48, 46, 0.065) !important;
+    backdrop-filter: blur(18px) saturate(108%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(108%) !important;
+}
+
+html[data-patient-page="ai"] .input-bar::before {
+    content: "";
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    z-index: 2;
+    width: min(520px, 72vw);
+    height: 22px;
+    transform: translateX(-50%);
+    background: var(--patient-divider-image) center / contain no-repeat;
+    pointer-events: none;
+}
+
+html[data-patient-page="ai"] .input-box,
+html[data-patient-page="ai"] .img-preview-bar {
+    width: min(100%, var(--patient-composer-width)) !important;
+    margin-right: auto !important;
+    margin-left: auto !important;
+}
+
+html[data-patient-page="ai"] .input-box {
+    position: relative;
+    min-height: 52px;
+    gap: 7px !important;
+    padding: 5px 6px 5px 8px !important;
+    border: 1px solid var(--patient-ornament-line-strong) !important;
+    border-radius: 17px !important;
+    background: rgba(250, 249, 245, 0.99) !important;
+    box-shadow:
+        0 0 0 1px rgba(77, 76, 72, 0.035),
+        inset 0 0 0 3px rgba(245, 244, 237, 0.88),
+        inset 0 0 0 4px rgba(77, 76, 72, 0.065),
+        0 12px 30px rgba(48, 48, 46, 0.10) !important;
+}
+
+html[data-patient-page="ai"] .input-box:focus-within {
+    border-color: rgba(201, 100, 66, 0.50) !important;
+    box-shadow:
+        0 0 0 3px rgba(201, 100, 66, 0.11),
+        inset 0 0 0 3px rgba(250, 249, 245, 0.92),
+        inset 0 0 0 4px rgba(201, 100, 66, 0.12),
+        0 14px 34px rgba(48, 48, 46, 0.12) !important;
+}
+
+html[data-patient-page="ai"] .input-box textarea {
+    min-width: 0;
+    min-height: 28px;
+    padding: 7px 4px !important;
+    color: var(--patient-text) !important;
+    font-size: 15px !important;
+    line-height: 1.45 !important;
+}
+
+html[data-patient-page="ai"] .input-box textarea::placeholder {
+    color: var(--patient-text-3) !important;
+}
+
+html[data-patient-page="ai"] .img-upload-btn {
+    width: 40px !important;
+    height: 40px !important;
+    padding: 0 !important;
+    color: var(--patient-text-3) !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    border-radius: 12px !important;
+}
+
+html[data-patient-page="ai"] .img-upload-btn:hover,
+html[data-patient-page="ai"] .img-upload-btn:active,
+html[data-patient-page="ai"] .img-upload-btn.has-image {
+    color: var(--patient-accent) !important;
+    background: var(--patient-accent-soft) !important;
+    border-color: rgba(201, 100, 66, 0.16) !important;
+}
+
+html[data-patient-page="ai"] .send-btn {
+    width: 40px !important;
+    height: 40px !important;
+    color: #faf9f5 !important;
+    background: var(--patient-charcoal) !important;
+    border: 1px solid #30302e !important;
+    border-radius: 12px !important;
+    box-shadow:
+        0 0 0 1px rgba(77, 76, 72, 0.16),
+        0 8px 20px rgba(48, 48, 46, 0.16) !important;
+}
+
+html[data-patient-page="ai"] .send-btn:hover {
+    background: var(--patient-charcoal-hover) !important;
+    box-shadow:
+        0 0 0 1px rgba(77, 76, 72, 0.22),
+        0 10px 24px rgba(48, 48, 46, 0.20) !important;
+}
+
+html[data-patient-page="ai"] .img-preview-bar.show {
+    margin-bottom: 8px !important;
+    padding: 8px 10px !important;
+    background: rgba(250, 249, 245, 0.98) !important;
+    border: 1px solid var(--patient-ornament-line-strong) !important;
+    border-radius: 14px !important;
+    box-shadow: inset 0 0 0 3px rgba(245, 244, 237, 0.72) !important;
+}
+
+html[data-patient-page="ai"] body.embed-mode .chat-area {
+    padding-bottom: 32px !important;
+    scroll-padding-bottom: 32px;
+}
+
+html[data-patient-page="ai"] body.embed-mode .input-bar {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+}
+
+html[data-patient-page="ai"] #messageList::after {
+    content: "";
+    display: block;
+    height: 8px;
+}
+
+html[data-patient-page="ai"] .send-btn:disabled {
+    color: var(--patient-text-3) !important;
+    background: var(--patient-surface-muted) !important;
+    border-color: var(--patient-border) !important;
+    box-shadow: none !important;
+    opacity: 0.68;
+}
+
+@media (max-width: 480px) {
+    html[data-patient-page="ai"] .input-bar {
+        padding: 13px 10px 10px !important;
+    }
+
+    html[data-patient-page="ai"] .input-bar::before {
+        top: -9px;
+        width: min(300px, 78vw);
+        height: 18px;
+    }
+
+    html[data-patient-page="ai"] .input-box {
+        min-height: 48px;
+        gap: 4px !important;
+        padding: 4px 5px 4px 7px !important;
+        border-radius: 15px !important;
+    }
+
+    html[data-patient-page="ai"] .input-box textarea {
+        min-height: 26px;
+        padding: 6px 2px !important;
+        font-size: 16px !important;
+    }
+
+    html[data-patient-page="ai"] :where(.img-upload-btn, .send-btn) {
+        width: 38px !important;
+        height: 38px !important;
+        border-radius: 11px !important;
+    }
+
+    html[data-patient-theme="anthropic"] :where(
+        .ai-brief-card:not(.primary),
+        .prompt-chip:not(:first-child),
+        .bubble.ai,
+        .tool-card
+    ) {
+        background-size: 66px 66px !important;
+    }
+}
+
+/* Mobile art direction: fit the full atlas to the device width. */
+@media (max-width: 767px) {
+    html[data-patient-theme="anthropic"] body {
+        background-position: center top, center top !important;
+        background-size: cover, 100% auto !important;
+        background-attachment: scroll, scroll !important;
+    }
+}
+
+/* 2026-08-10 classical book component system */
+html[data-patient-theme="anthropic"] {
+    --patient-book-frame-light: url("/assets/images/patient-classical-book-frame-light-v1.svg");
+    --patient-book-frame-dark: url("/assets/images/patient-classical-book-frame-dark-v1.svg");
+    --patient-control-height: 46px;
+    --patient-card-gutter: clamp(14px, 3.8vw, 20px);
+    --patient-card-padding: clamp(16px, 4vw, 22px);
+}
+
+/* Major light surfaces read as individual leaves of the same book. */
+html[data-patient-theme="anthropic"][data-patient-page="message-compose"] .card,
+html[data-patient-theme="anthropic"][data-patient-page="my-messages"] :where(.page-card, .message-item),
+html[data-patient-theme="anthropic"][data-patient-page="activity"] :where(.info-grid, .last-injection, .prediction-section, .records-section),
+html[data-patient-theme="anthropic"][data-patient-page="profile"] :where(.info-section, .health-grid),
+html[data-patient-theme="anthropic"][data-patient-page="joint"] :where(.monitor-card, .empty-state),
+html[data-patient-theme="anthropic"][data-patient-page="surgery"] .monitor-card,
+html[data-patient-theme="anthropic"][data-patient-page="half-life"] :where(.formula-card, .tabs-container, .reference-section, .result-section),
+html[data-patient-theme="anthropic"][data-patient-page="login"] .login-box,
+html[data-patient-theme="anthropic"][data-patient-page="register"] :where(.form-container, .info-panel, .info-panel-horizontal) {
+    border-style: solid !important;
+    border-width: 1px !important;
+    border-image-source: var(--patient-book-frame-light) !important;
+    border-image-slice: 60 !important;
+    border-image-width: 18px !important;
+    border-image-outset: 0 !important;
+    border-image-repeat: stretch !important;
+    outline: 0 !important;
+}
+
+/* Dark summary cards use the same engraving in warm ivory. */
+html[data-patient-theme="anthropic"][data-patient-page="profile"] .profile-card,
+html[data-patient-theme="anthropic"][data-patient-page="activity"] :where(.activity-card, .ms-status-card),
+html[data-patient-theme="anthropic"][data-patient-page="surgery"] .patient-info-card {
+    border-style: solid !important;
+    border-width: 1px !important;
+    border-image-source: var(--patient-book-frame-dark) !important;
+    border-image-slice: 60 !important;
+    border-image-width: 18px !important;
+    border-image-outset: 0 !important;
+    border-image-repeat: stretch !important;
+    outline: 0 !important;
+}
+
+/* Remove the former single-corner stamp where the complete frame is present. */
+html[data-patient-page="activity"] :where(.last-injection, .prediction-section, .records-section),
+html[data-patient-page="profile"] :where(.info-section, .health-grid),
+html[data-patient-page="joint"] :where(.monitor-card, .empty-state),
+html[data-patient-page="surgery"] :where(.monitor-card, .patient-info-card),
+html[data-patient-page="half-life"] :where(.formula-card, .tabs-container, .reference-section, .result-section),
+html[data-patient-page="message-compose"] .card,
+html[data-patient-page="my-messages"] :where(.page-card, .message-item) {
+    background-image: none !important;
+}
+
+/* A short botanical rule gives headings a chapter-like cadence. */
+html[data-patient-page="message-compose"] .card-title,
+html[data-patient-page="my-messages"] .card-title,
+html[data-patient-page="profile"] .section-title,
+html[data-patient-page="activity"] :where(.last-injection, .prediction-section) .section-title,
+html[data-patient-page="joint"] h3.section-title,
+html[data-patient-page="surgery"] .monitor-card h4,
+html[data-patient-page="half-life"] :where(.formula-title, .reference-title) {
+    align-items: center !important;
+}
+
+html[data-patient-page="message-compose"] .card-title::after,
+html[data-patient-page="my-messages"] .card-title::after,
+html[data-patient-page="profile"] .section-title::after,
+html[data-patient-page="activity"] :where(.last-injection, .prediction-section) .section-title::after,
+html[data-patient-page="joint"] h3.section-title::after,
+html[data-patient-page="surgery"] .monitor-card h4::after,
+html[data-patient-page="half-life"] :where(.formula-title, .reference-title)::after {
+    content: "";
+    flex: 1 1 72px;
+    min-width: 30px;
+    height: 18px;
+    margin-left: 8px;
+    background: var(--patient-divider-image) center / 100% 22px no-repeat;
+    opacity: 0.58;
+    pointer-events: none;
+}
+
+/* Message composition: keep upload affordances compact and proportionate. */
+html[data-patient-page="message-compose"] .content-area {
+    padding: 12px var(--patient-card-gutter) 24px !important;
+}
+
+html[data-patient-page="message-compose"] .card {
+    padding: var(--patient-card-padding) !important;
+    border-radius: 16px !important;
+}
+
+html[data-patient-page="message-compose"] .card-title {
+    margin-bottom: 10px !important;
+    font-size: 1.06rem !important;
+}
+
+html[data-patient-page="message-compose"] .card-title + p {
+    max-width: 48em;
+    margin-bottom: 16px !important;
+    color: var(--patient-text-2) !important;
+    line-height: 1.65;
+}
+
+html[data-patient-page="message-compose"] .form-group {
+    margin-bottom: 16px !important;
+}
+
+html[data-patient-page="message-compose"] :where(.form-input, .form-select) {
+    min-height: var(--patient-control-height);
+}
+
+html[data-patient-page="message-compose"] .form-textarea {
+    min-height: 104px !important;
+    line-height: 1.6;
+}
+
+html[data-patient-page="message-compose"] .upload-area {
+    min-height: 116px;
+    padding: 18px 16px !important;
+    background-color: rgba(250, 249, 245, 0.78) !important;
+    background-image: var(--patient-corner-image) !important;
+    background-repeat: no-repeat !important;
+    background-position: calc(100% + 12px) -12px !important;
+    background-size: 68px 68px !important;
+    border-color: var(--patient-border-strong) !important;
+    box-shadow:
+        inset 0 0 0 3px rgba(250, 249, 245, 0.78),
+        inset 0 0 0 4px var(--patient-ornament-line) !important;
+}
+
+html[data-patient-page="message-compose"] .upload-area :where(i, svg) {
+    width: 30px !important;
+    height: 30px !important;
+    margin-bottom: 4px !important;
+}
+
+html[data-patient-page="message-compose"] .dicom-upload-area {
+    min-height: 200px !important;
+    gap: 7px !important;
+    padding: 17px 14px !important;
+}
+
+html[data-patient-page="message-compose"] .upload-buttons {
+    width: 100%;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px !important;
+    margin-top: 6px !important;
+}
+
+html[data-patient-page="message-compose"] .upload-btn-select {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+    padding: 9px 8px !important;
+    border-radius: 10px !important;
+}
+
+html[data-patient-page="message-compose"] .submit-btn {
+    min-height: 48px;
+    margin-top: 4px !important;
+}
+
+/* Message history: inset the sheet and enlarge filter hit areas. */
+html[data-patient-page="my-messages"] .main-container {
+    padding-top: 12px !important;
+}
+
+html[data-patient-page="my-messages"] .page-card {
+    margin: 0 12px !important;
+    border-radius: 16px !important;
+}
+
+html[data-patient-page="my-messages"] .card-header {
+    padding: 18px 18px 13px !important;
+    border-bottom-color: var(--patient-border) !important;
+}
+
+html[data-patient-page="my-messages"] .card-title {
+    font-size: 1.02rem !important;
+}
+
+html[data-patient-page="my-messages"] .filter-bar {
+    gap: 8px !important;
+    padding: 10px 18px 12px !important;
+    overflow-x: auto;
+}
+
+html[data-patient-page="my-messages"] .filter-btn {
+    min-height: 44px;
+    padding: 8px 16px !important;
+    white-space: nowrap;
+}
+
+html[data-patient-page="my-messages"] .filter-btn.active,
+html[data-patient-page="message-compose"] :where(.filter-btn, .msg-filter-btn).active {
+    color: #faf9f5 !important;
+    background: var(--patient-charcoal) !important;
+    border-color: var(--patient-charcoal) !important;
+}
+
+html[data-patient-page="my-messages"] .messages-list {
+    padding: 0 16px 16px !important;
+}
+
+html[data-patient-page="my-messages"] .message-item {
+    padding: 16px !important;
+    margin-bottom: 12px !important;
+    background-color: rgba(250, 249, 245, 0.92) !important;
+    border-radius: 12px !important;
+}
+
+html[data-patient-page="my-messages"] .message-content {
+    line-height: 1.7 !important;
+}
+
+html[data-patient-page="my-messages"] .retract-btn {
+    width: 40px !important;
+    height: 40px !important;
+    margin-top: -4px;
+}
+
+/* Activity: preserve a 2:2 metric rhythm and readable card density. */
+html[data-patient-page="activity"] .mode-switch-bar,
+html[data-patient-page="activity"] .mobile-container > div:first-child:has(.mode-switch-btn) {
+    margin-right: 14px !important;
+    margin-left: 14px !important;
+    border-radius: 12px !important;
+}
+
+html[data-patient-page="activity"] .mode-switch-btn {
+    min-height: 44px;
+}
+
+html[data-patient-page="activity"] :where(.activity-card, .ms-status-card, .info-grid, .last-injection, .prediction-section, .records-section, .action-toolbar) {
+    margin-right: 14px !important;
+    margin-left: 14px !important;
+}
+
+html[data-patient-page="activity"] :where(.activity-card, .ms-status-card) {
+    padding: 20px !important;
+    border-radius: 16px !important;
+}
+
+html[data-patient-page="activity"] .info-item {
+    min-height: 104px;
+    padding: 14px 10px !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+html[data-patient-page="activity"] :where(.last-injection, .prediction-section, .records-section) {
+    padding: 18px !important;
+    border-radius: 16px !important;
+}
+
+html[data-patient-page="activity"] :where(.record-injection-btn, .btn-primary) {
+    min-height: 48px;
+}
+
+html[data-patient-page="activity"] :where(.pagination-btn, .pagination-page-btn) {
+    min-width: 40px;
+    height: 40px;
+}
+
+/* Profile: make the identity card the cover and the record groups inner leaves. */
+html[data-patient-page="profile"] .profile-card {
+    margin: 8px 14px 16px !important;
+    padding: 25px 20px 21px !important;
+    border-radius: 18px !important;
+}
+
+html[data-patient-page="profile"] .avatar {
+    width: 62px !important;
+    height: 62px !important;
+}
+
+html[data-patient-page="profile"] .info-section {
+    margin: 0 14px 14px !important;
+    padding: 18px 18px 6px !important;
+    border-radius: 16px !important;
+}
+
+html[data-patient-page="profile"] .section-title {
+    margin-bottom: 11px !important;
+    padding-bottom: 9px !important;
+    font-size: 0.98rem !important;
+    border-bottom: 0 !important;
+}
+
+html[data-patient-page="profile"] .info-item {
+    min-height: 48px;
+    padding: 10px 0 !important;
+}
+
+html[data-patient-page="profile"] .health-grid {
+    gap: 1px !important;
+    border-radius: 13px !important;
+}
+
+html[data-patient-page="profile"] .health-item {
+    min-height: 126px;
+    padding: 15px 10px !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+html[data-patient-page="profile"] :where(.edit-input, .edit-field, .form-group input) {
+    min-height: 44px;
+}
+
+html[data-patient-page="profile"] .profile-actions :where(button, .btn) {
+    min-height: 46px;
+}
+
+/* Target joints: one calm form leaf followed by clearly separated records. */
+html[data-patient-page="joint"] .content-area {
+    padding: 12px 14px 22px !important;
+}
+
+html[data-patient-page="joint"] .monitor-card {
+    padding: 18px !important;
+    border-radius: 16px !important;
+}
+
+html[data-patient-page="joint"] .tip {
+    padding: 12px 13px !important;
+    margin-bottom: 16px !important;
+    line-height: 1.6;
+}
+
+html[data-patient-page="joint"] .form-group {
+    margin-bottom: 14px !important;
+}
+
+html[data-patient-page="joint"] .form-group :where(input, select) {
+    min-height: var(--patient-control-height);
+}
+
+html[data-patient-page="joint"] .form-group textarea {
+    min-height: 88px !important;
+    line-height: 1.6;
+}
+
+html[data-patient-page="joint"] .btn {
+    min-height: 48px;
+}
+
+html[data-patient-page="joint"] h3.section-title {
+    margin: 19px 2px 11px !important;
+    font-size: 1rem !important;
+}
+
+html[data-patient-page="joint"] .empty-state {
+    padding: 24px 18px !important;
+    border-radius: 14px !important;
+}
+
+/* Surgery: retain its compact dashboard proportions and add editorial framing. */
+html[data-patient-page="surgery"] .surgery-page {
+    gap: 13px !important;
+}
+
+html[data-patient-page="surgery"] .tab-bar button {
+    min-height: 48px;
+    padding: 10px 5px !important;
+}
+
+html[data-patient-page="surgery"] .monitor-card {
+    padding: 16px !important;
+    border-radius: 14px !important;
+}
+
+html[data-patient-page="surgery"] .patient-info-card {
+    min-height: 108px;
+    padding: 16px !important;
+    gap: 10px 16px !important;
+    border-radius: 14px !important;
+}
+
+html[data-patient-page="surgery"] .form-group :where(input, select) {
+    min-height: var(--patient-control-height);
+}
+
+html[data-patient-page="surgery"] .form-group textarea {
+    min-height: 88px;
+    line-height: 1.6;
+}
+
+html[data-patient-page="surgery"] :where(.btn, .quick-alert-btn) {
+    min-height: 44px;
+}
+
+html[data-patient-page="surgery"] .current-monitoring .empty-state {
+    padding: 24px 18px !important;
+}
+
+/* Half-life calculator: stronger hierarchy without making the long form feel heavy. */
+html[data-patient-page="half-life"] .main-content {
+    padding: var(--patient-card-gutter) !important;
+}
+
+html[data-patient-page="half-life"] :where(.formula-card, .reference-section) {
+    padding: var(--patient-card-padding) !important;
+    border-radius: 16px !important;
+}
+
+html[data-patient-page="half-life"] .tabs-container {
+    border-radius: 16px !important;
+}
+
+html[data-patient-page="half-life"] .tabs-header {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(72px, 1fr));
+}
+
+html[data-patient-page="half-life"] .tab-btn {
+    min-width: 0 !important;
+    min-height: 58px;
+    padding: 8px 6px !important;
+}
+
+html[data-patient-page="half-life"] .tab-content {
+    padding: 20px 18px !important;
+}
+
+html[data-patient-page="half-life"] .form-group {
+    margin-bottom: 16px !important;
+}
+
+html[data-patient-page="half-life"] .form-row > .form-group {
+    min-width: 0;
+}
+
+html[data-patient-page="half-life"] .form-group :where(input, select) {
+    min-width: 0;
+    max-width: 100%;
+    min-height: var(--patient-control-height);
+}
+
+html[data-patient-page="half-life"] :where(.calc-btn, .action-bar .btn) {
+    min-height: 48px;
+}
+
+html[data-patient-page="half-life"] .action-bar {
+    isolation: isolate;
+    padding: 12px 15px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    border-top: 1px solid var(--patient-ornament-line-strong) !important;
+    box-shadow:
+        inset 0 3px 0 rgba(250, 249, 245, 0.86),
+        inset 0 4px 0 var(--patient-ornament-line),
+        0 -12px 30px rgba(48, 48, 46, 0.07) !important;
+}
+
+html[data-patient-page="half-life"] .action-bar::before {
+    content: "";
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    width: min(320px, 76vw);
+    height: 20px;
+    transform: translateX(-50%);
+    background: var(--patient-divider-image) center / contain no-repeat;
+    opacity: 0.68;
+    pointer-events: none;
+}
+
+/* Login and registration controls share the same comfortable touch scale. */
+html[data-patient-page="login"] :where(input, select, .login-btn),
+html[data-patient-page="register"] :where(input, select, textarea, .btn, button[type="submit"]) {
+    min-height: var(--patient-control-height);
+}
+
+@media (max-width: 359px) {
+    html[data-patient-page="message-compose"] .upload-buttons {
+        grid-template-columns: 1fr;
+    }
+
+    html[data-patient-page="message-compose"] .dicom-upload-area {
+        min-height: 246px !important;
+    }
+
+    html[data-patient-page="half-life"] .tabs-header {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    html[data-patient-theme="anthropic"][data-patient-page="message-compose"] .card,
+    html[data-patient-theme="anthropic"][data-patient-page="my-messages"] :where(.page-card, .message-item),
+    html[data-patient-theme="anthropic"][data-patient-page="activity"] :where(.info-grid, .last-injection, .prediction-section, .records-section),
+    html[data-patient-theme="anthropic"][data-patient-page="profile"] :where(.profile-card, .info-section, .health-grid),
+    html[data-patient-theme="anthropic"][data-patient-page="joint"] :where(.monitor-card, .empty-state),
+    html[data-patient-theme="anthropic"][data-patient-page="surgery"] :where(.monitor-card, .patient-info-card),
+    html[data-patient-theme="anthropic"][data-patient-page="half-life"] :where(.formula-card, .tabs-container, .reference-section, .result-section) {
+        border-image-width: 16px !important;
+    }
+}
+
+@media (min-width: 640px) {
+    html[data-patient-page="message-compose"] .mobile-container,
+    html[data-patient-page="my-messages"] .mobile-container,
+    html[data-patient-page="joint"] .mobile-container {
+        max-width: 720px !important;
+    }
+
+    html[data-patient-page="activity"] .mobile-container,
+    html[data-patient-page="profile"] .mobile-container {
+        max-width: 640px !important;
+    }
+
+    html[data-patient-page="surgery"] .mobile-container {
+        max-width: 760px !important;
+    }
+
+    html[data-patient-page="half-life"] .mobile-container {
+        max-width: 920px !important;
+    }
+
+    html[data-patient-page="activity"] .info-grid,
+    html[data-patient-page="profile"] .health-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    }
+
+    html[data-patient-page="activity"] :where(.info-grid, .last-injection, .prediction-section, .records-section),
+    html[data-patient-page="profile"] .info-section {
+        max-width: none !important;
+    }
+
+    html[data-patient-page="activity"] .info-item {
+        border-bottom: 0 !important;
+    }
+
+    html[data-patient-page="activity"] .info-item:nth-child(2) {
+        border-right: 1px solid var(--patient-border) !important;
+    }
+
+    html[data-patient-page="surgery"] .patient-info-card {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        min-height: 88px;
+    }
+
+    html[data-patient-page="message-compose"] .btn-container {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    html[data-patient-page="message-compose"] .submit-btn {
+        min-width: 200px !important;
+    }
+
+    html[data-patient-page="half-life"] .action-bar {
+        right: auto !important;
+        left: 50% !important;
+        width: min(920px, 100%) !important;
+        transform: translateX(-50%);
+        border-radius: 16px 16px 0 0;
+    }
+}
+
+/* ==========================================================================
+   医学影像 / MPR · 暗色诊断画布 token 修正
+   放在文件末尾以保证高于通用编辑风 token 的层叠优先级。
+   ========================================================================== */
+html[data-patient-theme="anthropic"][data-patient-page="viewer"],
+html[data-patient-theme="anthropic"][data-patient-page="mpr"] {
+    color-scheme: dark;
+    --bg-base: #0d0d0c;
+    --bg-surface: #181715;
+    --bg-elevated: #24211e;
+    --bg-hover: #302c28;
+    --bg-active: #3a342f;
+    --border: rgba(236, 224, 211, 0.13);
+    --border-light: rgba(236, 224, 211, 0.24);
+    --text: #f2ece4;
+    --text-sec: #b8aea3;
+    --text-muted: #847a70;
+    --accent: #d87955;
+    --accent-bg: rgba(216, 121, 85, 0.13);
+    --accent-hover: #e18a68;
+    --blue: #d87955;
+    --blue-bg: rgba(216, 121, 85, 0.13);
+    --purple: #d87955;
+    --teal: #d87955;
+}
+
+html[data-patient-theme="anthropic"][data-patient-page="viewer"] :where(.header, .logo, h1, .nav-links a, .sidebar, .toolbar),
+html[data-patient-theme="anthropic"][data-patient-page="mpr"] :where(.header, .header h1, .header-title, .nav-links a, .mpr-sidebar, .view-header, .view-toolbar) {
+    color: var(--text);
+}
+
+html[data-patient-theme="anthropic"][data-patient-page="viewer"] .header,
+html[data-patient-theme="anthropic"][data-patient-page="mpr"] .header {
+    background: var(--bg-surface) !important;
+    border-color: var(--border) !important;
+}
+
+html[data-patient-theme="anthropic"][data-patient-page="viewer"] .header h1,
+html[data-patient-theme="anthropic"][data-patient-page="mpr"] .header h1 {
+    color: var(--text) !important;
+    font-family: var(--ed-sans, "Aptos", "Segoe UI Variable", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif) !important;
+    letter-spacing: 0 !important;
+}
+
+/* ==========================================================================
+   2026-12-19 · 组件留白与页面一致性修正
+   1. 统一移动端页面 16px 安全边距与 14px 书页描边，避免组件贴边/压线
+   2. 统一子页面顶栏为暖纸色编辑风（与 AI 助手 / 马塔西单抗一致）
+   3. 患者登录页与医生 / 管理员登录页保持同一张登录卡片语言
+   ========================================================================== */
+
+html[data-patient-theme="anthropic"] {
+    --patient-card-gutter: 16px;
+    --patient-card-padding: clamp(18px, 4.6vw, 24px);
+}
+
+/* 书页描边缩至 14px，卡片内边距至少 18px，内容不再压到装饰线 */
+html[data-patient-theme="anthropic"][data-patient-page="message-compose"] .card,
+html[data-patient-theme="anthropic"][data-patient-page="my-messages"] :where(.page-card, .message-item),
+html[data-patient-theme="anthropic"][data-patient-page="activity"] :where(.info-grid, .last-injection, .prediction-section, .records-section),
+html[data-patient-theme="anthropic"][data-patient-page="profile"] :where(.profile-card, .info-section, .health-grid),
+html[data-patient-theme="anthropic"][data-patient-page="joint"] :where(.monitor-card, .empty-state),
+html[data-patient-theme="anthropic"][data-patient-page="joint-legacy"] :where(.monitor-card, .empty-state),
+html[data-patient-theme="anthropic"][data-patient-page="surgery"] :where(.monitor-card, .patient-info-card),
+html[data-patient-theme="anthropic"][data-patient-page="half-life"] :where(.formula-card, .tabs-container, .reference-section, .result-section),
+html[data-patient-theme="anthropic"][data-patient-page="login"] .login-box,
+html[data-patient-theme="anthropic"][data-patient-page="register"] :where(.form-container, .info-panel, .info-panel-horizontal) {
+    border-image-width: 14px !important;
+}
+
+/* ---------- 统一移动端页面留白 ---------- */
+html[data-patient-page="message-compose"] .mobile-container {
+    padding-bottom: 0 !important;
+}
+html[data-patient-page="message-compose"] .content-area {
+    padding: 14px 16px 96px !important;
+}
+
+html[data-patient-page="my-messages"] .main-container {
+    padding: 14px 0 96px !important;
+}
+html[data-patient-page="my-messages"] .page-card {
+    margin: 0 16px !important;
+}
+html[data-patient-page="my-messages"] .message-item {
+    padding: 18px 16px !important;
+}
+
+html[data-patient-page="activity"] .mode-switch-bar,
+html[data-patient-page="activity"] .mobile-container > div:first-child:has(.mode-switch-btn) {
+    margin-right: 16px !important;
+    margin-left: 16px !important;
+}
+html[data-patient-page="activity"] :where(.activity-card, .ms-status-card, .info-grid, .last-injection, .prediction-section, .records-section, .action-toolbar) {
+    margin-right: 16px !important;
+    margin-left: 16px !important;
+}
+html[data-patient-page="activity"] :where(.activity-card, .ms-status-card) {
+    padding: 20px !important;
+}
+html[data-patient-page="activity"] :where(.last-injection, .prediction-section, .records-section) {
+    padding: 20px 18px !important;
+}
+
+html[data-patient-page="profile"] .profile-card {
+    margin: 12px 16px 16px !important;
+    padding: 25px 20px 21px !important;
+}
+html[data-patient-page="profile"] .info-section {
+    margin: 0 16px 14px !important;
+    padding: 18px 18px 8px !important;
+}
+
+html[data-patient-page="joint"] .content-area {
+    padding: 16px 16px 96px !important;
+}
+html[data-patient-page="joint"] .monitor-card {
+    padding: 18px !important;
+}
+
+/* 靶关节（旧版）此前组件直接贴屏幕边：补足页面边距与卡片内边距 */
+html[data-patient-page="joint-legacy"] .main-container {
+    padding: 0 16px 40px !important;
+}
+html[data-patient-page="joint-legacy"] .mobile-header {
+    margin: 0 -16px 14px !important;
+    padding: 12px 16px !important;
+    border-radius: 0 0 14px 14px;
+}
+html[data-patient-page="joint-legacy"] .info-banner {
+    margin: 0 0 14px !important;
+    padding: 13px 14px !important;
+    border-radius: 12px !important;
+    border-left-width: 3px !important;
+    line-height: 1.65 !important;
+}
+html[data-patient-page="joint-legacy"] .stat-grid {
+    gap: 12px !important;
+    margin-bottom: 16px !important;
+}
+html[data-patient-page="joint-legacy"] .stat-box {
+    padding: 16px 12px !important;
+    border: 1px solid var(--patient-border) !important;
+    border-radius: 14px !important;
+    background: rgba(255, 253, 248, 0.95) !important;
+    box-shadow: var(--patient-shadow-sm) !important;
+}
+html[data-patient-page="joint-legacy"] .stat-box .num {
+    font-family: var(--patient-serif, var(--ed-serif)) !important;
+    font-size: 26px !important;
+    line-height: 1.2;
+}
+html[data-patient-page="joint-legacy"] .stat-box .label {
+    color: var(--patient-text-3) !important;
+    font-size: 12px !important;
+}
+html[data-patient-page="joint-legacy"] .monitor-card {
+    margin-bottom: 16px !important;
+    padding: 18px !important;
+    border-radius: 16px !important;
+}
+html[data-patient-page="joint-legacy"] .monitor-card h4 {
+    color: var(--patient-text) !important;
+    font-family: var(--patient-serif, var(--ed-serif)) !important;
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+    margin-bottom: 14px !important;
+}
+html[data-patient-page="joint-legacy"] .section-title {
+    margin: 20px 2px 12px !important;
+    color: var(--patient-text) !important;
+    font-family: var(--patient-serif, var(--ed-serif)) !important;
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+}
+html[data-patient-page="joint-legacy"] .form-group {
+    margin-bottom: 14px !important;
+}
+html[data-patient-page="joint-legacy"] .form-group label {
+    color: var(--patient-text-2) !important;
+    font-size: 13px !important;
+    margin-bottom: 6px !important;
+}
+html[data-patient-page="joint-legacy"] .form-group :where(input, select, textarea) {
+    min-height: 46px;
+    padding: 11px 13px !important;
+    border: 1px solid var(--patient-border-strong) !important;
+    border-radius: 10px !important;
+    background: rgba(255, 253, 248, 0.94) !important;
+    color: var(--patient-text) !important;
+    font-size: 14px !important;
+}
+html[data-patient-page="joint-legacy"] .form-group textarea {
+    min-height: 88px !important;
+    line-height: 1.6;
+}
+html[data-patient-page="joint-legacy"] .form-group .checkbox-label {
+    color: var(--patient-text) !important;
+}
+html[data-patient-page="joint-legacy"] .btn-primary {
+    min-height: 48px;
+    border-radius: 12px !important;
+    background: var(--patient-charcoal, #30302e) !important;
+    color: #fffaf2 !important;
+    box-shadow: 0 8px 20px rgba(45, 42, 38, 0.16) !important;
+}
+html[data-patient-page="joint-legacy"] .joint-item {
+    padding: 14px 0 !important;
+    border-bottom-color: var(--patient-border) !important;
+}
+html[data-patient-page="joint-legacy"] .joint-info .name { color: var(--patient-text) !important; }
+html[data-patient-page="joint-legacy"] .joint-info .meta { color: var(--patient-text-3) !important; }
+html[data-patient-page="joint-legacy"] .empty-state {
+    padding: 36px 20px !important;
+    color: var(--patient-text-3) !important;
+}
+
+html[data-patient-page="surgery"] .mobile-container {
+    padding: 0 0 32px !important;
+}
+html[data-patient-page="surgery"] .main-container {
+    padding: 0 16px !important;
+}
+html[data-patient-page="surgery"] .surgery-page {
+    gap: 14px !important;
+}
+html[data-patient-page="surgery"] .surgery-header {
+    align-items: center;
+    padding: 18px 2px 8px !important;
+}
+html[data-patient-page="surgery"] .surgery-header h1 {
+    font-family: var(--patient-serif, var(--ed-serif)) !important;
+    font-size: 1.55rem !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.02em !important;
+}
+html[data-patient-page="surgery"] .surgery-kicker {
+    display: inline-block;
+    margin-bottom: 2px;
+    font-size: 11px !important;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+html[data-patient-page="surgery"] .quick-alert-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px !important;
+    background: rgba(255, 253, 248, 0.86) !important;
+    border: 1px solid rgba(181, 74, 64, 0.22) !important;
+}
+html[data-patient-page="surgery"] .monitor-card {
+    margin-bottom: 14px;
+    padding: 18px !important;
+}
+html[data-patient-page="surgery"] :where(.form-group input, .form-group select, .form-group textarea) {
+    border-radius: 10px !important;
+    border-color: var(--patient-border-strong) !important;
+    background: rgba(255, 253, 248, 0.94) !important;
+}
+
+html[data-patient-page="half-life"] .main-content {
+    padding: 16px !important;
+}
+html[data-patient-page="half-life"] .tip-box {
+    margin: 14px 16px 0 !important;
+}
+html[data-patient-page="half-life"] :where(.formula-card, .reference-section, .result-section) {
+    padding: 20px 18px !important;
+}
+html[data-patient-page="half-life"] .tabs-container {
+    overflow: hidden;
+}
+
+html[data-patient-page="register"] .info-panel-horizontal,
+html[data-patient-page="register"] .form-container {
+    margin-right: 16px !important;
+    margin-left: 16px !important;
+    padding: 20px 18px !important;
+}
+html[data-patient-page="register"] .header {
+    padding: 8px 16px 0 !important;
+}
+html[data-patient-page="register"] .container {
+    padding-right: 0 !important;
+    padding-left: 0 !important;
+}
+
+/* ---------- 统一子页面顶栏：暖纸色编辑风 ---------- */
+html[data-patient-page="joint-legacy"] .mobile-header,
+html[data-patient-page="half-life"] .mobile-header {
+    color: var(--patient-text) !important;
+    background: rgba(250, 249, 245, 0.92) !important;
+    border-bottom: 1px solid var(--patient-border) !important;
+    box-shadow: 0 6px 20px rgba(48, 48, 46, 0.045) !important;
+    backdrop-filter: blur(16px) saturate(1.05);
+    -webkit-backdrop-filter: blur(16px) saturate(1.05);
+}
+html[data-patient-page="joint-legacy"] .header-title,
+html[data-patient-page="half-life"] .header-title {
+    color: var(--patient-text) !important;
+    font-family: var(--patient-serif, var(--ed-serif)) !important;
+    font-size: 1.05rem !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+}
+html[data-patient-page="joint-legacy"] .header-title a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    margin-right: 2px !important;
+    border-radius: 10px;
+    color: var(--patient-accent-dark) !important;
+    background: var(--patient-surface-muted);
+    border: 1px solid var(--patient-border);
+}
+html[data-patient-page="joint-legacy"] .header-title svg,
+html[data-patient-page="half-life"] .header-title svg {
+    color: var(--patient-accent-dark);
+}
+html[data-patient-page="joint-legacy"] .header-user {
+    color: var(--patient-text-2) !important;
+    font-size: 0.84rem !important;
+}
+html[data-patient-page="joint-legacy"] .header-user svg {
+    color: var(--patient-accent-dark);
+}
+html[data-patient-page="half-life"] .back-btn {
+    color: var(--patient-text) !important;
+    background: rgba(255, 253, 248, 0.82) !important;
+    border: 1px solid var(--patient-border) !important;
+    border-radius: 10px !important;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 8px 12px;
+}
+html[data-patient-page="half-life"] .back-btn:hover {
+    background: var(--patient-accent-soft) !important;
+    color: var(--patient-accent-dark) !important;
+}
+
+/* 新建留言顶部标题栏与其它患者页顶栏同高、同字族 */
+html[data-patient-page="message-compose"] .mobile-container > div:first-child:has(.tab-btn) {
+    min-height: 54px;
+    align-items: center;
+    background: rgba(250, 249, 245, 0.92) !important;
+    border-bottom: 1px solid var(--patient-border) !important;
+    box-shadow: 0 6px 20px rgba(48, 48, 46, 0.04);
+    backdrop-filter: blur(16px) saturate(1.05);
+    -webkit-backdrop-filter: blur(16px) saturate(1.05);
+}
+html[data-patient-page="message-compose"] .tab-btn {
+    padding: 15px 2px !important;
+    color: var(--patient-text) !important;
+    font-family: var(--patient-serif, var(--ed-serif)) !important;
+    font-size: 1.05rem !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.015em;
+    text-align: left;
+    border-bottom: 2px solid var(--patient-accent) !important;
+}
+
+/* ---------- 患者登录页：与医生 / 管理员登录页统一 ---------- */
+html[data-patient-theme="anthropic"][data-patient-page="login"] body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px 16px !important;
+    color: var(--patient-text) !important;
+    background-color: var(--patient-bg) !important;
+    background-image:
+        linear-gradient(180deg, rgba(245, 244, 237, 0.76), rgba(250, 249, 245, 0.93)),
+        url("/assets/images/patient-classical-care-atlas-wide-v2.webp") !important;
+    background-repeat: no-repeat, no-repeat !important;
+    background-position: center top, 82% top !important;
+    background-size: cover, max(1040px, 100vw) auto !important;
+    background-attachment: fixed, fixed !important;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] body::before {
+    display: none !important;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .login-container {
+    width: 100%;
+    max-width: 440px !important;
+    margin: 0 auto;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .login-box {
+    width: 100%;
+    padding: 42px 36px 30px !important;
+    background: rgba(250, 249, 245, 0.95) !important;
+    border: 1px solid var(--patient-border) !important;
+    border-radius: 18px !important;
+    box-shadow:
+        0 0 0 1px rgba(77, 76, 72, 0.035),
+        0 24px 58px rgba(48, 48, 46, 0.13) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .login-box::before,
+html[data-patient-theme="anthropic"][data-patient-page="login"] .login-box::after {
+    display: none !important;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .login-box > * {
+    position: relative;
+    z-index: 1;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .login-header {
+    margin-bottom: 28px !important;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .logo-circle {
+    width: 64px !important;
+    height: 64px !important;
+    margin: 0 auto 16px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fffaf2 !important;
+    background: var(--patient-accent-dark, #ad5034) !important;
+    border: 1px solid rgba(255, 250, 242, 0.28) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 14px 30px rgba(173, 80, 52, 0.24) !important;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .logo-circle svg {
+    width: 30px !important;
+    height: 30px !important;
+    stroke-width: 1.75 !important;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .login-header h1 {
+    margin-bottom: 8px !important;
+    color: var(--patient-text) !important;
+    font-family: var(--patient-serif, var(--ed-serif)) !important;
+    font-size: 1.85rem !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.02em !important;
+    line-height: 1.2;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .login-header p {
+    color: var(--patient-text-2) !important;
+    font-size: 0.92rem !important;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .form-group {
+    margin-bottom: 18px !important;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .form-group label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px !important;
+    color: var(--patient-text-2) !important;
+    font-size: 0.88rem !important;
+    font-weight: 600 !important;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .form-group label svg {
+    width: 17px !important;
+    height: 17px !important;
+    color: var(--patient-accent-dark) !important;
+    stroke-width: 1.85;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .form-group input {
+    min-height: 50px !important;
+    padding: 13px 52px 13px 15px !important;
+    color: var(--patient-text) !important;
+    background: rgba(255, 253, 248, 0.94) !important;
+    border: 1px solid var(--patient-border-strong) !important;
+    border-radius: 11px !important;
+    font-size: 1rem !important;
+    box-shadow: none !important;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .form-group input::placeholder {
+    color: var(--patient-text-3) !important;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .form-group input:focus {
+    border-color: var(--patient-accent) !important;
+    background: var(--patient-surface) !important;
+    box-shadow: 0 0 0 3px rgba(201, 100, 66, 0.12) !important;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .toggle-password {
+    right: 12px !important;
+    width: 34px !important;
+    height: 34px !important;
+    color: var(--patient-text-3) !important;
+    border-radius: 9px !important;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .toggle-password:hover {
+    color: var(--patient-accent-dark) !important;
+    background: var(--patient-accent-soft) !important;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .form-options {
+    margin: 4px 0 20px !important;
+    font-size: 0.86rem !important;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .remember-me input {
+    width: 16px !important;
+    height: 16px !important;
+    accent-color: var(--patient-accent-dark) !important;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .login-btn {
+    min-height: 50px !important;
+    padding: 15px 18px !important;
+    color: #fffaf2 !important;
+    background: var(--patient-charcoal, #30302e) !important;
+    border: 1px solid var(--patient-charcoal, #30302e) !important;
+    border-radius: 11px !important;
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+    box-shadow: 0 8px 20px rgba(45, 42, 38, 0.16) !important;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .login-btn:hover {
+    background: var(--ed-charcoal-hover, #3d3d3a) !important;
+    box-shadow: 0 12px 24px rgba(45, 42, 38, 0.18) !important;
+    transform: translateY(-1px);
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .register-link {
+    margin-top: 18px !important;
+    color: var(--patient-text-2) !important;
+    font-size: 0.88rem !important;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .register-link a {
+    color: var(--patient-accent-dark) !important;
+    font-weight: 600 !important;
+    text-decoration: none;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .register-link a:hover {
+    text-decoration: underline;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .login-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 12px;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--patient-border);
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .login-footer a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--patient-text-2) !important;
+    font-size: 0.86rem !important;
+    font-weight: 500 !important;
+    text-decoration: none !important;
+    white-space: nowrap;
+    transition: color 160ms ease;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .login-footer a svg {
+    width: 15px !important;
+    height: 15px !important;
+    stroke-width: 1.8;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .login-footer a:hover {
+    color: var(--patient-accent-dark) !important;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .login-footer .divider {
+    margin: 0;
+    padding: 0;
+    color: var(--patient-text-4);
+    font-size: 0.78rem;
+}
+html[data-patient-theme="anthropic"][data-patient-page="login"] .login-footer .divider::before,
+html[data-patient-theme="anthropic"][data-patient-page="login"] .login-footer .divider::after {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    html[data-patient-theme="anthropic"][data-patient-page="login"] .login-box {
+        padding: 34px 24px 26px !important;
+        border-radius: 16px !important;
+    }
+    html[data-patient-theme="anthropic"][data-patient-page="login"] .logo-circle {
+        width: 58px !important;
+        height: 58px !important;
+        border-radius: 16px !important;
+    }
+    html[data-patient-theme="anthropic"][data-patient-page="login"] .login-header h1 {
+        font-size: 1.55rem !important;
+    }
+    html[data-patient-theme="anthropic"][data-patient-page="login"] .form-group input {
+        min-height: 46px !important;
+        font-size: 0.95rem !important;
+    }
+    html[data-patient-theme="anthropic"][data-patient-page="login"] .login-btn {
+        min-height: 46px !important;
+        font-size: 0.96rem !important;
+    }
+}
+
+/* ---------- 统一的移动端子页面顶栏（消息记录 / 个人资料 / 注射记录 / 靶关节） ---------- */
+.ed-mobile-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 54px;
+    margin: 0;
+    padding: 9px 16px;
+    color: var(--patient-text, #141413);
+    background: rgba(250, 249, 245, 0.92);
+    border-bottom: 1px solid var(--patient-border, rgba(77, 76, 72, 0.14));
+    box-shadow: 0 6px 20px rgba(48, 48, 46, 0.045);
+    backdrop-filter: blur(16px) saturate(1.05);
+    -webkit-backdrop-filter: blur(16px) saturate(1.05);
+    box-sizing: border-box;
+}
+
+.ed-mobile-topbar-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 auto;
+    color: #fffaf2;
+    background: var(--patient-accent-dark, #ad5034);
+    border: 1px solid rgba(255, 250, 242, 0.26);
+    border-radius: 10px;
+    box-shadow: 0 8px 18px rgba(173, 80, 52, 0.18);
+}
+
+.ed-mobile-topbar-icon svg,
+.ed-mobile-topbar-icon i { width: 17px; height: 17px; }
+
+.ed-mobile-topbar-copy { min-width: 0; }
+
+.ed-mobile-topbar-copy h1 {
+    margin: 0;
+    color: var(--patient-text, #141413);
+    font-family: var(--patient-serif, var(--ed-serif, "Iowan Old Style", "Songti SC", Georgia, serif));
+    font-size: 1.06rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ed-mobile-topbar-copy p {
+    margin: 1px 0 0;
+    color: var(--patient-text-3, #87867f);
+    font-size: 11.5px;
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+html[data-patient-page="my-messages"] .main-container {
+    padding: 0 0 96px !important;
+}
+html[data-patient-page="my-messages"] .page-card {
+    margin: 14px 16px 0 !important;
+}
+html[data-patient-page="my-messages"] .page-card .card-header {
+    display: none !important;
+}
+html[data-patient-page="my-messages"] .filter-bar {
+    padding-top: 16px !important;
+}
+
+html[data-patient-page="profile"] .profile-card {
+    margin: 14px 16px 16px !important;
+}
+
+html[data-patient-page="activity"] .mobile-container > .ed-mobile-topbar + div:has(.mode-switch-btn) {
+    margin: 12px 16px 0 !important;
+}
+
+html[data-patient-page="joint"] .content-area {
+    padding: 12px 16px 96px !important;
+}
+
+html.embed-mode[data-patient-page="my-messages"] .main-container {
+    padding-bottom: 12px !important;
+}
+html.embed-mode[data-patient-page="profile"] .mobile-container {
+    padding-bottom: 16px !important;
+}
+html.embed-mode[data-patient-page="joint"] .content-area {
+    padding-bottom: 20px !important;
+}
+html.embed-mode[data-patient-page="activity"] .action-toolbar {
+    padding-bottom: 16px !important;
+}
+
+/* ---------- AI 助手顶栏与统一 16px 安全边距对齐 ---------- */
+html[data-patient-page="ai"] body:not(.embed-mode) .header {
+    height: calc(56px + var(--safe-top, 0px)) !important;
+    padding: var(--safe-top, 0px) 16px 0 16px !important;
+}
+html[data-patient-page="ai"] body:not(.embed-mode) .header-brand {
+    padding: 0 4px !important;
+}
+html[data-patient-page="ai"] .header-brand-mark {
+    background: var(--patient-accent-dark, #ad5034) !important;
+}
+html[data-patient-page="ai"] .header-brand-copy strong {
+    font-family: var(--patient-serif, var(--ed-serif)) !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.015em !important;
+}
+html[data-patient-page="ai"] .header-actions {
+    background: rgba(255, 253, 248, 0.82) !important;
+    border-color: var(--patient-border, rgba(77, 76, 72, 0.14)) !important;
+}
+
+/* ---------- 半衰期计算器底部操作栏与顶栏统一 ---------- */
+html[data-patient-page="half-life"] .mobile-header,
+html[data-patient-page="joint-legacy"] .mobile-header {
+    display: flex;
+    align-items: center;
+    min-height: 54px;
+    padding: 10px 16px !important;
+}
+html[data-patient-page="half-life"] .header-top,
+html[data-patient-page="joint-legacy"] .header-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+html[data-patient-page="half-life"] .main-content {
+    padding-bottom: 96px !important;
+}
+html[data-patient-page="half-life"] .action-bar {
+    max-width: 480px;
+    margin: 0 auto;
+    background: rgba(250, 249, 245, 0.96) !important;
+    border-top: 1px solid var(--patient-border) !important;
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -10px 28px rgba(48, 48, 46, 0.08) !important;
+    backdrop-filter: blur(16px) saturate(1.05);
+    -webkit-backdrop-filter: blur(16px) saturate(1.05);
+}
+html[data-patient-page="half-life"] .action-bar .btn {
+    min-height: 44px;
+    border-radius: 11px !important;
+    border: 1px solid var(--patient-border-strong);
+    background: rgba(255, 253, 248, 0.94);
+    color: var(--patient-text);
+    font-weight: 600;
+}
+html[data-patient-page="half-life"] .action-bar .btn.btn-primary {
+    background: var(--patient-charcoal, #30302e) !important;
+    border-color: var(--patient-charcoal, #30302e) !important;
+    color: #fffaf2 !important;
+}
+@media (min-width: 1024px) {
+    html[data-patient-page="half-life"] .action-bar {
+        max-width: 920px;
+    }
+}
+
+html[data-patient-page="profile"] .main-container {
+    padding-top: 0 !important;
+    padding-bottom: 70px !important;
+}
+html.embed-mode[data-patient-page="profile"] .main-container {
+    padding-bottom: 0 !important;
+}
+
+/* 注册页由 body 提供 20px 安全边距，卡片不再叠加左右外边距以免横向溢出 */
+html[data-patient-page="register"] .info-panel-horizontal,
+html[data-patient-page="register"] .form-container {
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+}
+
+/* ==========================================================================
+   2026-12-19 · Editorial v2 响应式背景组
+   宽屏（≥768px）使用 wide 横版，移动端使用 portrait 竖版，全部 cover 铺满，
+   彻底消除旧图在长屏手机 / 窄窗口底部留白的问题。
+   ========================================================================== */
+html[data-patient-theme="anthropic"] {
+    --patient-atlas-wide: url("/assets/images/patient-classical-care-atlas-wide-v2.webp");
+    --patient-atlas-portrait: url("/assets/images/patient-classical-care-atlas-portrait-v2.webp");
+    --patient-wash-wide: url("/assets/images/patient-classical-care-wash-wide-v2.webp");
+    --patient-wash-portrait: url("/assets/images/patient-classical-care-wash-portrait-v2.webp");
+    --patient-page-image: var(--patient-atlas-wide);
+    --patient-page-wash-image: var(--patient-wash-wide);
+    --patient-atlas-image: var(--patient-atlas-wide);
+    --gradient-login:
+        linear-gradient(rgba(245, 244, 237, 0.62), rgba(250, 249, 245, 0.84)),
+        var(--patient-atlas-wide) center / cover no-repeat;
+}
+
+@media (max-width: 767px) {
+    html[data-patient-theme="anthropic"] {
+        --patient-page-image: var(--patient-atlas-portrait);
+        --patient-page-wash-image: var(--patient-wash-portrait);
+        --patient-atlas-image: var(--patient-atlas-portrait);
+        --gradient-login:
+            linear-gradient(rgba(245, 244, 237, 0.56), rgba(250, 249, 245, 0.80)),
+            var(--patient-atlas-portrait) center / cover no-repeat;
+    }
+}
+
+html[data-patient-theme="anthropic"] body {
+    background-color: var(--patient-bg) !important;
+    background-image:
+        linear-gradient(180deg, rgba(245, 244, 237, 0.56), rgba(250, 249, 245, 0.80)),
+        var(--patient-page-image) !important;
+    background-repeat: no-repeat, no-repeat !important;
+    background-position: center, center !important;
+    background-size: cover, cover !important;
+    background-attachment: fixed, fixed !important;
+}
+
+@media (max-width: 767px) {
+    html[data-patient-theme="anthropic"] body {
+        background-image:
+            linear-gradient(180deg, rgba(245, 244, 237, 0.50), rgba(250, 249, 245, 0.78)),
+            var(--patient-page-image) !important;
+        background-repeat: no-repeat, no-repeat !important;
+        background-position: center, center !important;
+        background-size: cover, cover !important;
+        background-attachment: scroll, scroll !important;
+    }
+}
+
+/* 长表单 / 注册 / 法律声明 / 应用外壳使用更轻的纸纹水洗背景 */
+html[data-patient-page="shell"] body,
+html[data-patient-page="register"] body,
+html[data-patient-page="legal"] body {
+    background-image:
+        linear-gradient(180deg, rgba(245, 244, 237, 0.44), rgba(250, 249, 245, 0.74)),
+        var(--patient-page-wash-image) !important;
+    background-repeat: no-repeat, no-repeat !important;
+    background-position: center, center !important;
+    background-size: cover, cover !important;
+    background-attachment: fixed, fixed !important;
+}
+
+@media (max-width: 767px) {
+    html[data-patient-page="shell"] body,
+    html[data-patient-page="register"] body,
+    html[data-patient-page="legal"] body {
+        background-image:
+            linear-gradient(180deg, rgba(245, 244, 237, 0.40), rgba(250, 249, 245, 0.72)),
+            var(--patient-page-wash-image) !important;
+        background-repeat: no-repeat, no-repeat !important;
+        background-position: center, center !important;
+        background-size: cover, cover !important;
+        background-attachment: scroll, scroll !important;
+    }
+}
+
+html[data-patient-theme="anthropic"][data-patient-page="login"] body {
+    background-color: var(--patient-bg) !important;
+    background-image:
+        linear-gradient(180deg, rgba(245, 244, 237, 0.58), rgba(250, 249, 245, 0.82)),
+        var(--patient-page-image) !important;
+    background-repeat: no-repeat, no-repeat !important;
+    background-position: center, center !important;
+    background-size: cover, cover !important;
+    background-attachment: fixed, fixed !important;
+}
+
+@media (max-width: 767px) {
+    html[data-patient-theme="anthropic"][data-patient-page="login"] body {
+        background-image:
+            linear-gradient(180deg, rgba(245, 244, 237, 0.52), rgba(250, 249, 245, 0.80)),
+            var(--patient-atlas-portrait) !important;
+        background-repeat: no-repeat, no-repeat !important;
+        background-position: center, center !important;
+        background-size: cover, cover !important;
+        background-attachment: scroll, scroll !important;
+    }
+}
+
+/* 医学影像 / MPR 保持暗色诊断画布，不加载纸纹背景 */
+html[data-patient-theme="anthropic"][data-patient-page="viewer"] body,
+html[data-patient-theme="anthropic"][data-patient-page="mpr"] body {
+    background-image: none !important;
+    background-color: #0d0d0c !important;
+}
